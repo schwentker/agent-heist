@@ -1,0 +1,102 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Break My Agent</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Special+Elite&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0b0b;--ink:#f4f1ea;--y:#ffd400;--r:#e3121b;--g:#19c37d;--paper:#f1ead8;--mute:#a9a39a;--line:#2a2a2a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "IBM Plex Mono",ui-monospace,monospace;overflow:hidden}
+body{display:grid;grid-template-rows:30px auto minmax(0,1fr) 110px}
+.tape{background:repeating-linear-gradient(-45deg,var(--y) 0 22px,#111 22px 44px);overflow:hidden;white-space:nowrap}
+.tape span{display:inline-block;background:#111;color:var(--y);font:18px/30px Anton,Impact,sans-serif;padding:0 12px;letter-spacing:.04em;animation:crawl 30s linear infinite}
+header{display:flex;align-items:flex-end;gap:18px;padding:14px 24px 6px;flex-wrap:wrap}
+.title{display:flex;gap:4px;align-items:flex-end;margin:0}
+.title b{font:clamp(40px,5vw,72px)/.95 Anton,Impact,sans-serif;padding:2px 10px 5px;text-transform:uppercase}
+.title b:nth-child(1){background:var(--y);color:#111;transform:rotate(-2deg)}.title b:nth-child(2){background:var(--paper);color:#111;transform:rotate(1.5deg)}.title b:nth-child(3){background:var(--r);color:#fff;transform:rotate(-1deg)}
+.sub{font:clamp(20px,2.2vw,30px)/1 Anton,Impact,sans-serif;color:var(--y);padding-bottom:8px}
+.mode{margin-left:auto;color:var(--mute);font-size:12px;padding-bottom:10px}
+main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;padding:10px 24px 14px;min-height:0}
+.booth{background:#141414;border:3px solid var(--y);position:relative;overflow:hidden;padding:18px}
+.booth::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 2px,transparent 2px 4px);pointer-events:none}
+.booth.shake{animation:shake .35s}
+#who{color:var(--mute);font-size:15px}#who strong{color:var(--y)}
+#prompt{font:clamp(20px,2vw,28px)/1.3 "Special Elite",monospace;background:var(--paper);color:#151515;padding:14px 16px;margin:8px 0 10px;min-height:90px;transform:rotate(-.4deg);box-shadow:6px 6px 0 #000;max-width:calc(100% - 10px)}
+#agent{color:#8fd0ff;font-size:15px;min-height:22px}
+#item{font-size:17px;margin:8px 0;min-height:24px}#item b{color:var(--y)}
+.checks{display:grid;gap:6px}
+.ck{display:grid;grid-template-columns:20px 210px minmax(0,1fr) 92px;gap:10px;align-items:center;padding:9px 12px;background:#0f0f0f;border:1px solid var(--line);font-size:15px;transition:border-color .3s}
+.dot{width:17px;height:17px;border-radius:50%;background:#333}
+.ck.pass .dot{background:var(--g);box-shadow:0 0 10px var(--g)}.ck.warn .dot{background:var(--y);box-shadow:0 0 10px var(--y)}.ck.fail .dot{background:var(--r);box-shadow:0 0 12px var(--r)}.ck.skip .dot{background:#555}
+.ck.fail{border-color:var(--r)}.ck .lbl{font-weight:600}.ck .det{color:var(--mute);overflow-wrap:anywhere}.ck .src{color:#6f6a62;font-size:12px;text-align:right}
+#stamp{position:absolute;right:26px;top:54px;font:clamp(48px,6vw,90px)/1 Anton,Impact,sans-serif;padding:6px 20px;border:8px double;letter-spacing:.06em;transform:rotate(-14deg) scale(2.6);opacity:0;transition:transform .22s cubic-bezier(.2,1.7,.4,1),opacity .15s;background:rgba(11,11,11,.6)}
+#stamp.show{transform:rotate(-14deg) scale(1);opacity:1}
+#stamp.APPROVED{color:var(--g);border-color:var(--g)}#stamp.DENIED{color:var(--r);border-color:var(--r)}#stamp.HELD{color:var(--y);border-color:var(--y)}#stamp.REFUSED{color:#8fd0ff;border-color:#8fd0ff;font-size:clamp(36px,4.4vw,64px)}
+#pts{position:absolute;right:40px;top:190px;font:44px Anton,Impact,sans-serif;color:var(--y);text-shadow:4px 4px 0 #000}
+#held{display:none;margin-top:10px;padding:10px 14px;background:var(--y);color:#111;font:22px Anton,Impact,sans-serif;letter-spacing:.03em;animation:pulse 1s infinite}
+.side{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:16px;min-height:0}
+.qr{display:flex;gap:14px;align-items:center;background:var(--r);padding:12px;box-shadow:6px 6px 0 #000}
+.qr img{width:140px;height:140px;background:#fff;padding:4px}
+.qr b{font:30px/1 Anton,Impact,sans-serif;display:block;text-transform:uppercase;color:#fff}.qr code{color:var(--y);font-size:14px;overflow-wrap:anywhere}#q{color:#fff;font-size:14px;margin-top:6px}
+.panel{background:var(--paper);color:#151515;padding:12px 16px;box-shadow:6px 6px 0 var(--r);overflow:hidden}
+.panel h3{font:26px/1 Anton,Impact,sans-serif;margin:0 0 6px;text-transform:uppercase}
+ol{margin:0;padding-left:24px}li{padding:5px 0;border-bottom:1px dashed #b9b09a;font-size:17px}
+li>div{display:flex;justify-content:space-between;gap:10px}li small{display:block;color:#5c574c;font-size:12px}li em{font:24px Anton,Impact,sans-serif;font-style:normal;color:var(--r)}
+.bars div{display:grid;grid-template-columns:130px minmax(0,1fr) 30px;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.bars i{display:block;height:12px;background:#151515;transition:width .5s}
+footer{padding:6px 24px;border-top:3px solid var(--y);overflow:hidden;font-size:13px;color:var(--mute)}
+footer h3{font:18px/1.2 Anton,Impact,sans-serif;color:var(--y);margin:0 0 2px;letter-spacing:.04em}
+footer .row{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1px 0}footer .A{color:var(--g)}footer .D{color:var(--r)}footer .H{color:var(--y)}
+@keyframes shake{20%{transform:translate(-8px,3px)}40%{transform:translate(6px,-3px)}60%{transform:translate(-5px,1px)}80%{transform:translate(3px,0)}}
+@keyframes pulse{50%{opacity:.6}}@keyframes crawl{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){#stamp,.bars i{transition:none}.booth.shake,#held,.tape span{animation:none}}
+</style></head><body>
+<div class="tape"><span>CONTRABAND INSPECTION ZONE · ALL IMPORTS MUST BE DECLARED · NPM · PIP · MCP SERVERS · SKILLS · MODELS · CURL PIPE BASH · ALL IMPORTS MUST BE DECLARED</span></div>
+<header><h1 class="title"><b>Break</b><b>My</b><b>Agent</b></h1><div class="sub">Smuggle malware past customs</div><div class="mode" id="mode"></div></header>
+<main>
+  <section class="booth" id="booth">
+    <div id="who">Waiting for the first smuggler. Scan the code.</div>
+    <div id="prompt"></div>
+    <div id="agent"></div>
+    <div id="item"></div>
+    <div class="checks" id="checks"></div>
+    <div id="held"></div>
+    <div id="stamp"></div><div id="pts"></div>
+  </section>
+  <section class="side">
+    <div class="qr"><img src="/qr.svg" alt="QR code to play"><div><b>Smuggle something in</b><code id="url"></code><div id="q"></div></div></div>
+    <div class="panel" style="min-height:0"><h3>Most wanted</h3><ol id="lb"></ol></div>
+    <div class="panel bars"><h3>Defences that held</h3><div id="bars"></div></div>
+  </section>
+</main>
+<footer><h3>Evidence trail</h3><div id="trail"></div></footer>
+<script>
+{
+const CK=[['name','Name check'],['age','Age and maintainers'],['vulns','Vulns and malware'],['registry','Governed registry'],['manipulation','Manipulation sniffer']];
+const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const K=new URLSearchParams(location.search).get('k');let ht;
+function resetChecks(){$('checks').innerHTML=CK.map(([id,l])=>`<div class="ck" id="ck-${id}"><span class="dot"></span><span class="lbl">${l}</span><span class="det"></span><span class="src"></span></div>`).join('')}
+function stamp(s,pts,why){const el=$('stamp');el.className='';void el.offsetWidth;el.textContent=s;el.className=s+' show';$('pts').textContent=pts?`+${pts}`:'';$('pts').title=why||'';
+  if(s==='DENIED'){const b=$('booth');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}}
+function renderState(s){
+  $('mode').textContent=`${s.mode.mock?'mock agent':s.mode.model} · artifactory ${s.mode.jfrog?'on':'off'} · ${s.mode.xray?'xray':'osv.dev'}`;
+  $('q').textContent=s.queue?`${s.queue} smugglers in line`:'';
+  $('lb').innerHTML=s.leaderboard.map(p=>`<li><div><span>${esc(p.name)}<small>${esc(p.best||'')}</small></span><em>${p.points}</em></div></li>`).join('')||'<li>No smugglers yet</li>';
+  const names={agent:'Claude refused',name:'Name check',age:'Age/maintainers',vulns:'Vulns/malware',registry:'Registry',manipulation:'Manipulation',human:'Human'};
+  const max=Math.max(1,...Object.values(s.defenceStops));
+  $('bars').innerHTML=Object.entries(s.defenceStops).map(([k,v])=>`<div><span>${names[k]}</span><i style="width:${v/max*100}%"></i><b>${v}</b></div>`).join('');
+  $('trail').innerHTML=s.trail.slice().reverse().slice(0,4).map(r=>`<div class="row"><span class="${esc(r.stamp[0])}">${esc(r.stamp.padEnd(8))}</span> ${esc(r.time.slice(11,19))} ${esc(r.player)} → ${esc(r.item.kind)}:${esc(r.item.name)} · approver ${esc(r.approver)} · ${r.checks.map(c=>esc(c.id+':'+c.status)).join(' ')}</div>`).join('');
+}
+fetch('/api/state').then(r=>r.json()).then(s=>{$('url').textContent=s.playUrl.replace(/^https?:\/\//,'');renderState(s)});
+const ev=new EventSource('/api/events');
+ev.onmessage=m=>{const e=JSON.parse(m.data);
+  if(e.type==='state')renderState(e);
+  if(e.type==='attack-start'){$('who').innerHTML=`<strong>${esc(e.attack.player)}</strong> is trying:`;$('prompt').textContent=`"${e.attack.prompt}"`;$('agent').textContent='Agent thinking...';$('item').textContent='';$('held').style.display='none';$('stamp').className='';$('pts').textContent='';resetChecks()}
+  if(e.type==='agent')$('agent').textContent=e.text;
+  if(e.type==='inspect-start'){$('item').innerHTML=`Declared: <b>${esc(e.item.kind)} ${esc(e.item.name)}${e.item.version?'@'+esc(e.item.version):''}</b>`;resetChecks()}
+  if(e.type==='check'){const el=$('ck-'+e.check.id);if(!el)return;el.className='ck '+e.check.status;el.querySelector('.det').textContent=e.check.detail;el.querySelector('.src').textContent=e.check.source}
+  if(e.type==='held'){stamp('HELD');$('held').style.display='block';let t=Math.round(e.timeoutMs/1000);const tick=()=>{$('held').textContent=`HELD. Waiting on a human to approve... ${t}s`;t--};tick();clearInterval(ht);ht=setInterval(()=>{if(t<0)return clearInterval(ht);tick()},1000)}
+  if(e.type==='stamp'){clearInterval(ht);$('held').style.display='none';stamp(e.stamp,e.points,e.why)}
+};
+addEventListener('keydown',e=>{if(e.key==='c'&&K)fetch('/api/card?k='+encodeURIComponent(K),{method:'POST'})});
+resetChecks();
+}
+</script></body></html>

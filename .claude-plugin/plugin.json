@@ -1,0 +1,6 @@
+{
+  "name": "agent-customs",
+  "version": "0.1.0",
+  "description": "Every package, MCP server, skill or model your agent pulls in goes through customs first.",
+  "hooks": "./hooks/hooks.json"
+}

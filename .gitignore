@@ -1,0 +1,4 @@
+node_modules/
+data/evidence.jsonl
+sandbox/
+.env
