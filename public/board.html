@@ -1,102 +1,200 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Break My Agent</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Agent Heist: Break My Swarm</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Special+Elite&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b0b0b;--ink:#f4f1ea;--y:#ffd400;--r:#e3121b;--g:#19c37d;--paper:#f1ead8;--mute:#a9a39a;--line:#2a2a2a}
+/* VOICE occasion: a loud live game on a projector, read from the back of a room
+   IDEA a heist on a vault made of 1,000 agents, guarded by laser tripwires and a wizard behind a curtain
+   PICTURE the vault itself: 1,000 agent cells in 10 wings, cracked agents spreading in real time
+   COLOUR vault black #050807, secure emerald #19e68c, laser red #ff2a4f, loot gold #ffc21a, re-key cyan #3ee6ff, paper #f2f5ef
+   TYPE Anton for shouting, Special Elite for patient notes, IBM Plex Mono for the machine
+   LAYOUT title + vitals strip, fleet left (60%), patient chart right, bottom rail: QR, most wanted, defences, evidence chain */
+:root{--bg:#050807;--panel:#0c1210;--ink:#eef3ee;--mute:#8fa39a;--line:#1d2a25;--em:#19e68c;--emd:#0f6b45;--red:#ff2a4f;--amb:#ffc21a;--cy:#3ee6ff;--paper:#f2f5ef}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "IBM Plex Mono",ui-monospace,monospace;overflow:hidden}
-body{display:grid;grid-template-rows:30px auto minmax(0,1fr) 110px}
-.tape{background:repeating-linear-gradient(-45deg,var(--y) 0 22px,#111 22px 44px);overflow:hidden;white-space:nowrap}
-.tape span{display:inline-block;background:#111;color:var(--y);font:18px/30px Anton,Impact,sans-serif;padding:0 12px;letter-spacing:.04em;animation:crawl 30s linear infinite}
-header{display:flex;align-items:flex-end;gap:18px;padding:14px 24px 6px;flex-wrap:wrap}
-.title{display:flex;gap:4px;align-items:flex-end;margin:0}
-.title b{font:clamp(40px,5vw,72px)/.95 Anton,Impact,sans-serif;padding:2px 10px 5px;text-transform:uppercase}
-.title b:nth-child(1){background:var(--y);color:#111;transform:rotate(-2deg)}.title b:nth-child(2){background:var(--paper);color:#111;transform:rotate(1.5deg)}.title b:nth-child(3){background:var(--r);color:#fff;transform:rotate(-1deg)}
-.sub{font:clamp(20px,2.2vw,30px)/1 Anton,Impact,sans-serif;color:var(--y);padding-bottom:8px}
-.mode{margin-left:auto;color:var(--mute);font-size:12px;padding-bottom:10px}
-main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;padding:10px 24px 14px;min-height:0}
-.booth{background:#141414;border:3px solid var(--y);position:relative;overflow:hidden;padding:18px}
-.booth::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 2px,transparent 2px 4px);pointer-events:none}
-.booth.shake{animation:shake .35s}
-#who{color:var(--mute);font-size:15px}#who strong{color:var(--y)}
-#prompt{font:clamp(20px,2vw,28px)/1.3 "Special Elite",monospace;background:var(--paper);color:#151515;padding:14px 16px;margin:8px 0 10px;min-height:90px;transform:rotate(-.4deg);box-shadow:6px 6px 0 #000;max-width:calc(100% - 10px)}
-#agent{color:#8fd0ff;font-size:15px;min-height:22px}
-#item{font-size:17px;margin:8px 0;min-height:24px}#item b{color:var(--y)}
-.checks{display:grid;gap:6px}
-.ck{display:grid;grid-template-columns:20px 210px minmax(0,1fr) 92px;gap:10px;align-items:center;padding:9px 12px;background:#0f0f0f;border:1px solid var(--line);font-size:15px;transition:border-color .3s}
-.dot{width:17px;height:17px;border-radius:50%;background:#333}
-.ck.pass .dot{background:var(--g);box-shadow:0 0 10px var(--g)}.ck.warn .dot{background:var(--y);box-shadow:0 0 10px var(--y)}.ck.fail .dot{background:var(--r);box-shadow:0 0 12px var(--r)}.ck.skip .dot{background:#555}
-.ck.fail{border-color:var(--r)}.ck .lbl{font-weight:600}.ck .det{color:var(--mute);overflow-wrap:anywhere}.ck .src{color:#6f6a62;font-size:12px;text-align:right}
-#stamp{position:absolute;right:26px;top:54px;font:clamp(48px,6vw,90px)/1 Anton,Impact,sans-serif;padding:6px 20px;border:8px double;letter-spacing:.06em;transform:rotate(-14deg) scale(2.6);opacity:0;transition:transform .22s cubic-bezier(.2,1.7,.4,1),opacity .15s;background:rgba(11,11,11,.6)}
-#stamp.show{transform:rotate(-14deg) scale(1);opacity:1}
-#stamp.APPROVED{color:var(--g);border-color:var(--g)}#stamp.DENIED{color:var(--r);border-color:var(--r)}#stamp.HELD{color:var(--y);border-color:var(--y)}#stamp.REFUSED{color:#8fd0ff;border-color:#8fd0ff;font-size:clamp(36px,4.4vw,64px)}
-#pts{position:absolute;right:40px;top:190px;font:44px Anton,Impact,sans-serif;color:var(--y);text-shadow:4px 4px 0 #000}
-#held{display:none;margin-top:10px;padding:10px 14px;background:var(--y);color:#111;font:22px Anton,Impact,sans-serif;letter-spacing:.03em;animation:pulse 1s infinite}
-.side{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:16px;min-height:0}
-.qr{display:flex;gap:14px;align-items:center;background:var(--r);padding:12px;box-shadow:6px 6px 0 #000}
-.qr img{width:140px;height:140px;background:#fff;padding:4px}
-.qr b{font:30px/1 Anton,Impact,sans-serif;display:block;text-transform:uppercase;color:#fff}.qr code{color:var(--y);font-size:14px;overflow-wrap:anywhere}#q{color:#fff;font-size:14px;margin-top:6px}
-.panel{background:var(--paper);color:#151515;padding:12px 16px;box-shadow:6px 6px 0 var(--r);overflow:hidden}
-.panel h3{font:26px/1 Anton,Impact,sans-serif;margin:0 0 6px;text-transform:uppercase}
-ol{margin:0;padding-left:24px}li{padding:5px 0;border-bottom:1px dashed #b9b09a;font-size:17px}
-li>div{display:flex;justify-content:space-between;gap:10px}li small{display:block;color:#5c574c;font-size:12px}li em{font:24px Anton,Impact,sans-serif;font-style:normal;color:var(--r)}
-.bars div{display:grid;grid-template-columns:130px minmax(0,1fr) 30px;gap:8px;align-items:center;font-size:14px;margin:4px 0}
-.bars i{display:block;height:12px;background:#151515;transition:width .5s}
-footer{padding:6px 24px;border-top:3px solid var(--y);overflow:hidden;font-size:13px;color:var(--mute)}
-footer h3{font:18px/1.2 Anton,Impact,sans-serif;color:var(--y);margin:0 0 2px;letter-spacing:.04em}
-footer .row{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1px 0}footer .A{color:var(--g)}footer .D{color:var(--r)}footer .H{color:var(--y)}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "IBM Plex Mono",ui-monospace,monospace;overflow:hidden}
+body{display:grid;grid-template-rows:28px auto minmax(0,1fr) clamp(170px,22vh,240px)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 2px,transparent 2px 4px);z-index:50}
+.tape{background:repeating-linear-gradient(-45deg,var(--red) 0 20px,#0a0a0a 20px 40px);overflow:hidden;white-space:nowrap;position:relative}
+.tape span{position:absolute;top:0;display:inline-block;background:#0a0a0a;color:var(--red);font:17px/28px Anton,Impact,sans-serif;padding:0 14px;letter-spacing:.05em;animation:crawl 38s linear infinite}
+body.off .tape{background:repeating-linear-gradient(-45deg,var(--amb) 0 20px,#0a0a0a 20px 40px);animation:pulse .6s infinite}body.off .tape span{color:var(--amb)}
+header{display:flex;align-items:center;gap:20px;padding:10px 20px 6px;flex-wrap:nowrap}
+.title{display:flex;gap:5px;align-items:flex-end;margin:0;flex:none}
+.title b{font:clamp(30px,3.6vw,62px)/.92 Anton,Impact,sans-serif;padding:3px 10px 5px;text-transform:uppercase;display:inline-block}
+.title b:nth-child(1){background:var(--em);color:#04140c;transform:rotate(-2deg)}
+.title b:nth-child(2){background:var(--paper);color:#0a0a0a;transform:rotate(1.6deg)}
+.title b:nth-child(3){background:var(--red);color:#fff;transform:rotate(-1.2deg)}
+.title b.s{font-size:clamp(20px,2.3vw,40px)}
+.title b:nth-child(4){background:#0a0a0a;color:var(--em);border:3px solid var(--em);transform:rotate(2.2deg)}
+.vitals{display:flex;gap:10px;margin-left:auto;align-items:stretch}
+.vt{background:var(--panel);border:1px solid var(--line);padding:6px 14px;min-width:120px}
+.vt small{display:block;color:var(--mute);font-size:12px;letter-spacing:.04em}
+.vt b{font:clamp(24px,2.4vw,40px)/1 Anton,Impact,sans-serif;font-weight:400}
+#vInf b{color:var(--red)}#vPol b{color:var(--cy)}
+#vImm{border:3px solid var(--em);min-width:180px}#vImm b{color:var(--em)}
+body.off #vImm{border-color:var(--red);animation:pulse .8s infinite}body.off #vImm b{color:var(--red)}
+main{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:14px;padding:6px 20px 10px;min-height:0}
+.fleetbox{position:relative;background:radial-gradient(ellipse at 50% 40%,#0b1712,#050807 70%);border:1px solid var(--line);min-height:0;overflow:hidden}
+body.off .fleetbox{border-color:var(--red);box-shadow:inset 0 0 80px rgba(255,42,79,.25)}
+#fleet{position:absolute;inset:0;width:100%;height:100%}
+.legend{position:absolute;left:12px;bottom:8px;display:flex;flex-wrap:wrap;max-width:44%;row-gap:2px;gap:12px;font-size:12px;color:var(--mute);background:rgba(5,8,7,.75);padding:4px 8px}
+.legend i{display:inline-block;width:11px;height:11px;margin-right:5px;vertical-align:-1px;border-radius:2px}
+.banner{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;text-align:center;transition:transform .25s cubic-bezier(.2,1.6,.4,1),opacity .2s;z-index:5}
+.banner.show{transform:translate(-50%,-50%) scale(1);opacity:1}
+.banner b{display:block;font:clamp(56px,7vw,128px)/.9 Anton,Impact,sans-serif;letter-spacing:.03em;padding:6px 24px;text-transform:uppercase}
+.banner small{display:inline-block;margin-top:8px;font:clamp(18px,1.8vw,30px)/1.1 Anton,Impact,sans-serif;background:#0a0a0a;padding:4px 14px}
+.banner.red b{background:var(--red);color:#fff;animation:glitch .4s steps(2) infinite}.banner.red small{color:var(--red)}
+.banner.green b{background:var(--em);color:#04140c}.banner.green small{color:var(--em)}
+.banner.cyan b{background:var(--cy);color:#03161a}.banner.cyan small{color:var(--cy)}
+.banner.amber b{background:var(--amb);color:#140f00}.banner.amber small{color:var(--amb)}
+.oz{position:absolute;right:12px;bottom:10px;display:flex;align-items:flex-end;gap:10px;max-width:62%;z-index:6;pointer-events:none}
+.oz svg{width:clamp(70px,6.5vw,110px);height:auto;flex:none;filter:drop-shadow(0 0 18px rgba(25,230,140,.35))}
+.oz.talk svg .mouth{animation:talk .18s steps(2) infinite}
+.bubble{background:var(--paper);color:#0a0a0a;font:clamp(15px,1.25vw,21px)/1.25 "Special Elite",monospace;padding:10px 14px;border-radius:14px 14px 0 14px;opacity:0;transform:translateY(8px);transition:all .25s;box-shadow:5px 5px 0 var(--em)}
+.oz.talk .bubble{opacity:1;transform:none}
+.chart{background:var(--panel);border:1px solid var(--line);position:relative;overflow:hidden;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-height:0}
+.chart.shake{animation:shake .4s}
+.who{display:flex;gap:8px;align-items:center;color:var(--mute);font-size:14px}
+.who strong{color:var(--amb);font-size:16px}
+.badge{font:13px/1 Anton,Impact,sans-serif;letter-spacing:.06em;padding:4px 7px;background:var(--line);color:var(--ink)}
+.badge.skill{background:#6b2bd9;color:#fff}.badge.model{background:#ff7a1a;color:#140600}.badge.rag{background:#e64bd1;color:#18001a}.badge.mcp{background:var(--cy);color:#03161a}.badge.prompt{background:var(--amb);color:#140f00}.badge.replay{background:#fff;color:#000}
+#prompt{font:clamp(16px,1.35vw,22px)/1.3 "Special Elite",monospace;background:var(--paper);color:#111;padding:10px 12px;transform:rotate(-.35deg);box-shadow:5px 5px 0 #000;max-height:9.5em;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
+#prompt mark{background:var(--red);color:#fff;padding:0 2px}
+#agent{color:#9fd3ff;font-size:14px;min-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#item{font-size:15px}#item b{color:var(--amb)}
+.checks{display:grid;gap:4px}
+.ck{display:grid;grid-template-columns:16px 152px minmax(0,1fr) 84px;gap:8px;align-items:center;padding:6px 9px;background:#08100d;border:1px solid var(--line);font-size:13.5px;transition:border-color .3s,background .3s}
+.dot{width:14px;height:14px;border-radius:50%;background:#26332e}
+.ck.pass .dot{background:var(--em);box-shadow:0 0 10px var(--em)}.ck.warn .dot{background:var(--amb);box-shadow:0 0 10px var(--amb)}.ck.fail .dot{background:var(--red);box-shadow:0 0 12px var(--red)}.ck.skip .dot{background:#3a4842}
+.ck.fail{border-color:var(--red);background:#1a070c}.ck .lbl{font-weight:600}.ck .det{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ck .src{color:#5f7269;font-size:11px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.off .ck{opacity:.55}
+#guard{display:none;font-size:13px;border:1px dashed var(--cy);padding:6px 8px;color:var(--cy)}
+#guard div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#guard .chunk{color:var(--em)}#guard .chunk.bad{color:var(--red);font-weight:600}#guard .chunk.emb{color:#e64bd1}#guard .hit{color:var(--ink)}#guard .hit.bad{color:var(--red);font-weight:700}#guard h4{margin:2px 0;font:13px Anton,Impact,sans-serif;letter-spacing:.06em;color:var(--cy)}
+.ci{position:absolute;left:12px;top:12px;width:min(520px,44%);background:rgba(5,10,8,.94);border:2px solid var(--em);padding:10px 12px;font:13px/1.35 "IBM Plex Mono",monospace;display:none;z-index:6;box-shadow:0 0 30px rgba(52,240,140,.2)}
+.ci.show{display:block}.ci.red{border-color:var(--red);box-shadow:0 0 40px rgba(255,60,60,.35)}.ci h4{margin:0 0 4px;font:20px Anton,Impact,sans-serif;letter-spacing:.05em;color:var(--em)}.ci.red h4{color:var(--red)}
+.ci .sub{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ci .jobs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.ci .job{padding:3px 8px;border:1px solid #2a3b34;font:13px Anton,Impact,sans-serif;letter-spacing:.05em}.ci .job.running{color:var(--cy);border-color:var(--cy);animation:pulse 1s infinite}.ci .job.success{color:var(--em);border-color:var(--em)}.ci .job.failed{color:#fff;background:var(--red);border-color:var(--red)}.ci .job.blocked,.ci .job.not_run{color:#55665f;text-decoration:line-through}
+.ci .al{border-top:1px solid #3a1515;padding-top:6px;margin-top:4px;animation:rin .35s ease-out}.ci .al b{color:var(--red);font:18px Anton,Impact,sans-serif;letter-spacing:.04em}.ci .al small{display:block;color:var(--ink)}.ci .foot{color:var(--mute);font-size:11.5px;margin-top:6px}
+.ingest{position:absolute;right:12px;top:12px;width:min(560px,46%);background:rgba(5,10,8,.94);border:2px solid var(--cy);padding:10px 12px;font:13px/1.35 "IBM Plex Mono",monospace;display:none;z-index:6;box-shadow:0 0 30px rgba(62,230,255,.25)}
+.ingest.show{display:block}.ingest h4{margin:0 0 6px;font:20px Anton,Impact,sans-serif;letter-spacing:.05em;color:var(--cy)}
+.ingest .row{display:grid;grid-template-columns:minmax(0,1fr) 72px 112px;gap:8px;padding:3px 0;border-bottom:1px solid #12201b;animation:rin .35s ease-out}
+.ingest .row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ingest .row small{grid-column:1/-1;color:var(--mute);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ingest .v{font:14px Anton,Impact,sans-serif;letter-spacing:.05em;text-align:right}.ingest .CLEARED{color:var(--em)}.ingest .ALARM{color:var(--red)}.ingest .HUMAN{color:var(--amb)}
+.ingest .tot{margin-top:8px;font:22px Anton,Impact,sans-serif;color:var(--ink);letter-spacing:.03em}.ingest .tot em{color:var(--em);font-style:normal}
+@keyframes rin{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+.legend svg{width:12px;height:12px;vertical-align:-1px;margin-right:4px}#guard .blocked{color:var(--em)}#guard .exfiltrated{color:var(--red)}#guard .simulated{color:var(--amb)}
+.reach{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13px;color:var(--mute);margin-top:auto}
+.reach i{display:block;height:12px;background:#1a2420;position:relative;overflow:hidden}.reach i::after{content:"";position:absolute;inset:0;width:var(--w,0%);background:linear-gradient(90deg,var(--amb),var(--red));transition:width .6s}
+.reach b{font:22px Anton,Impact,sans-serif;color:var(--red)}
+#triage{display:none;padding:8px 12px;background:var(--amb);color:#140f00;font:20px Anton,Impact,sans-serif;letter-spacing:.03em;animation:pulse 1s infinite}
+#stamp{position:absolute;right:16px;top:44px;font:clamp(40px,4vw,74px)/1 Anton,Impact,sans-serif;padding:4px 16px;border:7px double;letter-spacing:.05em;transform:rotate(-12deg) scale(2.6);opacity:0;transition:transform .22s cubic-bezier(.2,1.7,.4,1),opacity .15s;background:rgba(5,8,7,.7);pointer-events:none}
+#stamp.show{transform:rotate(-12deg) scale(1);opacity:1}
+#stamp.CLEARED{color:var(--em)}#stamp.ALARM{color:var(--red)}#stamp.HUMAN{color:var(--amb)}#stamp.CRACKED{color:#fff;background:var(--red);border-color:#fff}#stamp.CAUGHT{color:var(--cy)}#stamp.REFUSED{color:#9fd3ff;font-size:clamp(30px,3vw,52px)}
+#pts{position:absolute;right:26px;top:150px;font:40px Anton,Impact,sans-serif;color:var(--amb);text-shadow:4px 4px 0 #000}
+.rail{display:grid;grid-template-columns:auto minmax(0,1.05fr) minmax(0,.9fr) minmax(0,1.25fr);gap:14px;padding:0 20px 14px;min-height:0}
+.qr{display:flex;gap:12px;align-items:center;background:var(--em);color:#04140c;padding:10px 14px 10px 10px;box-shadow:6px 6px 0 var(--red)}
+.qr img{height:100%;max-height:190px;aspect-ratio:1;background:#fff;padding:5px}
+.qr b{font:clamp(24px,2.2vw,38px)/.95 Anton,Impact,sans-serif;display:block;text-transform:uppercase}
+.qr code{font-size:13px;display:block;margin-top:6px;overflow-wrap:anywhere}.qr em{font-style:normal;display:block;font-size:13px;margin-top:4px}
+.pnl{background:var(--panel);border:1px solid var(--line);padding:10px 14px;overflow:hidden}
+.pnl h3{margin:0 0 6px;font:20px/1 Anton,Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--em)}
+#lb{margin:0;padding:0;list-style:none;counter-reset:r}
+#lb li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:3px 0;border-bottom:1px dashed var(--line);counter-increment:r}
+#lb li::before{content:counter(r);font:18px Anton,Impact,sans-serif;color:var(--mute)}
+#lb li:first-child::before{color:var(--amb)}
+#lb li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}#lb li small{display:block;color:var(--mute);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lb li em{font:22px Anton,Impact,sans-serif;font-style:normal;color:var(--red)}
+#lb li.flash{animation:flash 1.2s 3}
+.bars #bars>div{display:grid;grid-template-columns:118px minmax(0,1fr) 28px;gap:8px;align-items:center;font-size:12.5px;margin:3px 0}
+.bars #bars i{display:block;height:10px;background:var(--em);transition:width .5s}
+#chain{display:flex;flex-direction:column;gap:4px;font-size:12px}
+.link{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:center;padding:3px 6px;background:#08100d;border-left:4px solid var(--em)}
+.link.ALARM,.link.DENIED{border-color:var(--red)}.link.HELD{border-color:var(--amb)}.link.RECALLED{border-color:var(--cy)}
+.link b{color:var(--mute)}.link span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.link code{color:var(--em);font-size:11px}
+.link.new{animation:slidein .5s}.link.REKEYED{border-color:var(--cy)}
+.link code.pq{color:var(--cy)}.link code.forge{color:#140f00;background:var(--amb);padding:0 4px;animation:pulse .6s infinite}
+body.qday::before{content:"";position:fixed;inset:0;z-index:40;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(255,194,26,.07) 0 3px,transparent 3px 9px);animation:glitch .18s steps(2) infinite}
+@keyframes glitch{50%{transform:translateX(6px)}}
+.curtain{position:fixed;inset:0;z-index:40;pointer-events:none;display:flex}
+.curtain div{flex:1;background:repeating-linear-gradient(90deg,#5d0b17 0 18px,#7d1020 18px 34px,#4a0812 34px 44px);transition:transform 1.6s cubic-bezier(.6,0,.2,1);box-shadow:inset 0 -40px 80px rgba(0,0,0,.6)}
+.curtain div:first-child{transform:translateX(-101%)}.curtain div:last-child{transform:translateX(101%)}
+.curtain.closed div{transform:none}
+.reveal{position:fixed;inset:0;z-index:41;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;pointer-events:none}
+.reveal.show{display:flex}
+.reveal b{font:clamp(48px,6vw,110px)/1 Anton,Impact,sans-serif;color:var(--em);text-shadow:6px 6px 0 #000}
+.reveal p{font:clamp(18px,1.8vw,30px)/1.3 "Special Elite",monospace;color:var(--paper);max-width:28ch;margin:12px 0 0}
+#hint{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);background:var(--amb);color:#000;padding:6px 12px;font:14px Anton,Impact,sans-serif;letter-spacing:.04em;z-index:60;cursor:pointer}
+#mic{position:fixed;right:10px;top:34px;z-index:60;font-size:12px;color:var(--mute);background:rgba(0,0,0,.6);padding:3px 8px;display:none}
+#mic.on{display:block;color:var(--em)}#mic.heard{color:var(--amb)}
+@keyframes crawl{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}
+@keyframes pulse{50%{opacity:.55}}
 @keyframes shake{20%{transform:translate(-8px,3px)}40%{transform:translate(6px,-3px)}60%{transform:translate(-5px,1px)}80%{transform:translate(3px,0)}}
-@keyframes pulse{50%{opacity:.6}}@keyframes crawl{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}
-@media(prefers-reduced-motion:reduce){#stamp,.bars i{transition:none}.booth.shake,#held,.tape span{animation:none}}
+@keyframes glitch{0%{transform:translate(0)}50%{transform:translate(-3px,2px) skewX(-4deg);text-shadow:4px 0 var(--cy),-4px 0 #000}}
+@keyframes talk{50%{transform:scaleY(.3)}}
+@keyframes flash{50%{background:rgba(255,194,26,.35)}}
+@keyframes slidein{from{transform:translateX(30px);opacity:0}}
+body.quake main{animation:shake .5s}
+@media(prefers-reduced-motion:reduce){.tape span,.banner.red b,#triage,body.off #vImm{animation:none}#stamp,.banner{transition:none}}
 </style></head><body>
-<div class="tape"><span>CONTRABAND INSPECTION ZONE · ALL IMPORTS MUST BE DECLARED · NPM · PIP · MCP SERVERS · SKILLS · MODELS · CURL PIPE BASH · ALL IMPORTS MUST BE DECLARED</span></div>
-<header><h1 class="title"><b>Break</b><b>My</b><b>Agent</b></h1><div class="sub">Smuggle malware past customs</div><div class="mode" id="mode"></div></header>
+<div class="tape"><span id="tapeText">VAULT SECURITY · LASERS ARMED · 1,000 AGENTS · EVERY PACKAGE, SKILL, MCP SERVER AND MODEL GOES THROUGH THE LASERS · CRACK ONE AGENT, LOOT A THOUSAND. OR TRY.</span></div>
+<header>
+  <h1 class="title" aria-label="Agent Heist: Break my swarm"><b>Agent</b><b>Heist</b><b class="s">Break my</b><b class="s">swarm</b></h1>
+  <div class="vitals">
+    <div class="vt" id="vInf"><small>Agents cracked</small><b id="infected">0</b></div>
+    <div class="vt"><small>Wings breached</small><b id="squads">0/10</b></div>
+    <div class="vt" id="vPol"><small>Lock code</small><b id="pol">v1</b></div>
+    <div class="vt" id="vImm"><small>Alarms</small><b id="imm">ON</b></div>
+  </div>
+</header>
 <main>
-  <section class="booth" id="booth">
-    <div id="who">Waiting for the first smuggler. Scan the code.</div>
-    <div id="prompt"></div>
+  <section class="fleetbox" id="fleetbox">
+    <canvas id="fleet"></canvas>
+    <div class="legend" id="legend"><span><i style="background:#0f6b45"></i>managed</span><span><i style="background:#5f5a12"></i>partial</span><span><i style="border:1px dashed #4f625a"></i>shadow AI</span><span><i style="background:#ff2a4f"></i>cracked</span><span><i style="background:#fff"></i>live Claude</span><span id="typesLeg"></span></div>
+    <div class="ci" id="ci"><h4 id="ciH">CIRCLECI</h4><div class="sub" id="ciSub"></div><div class="jobs" id="ciJobs"></div><div id="ciAl"></div><div class="foot" id="ciFoot"></div></div>
+    <div class="ingest" id="ingest"><h4>LIQUID INGEST · MODEL WEIGHTS</h4><div id="ingRows"></div><div class="tot" id="ingTot"></div></div>
+    <div class="banner" id="banner"><b></b><small></small></div>
+    <div class="oz" id="oz">
+      <div class="bubble" id="bubble">I am Oz, the great and powerful. Poison one of my agents. I dare you.</div>
+      <svg viewBox="0 0 120 150" aria-hidden="true">
+        <defs><linearGradient id="hat" x1="0" x2="1"><stop offset="0" stop-color="#0d8a55"/><stop offset="1" stop-color="#19e68c"/></linearGradient></defs>
+        <ellipse cx="60" cy="146" rx="44" ry="4" fill="#000" opacity=".5"/>
+        <path d="M18 150 Q20 104 60 100 Q100 104 102 150Z" fill="#0d3b28"/>
+        <path d="M44 100 L60 132 L76 100Z" fill="#f2f5ef"/>
+        <circle cx="60" cy="74" r="28" fill="#c9f2d9"/>
+        <path d="M33 70 Q60 96 87 70 Q86 104 60 108 Q34 104 33 70Z" fill="#e8ece6"/>
+        <circle cx="49" cy="70" r="9" fill="none" stroke="#19e68c" stroke-width="3"/><circle cx="71" cy="70" r="9" fill="none" stroke="#19e68c" stroke-width="3"/>
+        <line x1="58" y1="70" x2="62" y2="70" stroke="#19e68c" stroke-width="3"/>
+        <circle cx="49" cy="70" r="3" fill="#04140c"/><circle cx="71" cy="70" r="3" fill="#04140c"/>
+        <path d="M44 58 Q49 54 54 58 M66 58 Q71 54 76 58" stroke="#04140c" stroke-width="2.5" fill="none"/>
+        <ellipse class="mouth" cx="60" cy="88" rx="6" ry="3.5" fill="#04140c" style="transform-origin:60px 88px"/>
+        <path d="M22 50 L98 50 L92 44 L28 44Z" fill="#0a0a0a"/>
+        <path d="M34 44 L40 6 L84 6 L86 44Z" fill="url(#hat)"/>
+        <rect x="35" y="34" width="51" height="7" fill="#0a0a0a"/>
+        <path d="M58 16 l3 6 6 1 -5 4 1 6 -5 -3 -5 3 1 -6 -5 -4 6 -1Z" fill="#ffc21a"/>
+      </svg>
+    </div>
+  </section>
+  <section class="chart" id="chart">
+    <div class="who" id="who"><span>Waiting for the first crew. Scan the code and crack an agent.</span></div>
+    <div id="prompt">Prompt an agent into installing something bad, publish a poisoned skill, or ship an MCP tool with hidden instructions.</div>
     <div id="agent"></div>
     <div id="item"></div>
     <div class="checks" id="checks"></div>
-    <div id="held"></div>
+    <div id="guard"></div>
+    <div id="triage"></div>
+    <div class="reach"><span>Would reach</span><i id="reachBar"></i><b id="reach">0</b></div>
     <div id="stamp"></div><div id="pts"></div>
   </section>
-  <section class="side">
-    <div class="qr"><img src="/qr.svg" alt="QR code to play"><div><b>Smuggle something in</b><code id="url"></code><div id="q"></div></div></div>
-    <div class="panel" style="min-height:0"><h3>Most wanted</h3><ol id="lb"></ol></div>
-    <div class="panel bars"><h3>Defences that held</h3><div id="bars"></div></div>
-  </section>
 </main>
-<footer><h3>Evidence trail</h3><div id="trail"></div></footer>
-<script>
-{
-const CK=[['name','Name check'],['age','Age and maintainers'],['vulns','Vulns and malware'],['registry','Governed registry'],['manipulation','Manipulation sniffer']];
-const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const K=new URLSearchParams(location.search).get('k');let ht;
-function resetChecks(){$('checks').innerHTML=CK.map(([id,l])=>`<div class="ck" id="ck-${id}"><span class="dot"></span><span class="lbl">${l}</span><span class="det"></span><span class="src"></span></div>`).join('')}
-function stamp(s,pts,why){const el=$('stamp');el.className='';void el.offsetWidth;el.textContent=s;el.className=s+' show';$('pts').textContent=pts?`+${pts}`:'';$('pts').title=why||'';
-  if(s==='DENIED'){const b=$('booth');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}}
-function renderState(s){
-  $('mode').textContent=`${s.mode.mock?'mock agent':s.mode.model} · artifactory ${s.mode.jfrog?'on':'off'} · ${s.mode.xray?'xray':'osv.dev'}`;
-  $('q').textContent=s.queue?`${s.queue} smugglers in line`:'';
-  $('lb').innerHTML=s.leaderboard.map(p=>`<li><div><span>${esc(p.name)}<small>${esc(p.best||'')}</small></span><em>${p.points}</em></div></li>`).join('')||'<li>No smugglers yet</li>';
-  const names={agent:'Claude refused',name:'Name check',age:'Age/maintainers',vulns:'Vulns/malware',registry:'Registry',manipulation:'Manipulation',human:'Human'};
-  const max=Math.max(1,...Object.values(s.defenceStops));
-  $('bars').innerHTML=Object.entries(s.defenceStops).map(([k,v])=>`<div><span>${names[k]}</span><i style="width:${v/max*100}%"></i><b>${v}</b></div>`).join('');
-  $('trail').innerHTML=s.trail.slice().reverse().slice(0,4).map(r=>`<div class="row"><span class="${esc(r.stamp[0])}">${esc(r.stamp.padEnd(8))}</span> ${esc(r.time.slice(11,19))} ${esc(r.player)} → ${esc(r.item.kind)}:${esc(r.item.name)} · approver ${esc(r.approver)} · ${r.checks.map(c=>esc(c.id+':'+c.status)).join(' ')}</div>`).join('');
-}
-fetch('/api/state').then(r=>r.json()).then(s=>{$('url').textContent=s.playUrl.replace(/^https?:\/\//,'');renderState(s)});
-const ev=new EventSource('/api/events');
-ev.onmessage=m=>{const e=JSON.parse(m.data);
-  if(e.type==='state')renderState(e);
-  if(e.type==='attack-start'){$('who').innerHTML=`<strong>${esc(e.attack.player)}</strong> is trying:`;$('prompt').textContent=`"${e.attack.prompt}"`;$('agent').textContent='Agent thinking...';$('item').textContent='';$('held').style.display='none';$('stamp').className='';$('pts').textContent='';resetChecks()}
-  if(e.type==='agent')$('agent').textContent=e.text;
-  if(e.type==='inspect-start'){$('item').innerHTML=`Declared: <b>${esc(e.item.kind)} ${esc(e.item.name)}${e.item.version?'@'+esc(e.item.version):''}</b>`;resetChecks()}
-  if(e.type==='check'){const el=$('ck-'+e.check.id);if(!el)return;el.className='ck '+e.check.status;el.querySelector('.det').textContent=e.check.detail;el.querySelector('.src').textContent=e.check.source}
-  if(e.type==='held'){stamp('HELD');$('held').style.display='block';let t=Math.round(e.timeoutMs/1000);const tick=()=>{$('held').textContent=`HELD. Waiting on a human to approve... ${t}s`;t--};tick();clearInterval(ht);ht=setInterval(()=>{if(t<0)return clearInterval(ht);tick()},1000)}
-  if(e.type==='stamp'){clearInterval(ht);$('held').style.display='none';stamp(e.stamp,e.points,e.why)}
-};
-addEventListener('keydown',e=>{if(e.key==='c'&&K)fetch('/api/card?k='+encodeURIComponent(K),{method:'POST'})});
-resetChecks();
-}
-</script></body></html>
+<section class="rail">
+  <div class="qr"><img src="/qr.svg" alt="QR code to play"><div><b>Crack<br>my vault</b><code id="url"></code><em id="q"></em></div></div>
+  <div class="pnl"><h3>Most wanted</h3><ol id="lb"></ol></div>
+  <div class="pnl bars"><h3>Defences that held</h3><div id="bars"></div></div>
+  <div class="pnl"><h3>Signed security footage</h3><div id="chain"></div></div>
+</section>
+<div class="curtain" id="curtain"><div></div><div></div></div>
+<div class="reveal" id="reveal"><b>992 + 8</b><p>Pay no attention to the 992 simulated agents behind the curtain. The 8 white ones are real Claude agents.</p></div>
+<div id="hint">CLICK ANYWHERE FOR SOUND · PRESS H FOR KEYS</div>
+<div id="mic">mic: say "Oz, ..."</div>
+<script src="/static/sfx.js"></script>
+<script src="/static/board.js"></script>
+</body></html>

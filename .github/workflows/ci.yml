@@ -1,0 +1,172 @@
+name: vault-ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Typecheck, tests, evals
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HAS_ANTHROPIC: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: Integration tests (server in mock mode, SSE, plugin hook)
+        run: npm run test:int
+      - name: Model weights fixtures (pickle opcode scan)
+        run: npm run models:fixtures
+      - name: Evals (rules only, gated)
+        run: npm run eval
+      - name: Evals with Claude Haiku (report only)
+        if: ${{ env.HAS_ANTHROPIC == 'true' }}
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: npm run eval
+      - name: Eval report to job summary
+        if: always()
+        run: test -f evals/report.md && cat evals/report.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evals
+          path: evals/report.*
+
+  vault-audit:
+    name: The vault audits its own dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run audit:vault
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vault-audit
+          path: vault-audit.json
+
+  jfrog:
+    name: JFrog (Artifactory resolve, Xray, build info, evidence)
+    needs: [test, vault-audit]
+    if: ${{ vars.JF_URL != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      JFROG_CLI_BUILD_NAME: agent-heist
+      JFROG_CLI_BUILD_NUMBER: ${{ github.run_number }}
+      NPM_REMOTE: ${{ vars.JF_NPM_REMOTE || 'npm-remote' }}
+      EVIDENCE_REPO: ${{ vars.JF_EVIDENCE_REPO || 'vault-footage' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up JFrog CLI (OIDC if configured, else access token)
+        uses: jfrog/setup-jfrog-cli@v4
+        env:
+          JF_URL: ${{ vars.JF_URL }}
+          JF_ACCESS_TOKEN: ${{ vars.JF_OIDC_PROVIDER == '' && secrets.JF_ACCESS_TOKEN || '' }}
+        with:
+          oidc-provider-name: ${{ vars.JF_OIDC_PROVIDER }}
+
+      - run: jf rt ping
+
+      - name: Resolve every dependency through the Artifactory npm remote
+        run: |
+          jf npm-config --repo-resolve="$NPM_REMOTE"
+          jf npm ci
+
+      - name: Xray audit of the repo
+        run: jf audit --format=table
+
+      - name: JFrog integration tests (live Artifactory, Xray, footage upload)
+        env:
+          JFROG_URL: ${{ vars.JF_URL }}
+          JFROG_TOKEN: ${{ secrets.JF_ACCESS_TOKEN }}
+          JFROG_NPM_REMOTE: ${{ env.NPM_REMOTE }}
+          JFROG_EVIDENCE_REPO: ${{ env.EVIDENCE_REPO }}
+          JFROG_HF_REMOTE: ${{ vars.JF_HF_REMOTE || '' }}
+          USE_XRAY: ${{ vars.USE_XRAY || '0' }}
+        run: npm run test:int
+
+      - name: Model weights through JFrog (opcode scan + jf malicious-scan, beta)
+        run: |
+          npm run models:fixtures
+          if [ "${{ vars.JF_MALICIOUS_SCAN }}" = "1" ]; then
+            jf malicious-scan --working-dirs=sandbox/models --format=simple-json > jf-model-scan.json || echo "jf malicious-scan unavailable (needs an AI Catalog licence)"
+            jf malicious-scan --working-dirs=sandbox/models --format=table || true
+          fi
+
+      - name: Vault audit and evals, resolved through Artifactory
+        env:
+          JFROG_URL: ${{ vars.JF_URL }}
+          JFROG_TOKEN: ${{ secrets.JF_ACCESS_TOKEN }}
+          JFROG_NPM_REMOTE: ${{ env.NPM_REMOTE }}
+          USE_XRAY: ${{ vars.USE_XRAY || '0' }}
+        run: |
+          npm run audit:vault
+          npm run eval
+
+      - name: Store reports in Artifactory
+        run: |
+          jf rt upload "vault-audit.json" "$EVIDENCE_REPO/ci/$JFROG_CLI_BUILD_NUMBER/"
+          jf rt upload "evals/report.json" "$EVIDENCE_REPO/ci/$JFROG_CLI_BUILD_NUMBER/evals.json"
+          jf rt upload "model-scan.json" "$EVIDENCE_REPO/ci/$JFROG_CLI_BUILD_NUMBER/"
+          if [ -s jf-model-scan.json ]; then jf rt upload "jf-model-scan.json" "$EVIDENCE_REPO/ci/$JFROG_CLI_BUILD_NUMBER/"; fi
+
+      - name: Publish build info
+        run: |
+          jf rt build-add-git
+          jf rt build-collect-env
+          jf rt build-publish
+
+      - name: Xray scan of the build
+        if: ${{ vars.USE_XRAY == '1' }}
+        run: jf build-scan --fail=false
+
+      - name: Attach signed evidence to the build (vault audit + evals)
+        if: ${{ vars.JF_EVIDENCE_KEY_ALIAS != '' }}
+        env:
+          EVIDENCE_PRIVATE_KEY: ${{ secrets.JF_EVIDENCE_PRIVATE_KEY }}
+          JFROG_CLI_KEY_ALIAS: ${{ vars.JF_EVIDENCE_KEY_ALIAS }}
+        run: |
+          umask 077
+          printf '%s\n' "$EVIDENCE_PRIVATE_KEY" > "$RUNNER_TEMP/evidence.pem"
+          export JFROG_CLI_SIGNING_KEY="$RUNNER_TEMP/evidence.pem"
+          jf evd create --build-name "$JFROG_CLI_BUILD_NAME" --build-number "$JFROG_CLI_BUILD_NUMBER" \
+            --predicate vault-audit.json --predicate-type https://sandboxlabs.ai/agent-heist/vault-audit/v1 \
+            --provider-id agent-heist-vault
+          jf evd create --build-name "$JFROG_CLI_BUILD_NAME" --build-number "$JFROG_CLI_BUILD_NUMBER" \
+            --predicate evals/report.json --predicate-type https://sandboxlabs.ai/agent-heist/vault-evals/v1 \
+            --provider-id agent-heist-evals
+          jf evd create --build-name "$JFROG_CLI_BUILD_NAME" --build-number "$JFROG_CLI_BUILD_NUMBER" \
+            --predicate model-scan.json --predicate-type https://sandboxlabs.ai/agent-heist/model-scan/v1 \
+            --provider-id agent-heist-models

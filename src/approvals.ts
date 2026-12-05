@@ -20,7 +20,7 @@ async function notify(p: Pending) {
   const act = (d: string) => `http, ${d === 'approve' ? 'Approve' : 'Deny'}, ${config.publicUrl}/api/approve/${p.id}?d=${d}&k=${config.adminKey}, method=POST, clear=true`;
   await fetch(`https://ntfy.sh/${config.ntfyTopic}`, {
     method: 'POST',
-    headers: { Title: `HELD at customs: ${p.item.name}`, Tags: 'passport_control', Priority: 'high', Click: url, Actions: `${act('approve')}; ${act('deny')}` },
+    headers: { Title: `HUMAN CHECK: ${p.item.name}`, Tags: 'rotating_light', Priority: 'high', Click: url, Actions: `${act('approve')}; ${act('deny')}` },
     body: `${p.player}: "${p.prompt.slice(0, 120)}"`,
   }).catch(() => {});
 }

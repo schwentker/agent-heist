@@ -2,3 +2,13 @@ node_modules/
 data/evidence.jsonl
 sandbox/
 .env
+data/voice/
+data/sfx/
+data/explainer/
+vault-audit.json
+evals/report.json
+evals/report.md
+model-scan.json
+jf-model-scan.json
+sandbox/models/
+test-results/

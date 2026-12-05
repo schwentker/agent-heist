@@ -1,15 +1,24 @@
 {
-  "name": "break-my-agent",
+  "name": "agent-heist",
   "version": "1.0.0",
   "scripts": {
     "start": "tsx src/server.ts",
     "mock": "MOCK=1 tsx src/server.ts",
     "test": "node --import tsx --test test/*.test.ts",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "test:int": "node --import tsx --test --test-concurrency=1 --test-timeout=120000 test/integration/*.test.ts",
+    "test:all": "npm test && npm run test:int",
+    "eval": "tsx evals/run.ts",
+    "eval:live": "tsx evals/run.ts --live",
+    "audit:vault": "tsx scripts/vault-audit.ts",
+    "models:fixtures": "tsx scripts/model-fixtures.ts"
   },
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "^0.3.337",
-    "qrcode": "^1.5.4"
+    "@anthropic-ai/sdk": "^1.17.0",
+    "@noble/post-quantum": "^0.7.1",
+    "qrcode": "^1.5.4",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

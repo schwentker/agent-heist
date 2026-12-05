@@ -1,0 +1,189 @@
+version: 2.1
+
+# The vault on CircleCI. First the vault gate: every direct dependency in package-lock.json goes through the
+# same tripwires the fleet uses, BEFORE `npm ci`, so a made-up or lookalike package is never downloaded.
+# Then tests (JUnit into Test Analytics), evals, and on main with a `jfrog` context: dependencies resolved
+# through Artifactory, an Xray audit, build info, and signed evidence in JFrog.
+#
+# Setup (Project Settings / Organization Settings > Contexts):
+#   context `jfrog`:  JF_URL (https://<you>.jfrog.io), and either JF_ACCESS_TOKEN
+#                     or JF_OIDC_PROVIDER (a Generic OpenID Connect provider in JFrog whose issuer is
+#                     https://oidc.circleci.com/org/<your-org-id> and audience <your-org-id>; map claims such as
+#                     oidc.circleci.com/project-id to a JFrog user or group. No long-lived token is stored here)
+#   optional:         JF_NPM_REMOTE, JF_EVIDENCE_REPO, JF_HF_REMOTE, USE_XRAY=1, JF_MALICIOUS_SCAN=1,
+#                     JF_EVIDENCE_KEY_ALIAS + JF_EVIDENCE_PRIVATE_KEY, ANTHROPIC_API_KEY
+
+executors:
+  node:
+    docker:
+      - image: cimg/node:22.12
+    resource_class: medium
+
+commands:
+  install:
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - npm-v1-{{ checksum "package-lock.json" }}
+      - run: npm ci
+      - save_cache:
+          key: npm-v1-{{ checksum "package-lock.json" }}
+          paths: [~/.npm]
+
+jobs:
+  test:
+    executor: node
+    steps:
+      - install
+      - run: npm run typecheck
+      - run:
+          name: Unit tests (JUnit for Test Analytics)
+          command: |
+            mkdir -p test-results/unit
+            node --import tsx --test \
+              --test-reporter=spec --test-reporter-destination=stdout \
+              --test-reporter=junit --test-reporter-destination=test-results/unit/results.xml \
+              test/*.test.ts
+      - run:
+          name: Integration tests (server in mock mode, SSE, plugin hook)
+          command: |
+            mkdir -p test-results/integration
+            node --import tsx --test --test-concurrency=1 --test-timeout=120000 \
+              --test-reporter=spec --test-reporter-destination=stdout \
+              --test-reporter=junit --test-reporter-destination=test-results/integration/results.xml \
+              test/integration/*.test.ts
+      - run:
+          name: Model weights fixtures (pickle opcode scan)
+          command: npm run models:fixtures
+      - run:
+          name: Evals (rules only, gated)
+          command: npm run eval
+      - run:
+          name: Evals with Claude Haiku (report only)
+          command: |
+            if [ -n "${ANTHROPIC_API_KEY:-}" ]; then npm run eval || echo "LLM eval below gate (report only)"; else echo "no ANTHROPIC_API_KEY, skipped"; fi
+      - store_test_results:
+          path: test-results
+      - store_artifacts:
+          path: evals/report.md
+          destination: evals/report.md
+      - store_artifacts:
+          path: model-scan.json
+          destination: model-scan.json
+
+  vault-gate:
+    executor: node
+    steps:
+      - checkout
+      - run:
+          name: Vault gate (reads the lockfile, installs nothing from it)
+          command: |
+            TSX=$(node -p "require('./package-lock.json').packages['node_modules/tsx'].version")
+            ZOD=$(node -p "require('./package-lock.json').packages['node_modules/zod'].version")
+            mkdir -p /tmp/gate && cd /tmp/gate && npm init -y > /dev/null
+            npm install --ignore-scripts --no-audit --no-fund "tsx@$TSX" "zod@$ZOD"
+            cd ~/project && ln -s /tmp/gate/node_modules node_modules
+            ANTHROPIC_API_KEY= npx --no-install tsx scripts/vault-audit.ts || touch /tmp/vault-alarm
+      - store_artifacts:
+          path: vault-audit.json
+          destination: vault-audit.json
+      - run:
+          name: Fail on ALARM (after the verdict is stored for the board)
+          command: if [ -f /tmp/vault-alarm ]; then echo "The vault tripped the alarm. npm ci never ran."; exit 1; fi
+
+  jfrog:
+    executor: node
+    environment:
+      JFROG_CLI_BUILD_NAME: agent-heist-circleci
+    steps:
+      - install
+      - run:
+          name: Skip unless the jfrog context is attached
+          command: |
+            if [ -z "${JF_URL:-}" ]; then echo "JF_URL not set: attach the jfrog context to run this job"; circleci-agent step halt; fi
+      - run:
+          name: Install the JFrog CLI (npm package, no curl | sh)
+          command: npm install -g jfrog-cli-v2-jf && jf --version
+      - run:
+          name: Authenticate (OIDC token exchange if configured, else access token)
+          command: |
+            set -euo pipefail
+            if [ -n "${JF_OIDC_PROVIDER:-}" ]; then
+              TOKEN=$(curl -sf -X POST "$JF_URL/access/api/v1/oidc/token" -H 'Content-Type: application/json' \
+                -d "{\"grant_type\":\"urn:ietf:params:oauth:grant-type:token-exchange\",\"subject_token_type\":\"urn:ietf:params:oauth:token-type:id_token\",\"subject_token\":\"$CIRCLE_OIDC_TOKEN_V2\",\"provider_name\":\"$JF_OIDC_PROVIDER\"}" \
+                | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(JSON.parse(s).access_token))')
+            else
+              TOKEN="${JF_ACCESS_TOKEN:?set JF_ACCESS_TOKEN or JF_OIDC_PROVIDER in the jfrog context}"
+            fi
+            echo "export JFROG_TOKEN='$TOKEN'" >> "$BASH_ENV"
+            jf config add ci --url "$JF_URL" --access-token "$TOKEN" --interactive=false
+            jf rt ping
+      - run:
+          name: Resolve every dependency through the Artifactory npm remote
+          command: |
+            export JFROG_CLI_BUILD_NUMBER="$CIRCLE_BUILD_NUM"
+            jf npm-config --repo-resolve="${JF_NPM_REMOTE:-npm-remote}"
+            jf npm ci
+      - run:
+          name: Xray audit of the repo
+          command: jf audit --format=table || echo "jf audit needs Xray"
+      - run:
+          name: JFrog integration tests (live Artifactory, Xray, HF remote, footage upload)
+          command: |
+            mkdir -p test-results/jfrog
+            JFROG_URL="$JF_URL" JFROG_NPM_REMOTE="${JF_NPM_REMOTE:-npm-remote}" JFROG_EVIDENCE_REPO="${JF_EVIDENCE_REPO:-vault-footage}" \
+            JFROG_HF_REMOTE="${JF_HF_REMOTE:-}" USE_XRAY="${USE_XRAY:-0}" \
+            node --import tsx --test --test-concurrency=1 --test-timeout=120000 \
+              --test-reporter=spec --test-reporter-destination=stdout \
+              --test-reporter=junit --test-reporter-destination=test-results/jfrog/results.xml \
+              test/integration/jfrog.int.test.ts
+      - run:
+          name: Vault audit, evals and model scan
+          command: |
+            JFROG_URL="$JF_URL" JFROG_NPM_REMOTE="${JF_NPM_REMOTE:-npm-remote}" USE_XRAY="${USE_XRAY:-0}" npm run audit:vault
+            npm run eval
+            npm run models:fixtures
+            if [ "${JF_MALICIOUS_SCAN:-0}" = "1" ]; then
+              jf malicious-scan --working-dirs=sandbox/models --format=simple-json > jf-model-scan.json || echo "jf malicious-scan unavailable (needs an AI Catalog licence)"
+            fi
+      - run:
+          name: Store reports in Artifactory, publish build info
+          command: |
+            export JFROG_CLI_BUILD_NUMBER="$CIRCLE_BUILD_NUM"
+            REPO="${JF_EVIDENCE_REPO:-vault-footage}"
+            jf rt upload "vault-audit.json" "$REPO/circleci/$CIRCLE_BUILD_NUM/"
+            jf rt upload "evals/report.json" "$REPO/circleci/$CIRCLE_BUILD_NUM/evals.json"
+            jf rt upload "model-scan.json" "$REPO/circleci/$CIRCLE_BUILD_NUM/"
+            if [ -s jf-model-scan.json ]; then jf rt upload "jf-model-scan.json" "$REPO/circleci/$CIRCLE_BUILD_NUM/"; fi
+            jf rt build-add-git
+            jf rt build-collect-env
+            jf rt build-publish
+            if [ "${USE_XRAY:-0}" = "1" ]; then jf build-scan --fail=false; fi
+      - run:
+          name: Attach signed evidence to the build (vault audit, evals, model scan)
+          command: |
+            if [ -z "${JF_EVIDENCE_KEY_ALIAS:-}" ]; then echo "no evidence key configured, skipped"; exit 0; fi
+            umask 077
+            printf '%s\n' "$JF_EVIDENCE_PRIVATE_KEY" > /tmp/evidence.pem
+            export JFROG_CLI_SIGNING_KEY=/tmp/evidence.pem JFROG_CLI_KEY_ALIAS="$JF_EVIDENCE_KEY_ALIAS"
+            for p in "vault-audit.json vault-audit" "evals/report.json vault-evals" "model-scan.json model-scan"; do
+              set -- $p
+              jf evd create --build-name "$JFROG_CLI_BUILD_NAME" --build-number "$CIRCLE_BUILD_NUM" \
+                --predicate "$1" --predicate-type "https://sandboxlabs.ai/agent-heist/$2/v1" --provider-id agent-heist-circleci
+            done
+      - store_test_results:
+          path: test-results
+
+workflows:
+  vault:
+    jobs:
+      - vault-gate
+      - test:
+          requires: [vault-gate]
+      - jfrog:
+          context: [jfrog]
+          requires: [test]
+          filters:
+            branches:
+              only: main

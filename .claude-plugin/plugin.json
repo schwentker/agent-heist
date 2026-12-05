@@ -1,6 +1,6 @@
 {
-  "name": "agent-customs",
+  "name": "agent-heist",
   "version": "0.1.0",
-  "description": "Every package, MCP server, skill or model your agent pulls in goes through customs first.",
+  "description": "Every package, MCP server, skill or model your agent pulls in goes through the Vault first.",
   "hooks": "./hooks/hooks.json"
 }

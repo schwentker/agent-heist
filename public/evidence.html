@@ -1,0 +1,96 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Signed security footage · Agent Heist: Break My Swarm</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Special+Elite&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050807;--panel:#0c1210;--ink:#eef3ee;--mute:#8fa39a;--line:#1d2a25;--em:#19e68c;--red:#ff2a4f;--amb:#ffc21a;--cy:#3ee6ff;--paper:#f2f5ef}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "IBM Plex Mono",monospace;padding:0 22px 40px}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 2px,transparent 2px 4px)}
+.tape{height:24px;margin:0 -22px 16px;background:repeating-linear-gradient(-45deg,var(--cy) 0 18px,#0a0a0a 18px 36px)}
+header{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;justify-content:space-between}
+h1{margin:0;display:flex;gap:6px;flex-wrap:wrap}h1 b{font:clamp(30px,4vw,56px)/.95 Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;padding:3px 10px 5px}
+h1 b:nth-child(1){background:var(--cy);color:#00161a;transform:rotate(-1.5deg)}h1 b:nth-child(2){background:var(--paper);color:#0a0a0a;transform:rotate(1.2deg)}h1 b:nth-child(3){background:#0a0a0a;color:var(--cy);border:3px solid var(--cy);transform:rotate(-.8deg)}
+.meta{color:var(--mute);font-size:13px;max-width:560px}.meta b{color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0;align-items:center}
+button{border:0;padding:12px 18px;font:20px Anton,Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase;cursor:pointer}
+.b-ok{background:var(--em);color:#04140c}.b-bad{background:var(--red);color:#fff}.b-ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+#verdict{font:28px Anton,Impact,sans-serif;letter-spacing:.03em;margin-left:auto}#verdict.ok{color:var(--em)}#verdict.bad{color:var(--red);animation:pulse .5s 4}
+.strip{display:flex;gap:0;overflow-x:auto;padding:14px 0 18px;background:#000;border-top:10px dashed #222;border-bottom:10px dashed #222;scroll-snap-type:x mandatory}
+.f{flex:none;width:230px;margin:0 6px;background:var(--panel);border:2px solid var(--line);padding:10px 12px;position:relative;scroll-snap-align:start;cursor:pointer;transition:.2s}
+.f:hover{border-color:var(--cy)}.f.sel{border-color:var(--cy);box-shadow:0 0 0 2px var(--cy) inset}
+.f .seq{color:var(--mute);font-size:12px}.f .st{font:24px/1.05 Anton,Impact,sans-serif;margin:4px 0}.f .who{font-size:13px;height:38px;overflow:hidden}
+.f .h{font-size:11px;color:var(--mute);margin-top:6px;word-break:break-all}.f .h i{color:var(--cy);font-style:normal}
+.f .chk{display:flex;gap:6px;margin-top:8px;font-size:11px}.f .chk span{padding:1px 6px;border:1px solid var(--em);color:var(--em)}.f .chk span.x{border-color:var(--red);color:#fff;background:var(--red)}
+.f.broken{border-color:var(--red);background:#1c0509;animation:shake .4s}.f.broken::after{content:"TAMPERED";position:absolute;right:-8px;top:40%;transform:rotate(-14deg);font:26px Anton,Impact,sans-serif;color:var(--red);border:3px solid var(--red);padding:0 6px;background:#0a0004}
+.f.orphan{border-color:var(--red)}.f.orphan::after{content:"LINK BROKEN";position:absolute;right:6px;top:44%;transform:rotate(-8deg);font:18px Anton,Impact,sans-serif;color:var(--red);border:2px solid var(--red);padding:0 5px;background:#0a0004}
+.f.link::before{content:"";position:absolute;left:-14px;top:50%;width:12px;height:2px;background:var(--cy)}.f.badlink::before{background:var(--red);height:4px}
+.f .pqb{position:absolute;right:8px;top:8px;font:13px Anton,Impact,sans-serif;letter-spacing:.04em;padding:1px 6px;background:var(--cy);color:#00161a}
+.f.forge{border-color:var(--amb);background:#191300}.f.forge .pqb{background:var(--amb);color:#140f00;animation:pulse .7s infinite}
+.b-q{background:var(--amb);color:#140f00}.b-pq{background:var(--cy);color:#00161a}
+#qnote{display:none;background:#191300;border:2px solid var(--amb);padding:10px 14px;margin:0 0 14px;color:var(--amb)}#qnote b{color:var(--ink)}
+.CLEARED{color:var(--paper)}.RE-KEYED{color:var(--cy)}.ALARM{color:var(--em)}.HUMAN{color:var(--amb)}.LOCKDOWN{color:var(--cy)}.CRACKED{color:var(--red)}
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;margin-top:18px}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);padding:14px}.panel h3{margin:0 0 10px;font:20px Anton,Impact,sans-serif;font-weight:400;letter-spacing:.03em;text-transform:uppercase;color:var(--cy)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font-size:12px;color:#cfe;max-height:460px;overflow:auto}
+.k{color:var(--cy)}.s{color:var(--amb)}.n{color:var(--em)}
+.why li{margin-bottom:8px;color:var(--mute)}.why b{color:var(--ink)}
+.empty{color:var(--mute);padding:30px 10px;font:20px "Special Elite",monospace}
+@keyframes pulse{50%{opacity:.4}}@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+</style></head><body>
+<div class="tape"></div>
+<header><h1><b>Signed</b><b>security</b><b>footage</b></h1>
+<div class="meta">Every vault decision is an <b>in-toto attestation</b> in a <b>DSSE envelope</b>, signed with <b>ed25519</b>, hash-linked to the one before it, and shipped to <b>Artifactory</b>. Change one frame and the tape breaks.<br>Key <b id="kid">…</b> · <span id="up">…</span></div></header>
+<div class="bar">
+  <button class="b-ok" id="verify">Verify the tape</button>
+  <button class="b-bad" id="tamper">Tamper with frame</button>
+  <button class="b-ghost" id="restore">Restore</button>
+  <button class="b-q" id="qday">Q-day</button>
+  <button class="b-pq" id="pqb" style="display:none">Post-quantum re-key</button>
+  <div id="verdict"></div>
+</div>
+<div id="qnote"><b>Q-DAY (SIMULATED).</b> Harvest now, forge later: a crew with a cryptographically relevant quantum computer could mint valid ed25519 signatures, so every frame signed with ed25519 alone could be faked after the fact. <b id="qn"></b> Frames also signed with ML-DSA-65 (NIST FIPS 204) still hold. NIST's Dec 2026 statement: speed up the move to post-quantum crypto.</div>
+<div class="strip" id="strip"><div class="empty">No footage yet. Crack an agent first.</div></div>
+<div class="cols">
+  <div class="panel"><h3 id="ptitle">Attestation</h3><pre id="json">Pick a frame.</pre></div>
+  <div class="panel"><h3>Why this holds up</h3><ul class="why">
+    <li><b>Signature</b>: the DSSE signature covers the exact bytes of the statement. Flip CLEARED to ALARM and the signature no longer matches.</li>
+    <li><b>Hash chain</b>: each frame carries the previous frame's hash. Rewrite history and every later link points at a frame that no longer exists.</li>
+    <li><b>Off-box copy</b>: each envelope is PUT to an Artifactory generic repo, so whoever runs the vault can't quietly edit the local log.</li>
+    <li><b>Post-quantum</b>: one policy push adds an ML-DSA-65 signature next to ed25519 (hybrid). A forger has to break both, and both must verify.</li>
+    <li><b>Policy as code</b>: each frame records the lock code version that judged it, so a re-key shows up as a visible LOCKDOWN frame.</li>
+  </ul></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const WORD=s=>{s=String(s||'');const off=s.includes('alarms off');const b=s.split(' ')[0];
+  const w={APPROVED:'CLEARED',DENIED:'ALARM',HELD:'HUMAN CHECK',RECALLED:'LOCKDOWN',REKEYED:'RE-KEYED',REFUSED:'REFUSED'}[b]||b;return off&&w==='CLEARED'?'CRACKED':w};
+let data={links:[],statements:[]},sel=null,tampered=null,qd=false;
+const hl=j=>esc(JSON.stringify(j,null,2)).replace(/(&quot;[\w@:./-]+&quot;)(\s*:)/g,'<span class="k">$1</span>$2').replace(/: (&quot;.*?&quot;)/g,': <span class="s">$1</span>').replace(/: (-?\d[\d.]*|true|false)/g,': <span class="n">$1</span>');
+function render(links){const s=$('strip');if(!links.length)return;s.innerHTML='';
+  links.forEach((l,i)=>{const w=WORD(l.stamp);const d=document.createElement('div');
+    d.className='f'+(i?' link':'')+(qd&&!l.pq?' forge':'')+(!l.sigOk||!l.hashOk?' broken':!l.linkOk?' orphan':'')+(!l.linkOk?' badlink':'')+(sel===l.seq?' sel':'');
+    d.innerHTML=(l.pq?'<span class="pqb">PQ-SAFE</span>':qd?'<span class="pqb">FORGEABLE</span>':'')+`<div class="seq">FRAME ${String(l.seq).padStart(4,'0')}</div><div class="st ${w.split(' ')[0]}">${esc(w)}</div><div class="who">${esc(l.summary)}</div>
+      <div class="h">prev <i>${l.prevHash.slice(0,10)}</i><br>hash <i>${l.hash.slice(0,10)}</i></div>
+      <div class="chk"><span class="${l.sigOk?'':'x'}">sig</span><span class="${l.linkOk?'':'x'}">link</span><span class="${l.hashOk?'':'x'}">hash</span>${l.pq?'<span style="border-color:var(--cy);color:var(--cy)">ml-dsa</span>':''}</div>`;
+    d.onclick=()=>{sel=l.seq;show();render(links)};s.append(d)});
+  const up=links.at(-1)?.uploaded||'';$('up').textContent=up.startsWith('artifactory:')?'last frame in Artifactory: '+up.slice(12):up||'local';}
+function show(){const st=data.statements.find(x=>x.seq===sel);$('ptitle').textContent=sel?`Frame ${sel} attestation`:'Attestation';
+  if(!st){$('json').textContent='Pick a frame.';return}const j=structuredClone(st.statement);
+  if(tampered===sel)j.predicate.stamp=j.predicate.stamp==='DENIED'?'APPROVED':'DENIED';
+  $('json').innerHTML=(tampered===sel?'<span style="color:var(--red)">// edited after signing</span>\n':'')+hl(j)}
+function verdict(links){const bad=links.filter(l=>!l.ok);$('verdict').className=bad.length?'bad':'ok';
+  $('verdict').textContent=!links.length?'':bad.length?`TAPE BROKEN AT FRAME ${bad.map(b=>b.seq).join(', ')}`:`${links.length} FRAMES VERIFIED`}
+async function load(){data=await fetch('/api/evidence').then(r=>r.json());$('kid').textContent=String(data.keyid).slice(0,16)+(data.pq?' + ML-DSA-65 '+String(data.pqKeyid).slice(0,8):'');
+  if(!sel&&data.links.length)sel=data.links.at(-1).seq;render(data.links);show()}
+$('verify').onclick=async()=>{tampered=null;const r=await fetch('/api/evidence/verify').then(r=>r.json());render(r.links);verdict(r.links);show()};
+$('tamper').onclick=async()=>{if(!sel)return;tampered=sel;const r=await fetch('/api/evidence/verify?tamper='+sel).then(r=>r.json());render(r.links);verdict(r.links);show()};
+$('restore').onclick=()=>$('verify').onclick();
+const K=localStorage.vk;
+const adm=c=>fetch('/api/admin/'+c,{method:'POST',headers:{'Content-Type':'application/json','x-admin-key':K||''},body:'{}'}).then(r=>r.json());
+function qdayView(n){qd=true;const f=data.links.filter(l=>!l.pq).length;$('qn').textContent=`${n??f} of ${data.links.length} frames on this tape are forgeable.`;$('qnote').style.display='block';$('pqb').style.display=K?'':'none';render(data.links)}
+$('qday').onclick=()=>{K?adm('qday'):qdayView()};
+$('pqb').onclick=()=>adm('pq');
+load().then(()=>$('verify').onclick());
+const ev=new EventSource('/api/events');ev.onmessage=m=>{const e=JSON.parse(m.data);if(e.type==='qday')qdayView(e.forgeable);if(e.type==='evidence'||e.type==='reset'){tampered=null;load().then(()=>$('verify').onclick())}};
+</script></body></html>
