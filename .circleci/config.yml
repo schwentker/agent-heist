@@ -2,7 +2,7 @@ version: 2.1
 
 # The vault on CircleCI. First the vault gate: every direct dependency in package-lock.json goes through the
 # same tripwires the fleet uses, BEFORE `npm ci`, so a made-up or lookalike package is never downloaded.
-# Then tests (JUnit into Test Analytics), evals, and on main with a `jfrog` context: dependencies resolved
+# Then tests (unit results in Test Analytics), evals, and on main with a `jfrog` context: dependencies resolved
 # through Artifactory, an Xray audit, build info, and signed evidence in JFrog.
 #
 # Setup (Project Settings / Organization Settings > Contexts):
@@ -38,13 +38,10 @@ jobs:
       - install
       - run: npm run typecheck
       - run:
-          name: Unit tests (JUnit for Test Analytics)
+          name: Unit tests (CircleCI Test Analytics)
           command: |
             mkdir -p test-results/unit
-            node --import tsx --test \
-              --test-reporter=spec --test-reporter-destination=stdout \
-              --test-reporter=junit --test-reporter-destination=test-results/unit/results.xml \
-              test/*.test.ts
+            circleci testsuite run agent-heist-unit --analyze-tests=none
       - run:
           name: Integration tests (server in mock mode, SSE, plugin hook)
           command: |
@@ -64,7 +61,7 @@ jobs:
           command: |
             if [ -n "${ANTHROPIC_API_KEY:-}" ]; then npm run eval || echo "LLM eval below gate (report only)"; else echo "no ANTHROPIC_API_KEY, skipped"; fi
       - store_test_results:
-          path: test-results
+          path: test-results/integration
       - store_artifacts:
           path: evals/report.md
           destination: evals/report.md
