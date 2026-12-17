@@ -10,7 +10,7 @@ export function board(presenter = true, authorized = presenter) {
       if (timer.due <= now) { timers.delete(id); timer.fn(); }
     }
   };
-  const requests: string[] = [], opened: string[] = [], listeners = new Map<string, Function[]>();
+  const requests: string[] = [], ozPosts: string[] = [], opened: string[] = [], listeners = new Map<string, Function[]>();
   const nodes = new Map<string, any>();
   const node = (id: string): any => {
     if (!nodes.has(id)) nodes.set(id, {
@@ -31,8 +31,10 @@ export function board(presenter = true, authorized = presenter) {
     SpeechRecognition: recognition, webkitSpeechRecognition: recognition,
     navigator: { mediaDevices: { getUserMedia() { captures++; } } },
     open: (path: string) => opened.push(path),
-    fetch: async (path: string) => {
+    fetch: async (path: string, init?: { body?: string }) => {
       if (path === '/api/presenter') return Response.json({ presenter: authorized });
+      // The Oz audio status report is bookkeeping for the remote, kept apart from game actions.
+      if (path === '/api/admin/oz-audio') { ozPosts.push(JSON.parse(init!.body!).status); return new Response('{}'); }
       requests.push(path);
       return new Response('{}');
     },
@@ -51,5 +53,5 @@ export function board(presenter = true, authorized = presenter) {
   const event = (e: object) => stream.onmessage({ data: JSON.stringify(e) });
   const state = (pending: object[] = [], extra = {}) => event({ type: 'state', fleet: { cells: '0'.repeat(1000), alarmsOn: true },
     policy: {}, mode: {}, playUrl: '/play', leaderboard: [], defenceStops: {}, chain: [], pending, ...extra });
-  return { advance, requests, opened, key, fire, node, event, state, context, stream, captures: () => captures };
+  return { advance, requests, ozPosts, opened, key, fire, node, event, state, context, stream, captures: () => captures };
 }

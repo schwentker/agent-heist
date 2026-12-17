@@ -28,9 +28,19 @@ const admin = (cmd, body = {}) => fetch(`/api/admin/${cmd}`, { method: 'POST', h
 }).catch(() => ({}));
 let S = null; // last state
 let presenter = false;
+// Tell the remote whether Oz can be heard: an approved clip is loaded in this tab and nothing mutes it.
+let ozSent = '';
+const ozStatus = () => (FX.ozReady && !window.__muted && !window.__voiceOff ? 'clip' : 'captions');
+function reportOz(force = false) {
+  const s = ozStatus();
+  if (!K || !presenter || (!force && s === ozSent)) return;
+  ozSent = s;
+  fetch('/api/admin/oz-audio', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': K }, body: JSON.stringify({ status: s }) }).catch(() => {});
+}
+addEventListener('oz-audio', () => reportOz());
 // Check once at board setup. Shift+V itself is entirely local.
 if (K) fetch('/api/presenter', { headers: { 'x-admin-key': K } })
-  .then(r => r.json()).then(r => { presenter = r.presenter === true; }).catch(() => {});
+  .then(r => r.json()).then(r => { presenter = r.presenter === true; if (presenter) reportOz(true); }).catch(() => {});
 const demo = window.VoiceDemo?.mount($, (kind, due) => FX.say(kind, due), () => FX.stopVoice());
 let synced = false, holding = false, inTurn = false, queued = 0;
 function observeGame(e) {
@@ -667,8 +677,8 @@ addEventListener('keydown', async (e) => {
   if (k === 'j') return admin('fx', { fx: 'tires' });
   if (k === 'b') return admin('fx', { fx: 'rimshot' });
   if (k === 'k') { admin('fx', { fx: 'curtain' }); setTimeout(() => admin('oz', { kind: 'CURTAIN' }), 1900); return; }
-  if (k === 'm' && e.shiftKey) { window.__voiceOff = !window.__voiceOff; localStorage.voiceOff = window.__voiceOff ? '1' : ''; if (window.__voiceOff) FX.stopVoice(); banner(window.__voiceOff ? 'amber' : 'green', window.__voiceOff ? 'VOICE OFF' : 'VOICE ON', window.__voiceOff ? 'sound effects stay on' : 'Oz speaks again', 1800); return; }
-  if (k === 'm') { FX.mute(!(window.__muted = !window.__muted)); return; }
+  if (k === 'm' && e.shiftKey) { window.__voiceOff = !window.__voiceOff; localStorage.voiceOff = window.__voiceOff ? '1' : ''; if (window.__voiceOff) FX.stopVoice(); reportOz(); banner(window.__voiceOff ? 'amber' : 'green', window.__voiceOff ? 'VOICE OFF' : 'VOICE ON', window.__voiceOff ? 'sound effects stay on' : 'Oz speaks again', 1800); return; }
+  if (k === 'm') { FX.mute(!(window.__muted = !window.__muted)); reportOz(); return; }
   if (k === 'e') return window.open('/evidence', '_blank');
   if (k === ' ' || k === 'c') { e.preventDefault(); return admin('card'); }
   if (k === '1') return admin('card', { type: 'prompt' });

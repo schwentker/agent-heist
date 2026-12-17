@@ -50,6 +50,7 @@ window.FX = (() => {
     try { if (buffers[name]) playBuf(buffers[name], gain); else synth[name]?.(); } catch {}
   }
   const clips = new Map();
+  function setLeader(b) { clips.set('LEADER', b); window.dispatchEvent(new CustomEvent('oz-audio')); }
   let active = null, muted = false, jingle = false;
   function stopVoice() {
     const old = active;
@@ -97,7 +98,7 @@ window.FX = (() => {
     // Optional presenter-reviewed static recording. A late load can only serve a future turn.
     fetch('/static/oz-leader.mp3').then(r => r.ok ? r.arrayBuffer() : null)
       .then(bytes => bytes && ctx.decodeAudioData(bytes))
-      .then(b => { if (b && !clips.has('LEADER')) clips.set('LEADER', b); })
+      .then(b => { if (b && !clips.has('LEADER')) setLeader(b); })
       .catch(() => {});
   }
   // The optional generated preview stays in this tab. No playback on network completion.
@@ -108,7 +109,7 @@ window.FX = (() => {
       listen(done) {
         return playVoice(buffer, performance.now(), () => { heard = true; done(); });
       },
-      accept() { if (heard) clips.set('LEADER', buffer); return heard; },
+      accept() { if (heard) setLeader(buffer); return heard; },
     };
   }
   function mute(on) {
@@ -117,5 +118,5 @@ window.FX = (() => {
     if (master) master.gain.value = on ? 0 : 0.8;
   }
   return { play, say, stopVoice, reviewLeader, enable, mute, dur(name) { return buffers[name]?.duration ?? 0; },
-    get enabled() { return enabled; }, get jingleActive() { return jingle; } };
+    get enabled() { return enabled; }, get ozReady() { return clips.has('LEADER'); }, get jingleActive() { return jingle; } };
 })();

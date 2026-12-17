@@ -13,13 +13,21 @@
 7. Jingle: play the mp3 from QuickTime when you explain how to play.
 8. Fallback if the tunnel dies: `http://<mac-ip>:8788` on venue Wi-Fi (`ipconfig getifaddr en0`), or `npm run mock` with no network.
 
-Setup: big screen at `/?k=KEY` (click once for sound), presenter remote at `/control` on your phone, heist map at `/map` on a second screen or tab (only Pack 1 open at the start), voice on with V. QR is on screen from the start. Before you walk up: Reset + footage on the remote. For the CircleCI beat: `CIRCLECI_TOKEN` and `CIRCLECI_PROJECT` in `.env`, a terminal open in the repo.
+Setup: big screen at `/?k=KEY` (click once for sound), presenter remote at `/control` on your phone, heist map at `/map` on a second screen or tab (only Pack 1 open at the start), Oz captions always on (Oz audio only after the sound check below). QR is on screen from the start. Before you walk up: Reset + footage on the remote. For the CircleCI beat: `CIRCLECI_TOKEN` and `CIRCLECI_PROJECT` in `.env`, a terminal open in the repo.
 
 ### Optional Oz sound check
 
 Use a presenter board with the admin session already set. Before doors, open the board with `?reviewOz=1`. Click **Generate preview** to send only “A player made the leaderboard.” to the configured ElevenLabs voice. This can use provider credits. Click **Listen**, then **Use in this tab** only after hearing the complete line and confirming clearance. Close the preview to discard it. A reload loses this in-memory approval. With no provider or clearance, use captions.
 
 Alternatively place an already approved, short recording of that exact sentence at `public/oz-leader.mp3` before starting. The board preloads it on audio unlock. Use only material cleared for public distribution. Other event kinds remain caption-only. M mutes all board audio. Shift+M toggles Oz alone. Stop QuickTime separately.
+
+**Pre-show check (2 minutes):**
+
+1. Open the board with `?k=KEY`, click once for sound.
+2. Either approve the line (`?reviewOz=1`, **Generate preview**, **Listen**, **Use in this tab**) or confirm `public/oz-leader.mp3` is in place.
+3. Look at the remote (`/control`): it reads **Oz audio: approved clip** only when this board tab has a cleared clip and neither M nor Shift+M is on. Otherwise it reads **Oz audio: captions only**.
+4. Neither ready? Run captions only. The Shift+V beat works the same, silently.
+5. Do not reload the board after approving a generated preview: the approval lives in that tab.
 
 ## 0:00 Open (QR up, room starts attacking)
 

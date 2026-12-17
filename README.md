@@ -304,7 +304,7 @@ To let phones reach a laptop, put it behind a tunnel (for example `cloudflared t
 |---|---|---|
 | Big screen | `/?k=ADMIN_KEY` | projector |
 | Play | `/play` (QR on the big screen) | players' phones |
-| Remote | `/control?k=ADMIN_KEY` | presenter's phone |
+| Remote | `/control?k=ADMIN_KEY` | presenter's phone; shows **Oz audio: approved clip / captions only** |
 | Security footage | `/evidence` | verify, tamper, Q-day |
 | Styled QR | `/qr.svg` (`?plain=1` for a plain one) | the skull QR on the board, printable |
 | Heist map | `/map` | every attack walking the vault live: phone → agent → seven lasers → vault door → fleet, plus one lane per crew with every attempt and where it died |

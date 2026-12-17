@@ -14,7 +14,7 @@ import { chain, decodeLink, keyid, pqKeyid, publicKeyPem, resetChain, verifyChai
 import { defenceStops, leaderboard, resetScores } from './scoring.js';
 import { fleet } from './fleet/fleet.js';
 import { getPolicy, resetPolicy, toRego } from './policy.js';
-import { oz, ozLine, ozLines, sfx, speak } from './voice.js';
+import { oz, ozLine, sfx, speak } from './voice.js';
 import { gb, hfFacts, INGEST_SET, vetRepo } from './checks/hf.js';
 import { record } from './evidence.js';
 import { resetStore, storeSize } from './rag.js';
@@ -45,7 +45,9 @@ async function file(res: ServerResponse, name: string) {
   catch { json(res, 404, { error: 'not found' }); }
 }
 
+let ozAudio: 'clip' | 'captions' = 'captions';
 const state = () => ({
+  ozAudio,
   leaderboard: leaderboard(), defenceStops, queue: queue.length, busy: isBusy(), fleet: fleet.snapshot(),
   chain: chain.slice(-12).map((l) => ({ seq: l.seq, hash: l.hash, prevHash: l.prevHash, summary: l.summary, stamp: l.stamp, uploaded: l.uploaded, pq: l.pq })),
   policy: { version: getPolicy().version, pq: getPolicy().pqSignatures, text: getPolicy().text, rego: toRego(getPolicy()), mcpAllowlist: getPolicy().mcpAllowlist },
@@ -129,13 +131,7 @@ createServer(async (req, res) => {
     if (p === '/healthz') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('ok'); }
     if (req.method === 'GET' && p === '/api/packs') return json(res, 200, publicPacks());
     if (req.method === 'GET' && p === '/api/journeys') return json(res, 200, { journeys: listJourneys() });
-    if (req.method === 'GET' && p.startsWith('/api/voice/')) {
-      const text = ozLines.get(p.split('/').pop()!);
-      const buf = text ? await speak(text) : null;
-      if (!buf) return json(res, 404, { error: 'no voice' });
-      res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'no-store' });
-      return res.end(buf);
-    }
+    // No public synthesis route: Oz audio comes only from the presenter preview or a static approved clip.
     if (req.method === 'GET' && p.startsWith('/api/sfx/')) {
       const buf = await sfx(p.split('/').pop()!.replace(/\.mp3$/, ''));
       if (!buf) return json(res, 404, { error: 'no sfx' });
@@ -169,6 +165,11 @@ createServer(async (req, res) => {
         if (!clip) return json(res, 503, { error: 'Use captions' });
         res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'no-store' });
         return res.end(clip);
+      }
+      if (cmd === 'oz-audio') {
+        ozAudio = b.status === 'clip' ? 'clip' : 'captions';
+        emit({ type: 'oz-audio', status: ozAudio });
+        return json(res, 200, { ozAudio });
       }
       if (cmd === 'alarms') {
         fleet.alarmsOn = b.on ?? u.searchParams.get('on') !== '0';

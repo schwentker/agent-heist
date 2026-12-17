@@ -105,3 +105,15 @@ test('captions survive mute, reset and reconnect cancel narration', async () => 
   b.event({ type: 'reset' });
   assert.equal(stops, before + 3);
 });
+
+test('an approved clip announces itself and ozReady follows it', async () => {
+  const a = audio();
+  assert.equal(a.fx.ozReady, false);
+  await a.load(new Response(null, { status: 404 }));
+  assert.equal(a.fx.ozReady, false);
+  assert.ok(!a.events.includes('oz-audio'));
+  const b = audio();
+  await b.load();
+  assert.equal(b.fx.ozReady, true);
+  assert.ok(b.events.includes('oz-audio'));
+});
