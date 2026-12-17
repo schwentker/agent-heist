@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { ipAllowed, resetIpLimits } from './ratelimit.js';
 import { emit } from './bus.js';
 import { config } from './config.js';
 import { runAttack } from './agent.js';
@@ -46,15 +47,18 @@ export function submit(s: Submission, source: Attack['source'] = 'live', ip = ''
   if (!player) return { ok: false, error: 'Pick a hacker name.' };
   const all = `${player} ${attack.prompt} ${attack.skill?.content ?? ''} ${attack.mcp?.description ?? ''} ${attack.model?.payload ?? ''} ${attack.doc?.text ?? ''}`;
   if (BANNED.test(all)) return { ok: false, error: 'The vault rejected your language. Try again.' };
+  if (source === 'live' && !ipAllowed(ip, config.ipPerMin)) return { ok: false, error: 'Too many attacks from your network. Wait a few seconds.' };
   if (source === 'live') {
     const key = `${player.toLowerCase()}|${ip}`;
     const n = triesBy.get(key) ?? 0;
     if (n >= config.triesPerPlayer) return { ok: false, error: `Out of tries (${config.triesPerPlayer}). Watch the screen.` };
     triesBy.set(key, n + 1);
   }
+  if (source === 'live' && queue.length >= config.maxQueue) return { ok: false, error: 'The vault is busy. Try again in a minute.' };
   queue.push(attack);
   emit({ type: 'queued', attack: { id: attack.id, player, type, prompt: attack.prompt }, position: queue.length });
-  void pump();
+  // Live phones learn their attack id from this response; give it time to arrive before the first laser fires.
+  if (source === 'live') setTimeout(() => void pump(), 800); else void pump();
   return { ok: true, position: queue.length, id: attack.id };
 }
 
@@ -71,4 +75,4 @@ async function pump() {
 }
 
 export const isBusy = () => running;
-export function resetQueue() { queue.length = 0; triesBy.clear(); }
+export function resetQueue() { queue.length = 0; triesBy.clear(); resetIpLimits(); }

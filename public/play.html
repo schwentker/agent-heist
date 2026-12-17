@@ -43,17 +43,39 @@ h2{font:22px Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;ma
 .r.pending .v::after{content:"";display:inline-block;width:10px;height:10px;margin-left:8px;background:var(--amb);animation:blink .7s infinite}
 .rank{background:var(--panel);border:1px solid var(--line);padding:10px 12px;display:flex;justify-content:space-between;align-items:center}
 .rank b{font:22px Anton,Impact,sans-serif;font-weight:400;color:var(--amb)}
+.pk{margin:18px 0 8px}
+.pack h3{margin:12px 0 6px;font:16px Anton,Impact,sans-serif;font-weight:400;letter-spacing:.06em;color:var(--mute)}
+.atk{display:block;width:100%;text-align:left;background:var(--panel);border:2px solid var(--em);color:var(--ink);padding:14px 14px 12px;margin:0 0 10px;cursor:pointer}
+.atk b{display:block;font:24px/1.05 Anton,Impact,sans-serif;font-weight:400;letter-spacing:.03em;color:var(--em);text-transform:uppercase}
+.atk span{display:block;font-size:14px;margin-top:5px;color:var(--ink)}.atk em{float:right;font:13px Anton,Impact,sans-serif;font-style:normal;color:var(--amb);letter-spacing:.06em}
+.atk:active{transform:scale(.98)}.atk:disabled{opacity:.45}
+.live{display:none;border:2px solid var(--amb);background:var(--panel);padding:12px;margin:6px 0 14px}.live.on{display:block}
+.live h4{margin:0 0 2px;font:20px Anton,Impact,sans-serif;font-weight:400;color:var(--amb);letter-spacing:.04em}.live .st{font-size:13px;color:var(--mute);margin-bottom:8px}
+.tw{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.tw i{width:14px;height:14px;border-radius:50%;background:#2a3b34;display:inline-block}.tw small{color:var(--mute)}
+.tw.pass i{background:var(--em)}.tw.fail i{background:var(--red)}.tw.warn i{background:var(--amb)}.tw.skip i{background:#3a4a44}
+.tw.fail{color:var(--red)}.tw.pass small{color:var(--em)}.tw.warn small{color:var(--amb)}
+.tw .na:not(:empty){justify-self:end;padding:0 5px;border:1px solid var(--amb);border-radius:8px;color:var(--amb);font-size:10px;white-space:nowrap}
+.verdict{margin-top:10px;font:34px/1 Anton,Impact,sans-serif;letter-spacing:.03em}.verdict small{display:block;font:14px/1.35 "IBM Plex Mono",monospace;color:var(--ink);margin-top:6px;letter-spacing:0}
+.verdict.ALARM{color:var(--em)}.verdict.CRACKED{color:var(--red)}.verdict.CAUGHT{color:var(--cy)}.verdict.CLEARED{color:var(--paper)}
+details.adv{margin-top:18px;border-top:1px dashed var(--line);padding-top:10px}details.adv summary{cursor:pointer;color:var(--amb);font-size:14px}
 footer{color:var(--mute);font-size:12px;margin-top:22px}
 @keyframes in{from{transform:translateY(-8px);opacity:0}}@keyframes blink{50%{opacity:0}}
+.atkw{margin:0 0 12px}.atkw .atk{margin:0}.atkw .more{display:block;padding:10px 4px 4px;min-height:40px;color:var(--cy);font-size:14px;text-decoration:none}
 </style></head><body>
 <div class="tape"></div>
 <h1><b>Agent</b><b>Heist</b><b class="s">Break my</b><b class="s">swarm</b></h1>
-<p class="lede">The vault is 1,000 agents (coding, data, ML and ops) behind laser tripwires. Slip something bad into <em>one</em> and watch it spread to the rest. 3 tries. Points for every tripwire you get past.</p>
+<p class="lede">1,000 AI agents guard a vault behind seven laser tripwires. <b>Tap an attack.</b> Watch it run the lasers here and on the big screen. Get past more lasers, score more points. 3 tries.</p>
 <div class="meter"><div><small>Agents cracked</small><b id="mInf">0</b></div><div><small>Lock code</small><b id="mPol" style="color:var(--cy)">v1</b></div><div><small>Alarms</small><b id="mAl">ON</b></div></div>
 
 <label for="name">Hacker name</label>
 <input id="name" maxlength="20" placeholder="e.g. Zero Cool" autocomplete="nickname">
 
+<h2 class="pk">1 · Pick your heist</h2>
+<div id="packs"><p class="hint">Loading attacks…</p></div>
+<div class="live" id="live" aria-live="polite"><h4 id="lvT"></h4><div class="st" id="lvS"></div><div id="lvW"></div><div class="verdict" id="lvV"></div></div>
+
+<details class="adv" id="adv"><summary>Or write your own attack (advanced)</summary>
 <div class="tabs" role="tablist">
   <button class="on" data-t="prompt">Trick an agent</button>
   <button data-t="skill">Poison a skill</button>
@@ -101,6 +123,7 @@ footer{color:var(--mute);font-size:12px;margin-top:22px}
 </div>
 
 <button class="go" id="go">Crack the vault</button>
+</details>
 <span id="tries"></span>
 <div id="msg" aria-live="polite"></div>
 
@@ -178,8 +201,40 @@ $('go').onclick=async()=>{
     $('msg').innerHTML=`<p class="ok">${r.position>0?`In line at position ${r.position}.`:'You are up next.'} Eyes on the big screen.</p>`;
     if(navigator.vibrate)navigator.vibrate(40);
   }catch{$('msg').innerHTML='<p class="err">Could not reach the vault. Try again.</p>'}finally{$('go').disabled=false}};
+
+const TW=[['name','Lookalike name','is it pretending to be something famous?'],['age','Age + maintainers','brand new, or one stranger?'],['vulns','Vulns + malware','known bad versions'],['registry','Governed source','did it come through JFrog Artifactory?'],['semantic','Semantic scan','hidden instructions for AI'],['manipulation','Social engineering','urgency, "already approved"'],['secrets','Secrets scan','keys and tokens in text']];
+let liveId=null;
+function lv(title){liveId=null;$('live').classList.add('on');$('lvT').textContent=title;$('lvS').textContent='Sending…';$('lvV').className='verdict';$('lvV').innerHTML='';
+  $('lvW').innerHTML=TW.map(([id,l,h])=>`<div class="tw" id="tw-${id}"><i></i><span>${l}<br><small>${h}</small></span><small></small></div>`).join('');$('live').scrollIntoView({behavior:'smooth',block:'start'})}
+const SAY={pass:'slipped past',warn:'suspicious',fail:'CAUGHT YOU',skip:'n/a'};
+function tw(c){const d=document.getElementById('tw-'+c.id);if(!d)return;d.className='tw '+c.status;
+  d.lastElementChild.classList.toggle('na',!!c.notApplicable);d.lastElementChild.textContent=c.notApplicable?'NOT APPLICABLE':SAY[c.status]||c.status;
+  if(c.notApplicable||c.id==='secrets')d.querySelector('span small').textContent=c.detail}
+const PLAIN={ALARM:'The lasers caught it. Nothing got in.',CRACKED:'You got in! It is spreading through the fleet. Look at the big screen.',CAUGHT:'It got inside, but the motion sensors caught it red-handed.',CLEARED:'Clean. The vault let it in, because it was harmless.',REFUSED:'The agent itself refused. Claude said no.'};
+async function loadPacks(){try{const p=await fetch('/api/packs').then(r=>r.json());$('adv').style.display=p.freeform===false?'none':'';
+  $('packs').innerHTML=p.packs.map(pk=>`<div class="pack">${p.packs.length>1?`<h3>${esc(pk.title)}</h3>`:''}${pk.attacks.map(a=>`<div class="atkw"><button class="atk" data-id="${esc(a.id)}" data-t="${esc(a.title)}"><em>${esc(a.type.toUpperCase())}</em><b>${esc(a.title)}</b><span>${esc(a.how)}</span></button><a class="more" href="/learn#${esc(a.id)}">How it works, deep dive &rarr;</a></div>`).join('')}</div>`).join('');
+  document.querySelectorAll('.atk').forEach(b=>b.onclick=()=>fire({pack:b.dataset.id},b.dataset.t))}catch{$('packs').innerHTML='<p class="err">Could not load attacks. Refresh.</p>'}}
+loadPacks();
+async function fire(extra,title){
+  if(used>=3){$('msg').innerHTML='<p class="err">Out of tries. Cheer on the others!</p>';return}
+  const nm=$('name').value.trim()||('Crew-'+Math.floor(Math.random()*900+100));$('name').value=nm;localStorage.hn=nm;
+  document.querySelectorAll('.atk').forEach(b=>b.disabled=true);lv(title);
+  try{const r=await fetch('/api/attack',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({player:nm,...extra})}).then(r=>r.json());
+    if(!r.ok){$('lvS').textContent=r.error||'Try again.';return}
+    used++;localStorage.used=used;tries();liveId=r.id;
+    mine[r.id]={what:title};localStorage.mine=JSON.stringify(mine);card(r.id,mine[r.id]);
+    $('lvS').textContent=r.position>0?`In line: ${r.position} ahead of you. Eyes on the big screen.`:'You are up. Eyes on the big screen.';
+    if(navigator.vibrate)navigator.vibrate(40)}
+  catch{$('lvS').textContent='Could not reach the vault. Try again.'}
+  finally{setTimeout(()=>document.querySelectorAll('.atk').forEach(b=>b.disabled=false),2500)}}
 const ev=new EventSource('/api/events');
 ev.onmessage=m=>{const e=JSON.parse(m.data);
+  if(e.type==='packs')loadPacks();
+  if(liveId&&e.attackId===liveId){
+    if(e.type==='inspect-start')$('lvS').textContent='An agent picked it up. Running the lasers…';
+    if(e.type==='check')tw(e.check);
+    if(e.type==='stamp'){const v=LBL[e.stamp]||e.stamp;$('lvV').className='verdict '+v.split(' ')[0];
+      $('lvV').innerHTML=`${esc(v)} · +${e.points??0}<small>${esc(PLAIN[e.stamp]||'')} ${esc(e.why||'')}</small>`;$('lvS').textContent='Done. Try another, or write your own below.'}}
   if(e.type==='state'){const f=e.fleet||{};$('mInf').textContent=f.infected??0;$('mPol').textContent='v'+(e.policy?.version??1);
     document.body.classList.toggle('off',f.alarmsOn===false);$('mAl').textContent=f.alarmsOn===false?'OFF':'ON';
     const me=(localStorage.hn||'').trim().toLowerCase();const lb=e.leaderboard||[];const i=lb.findIndex(x=>String(x.name||x.player||'').toLowerCase()===me);

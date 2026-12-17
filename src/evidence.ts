@@ -1,8 +1,8 @@
-import { appendFile, mkdir } from 'node:fs/promises';
-import { createHash, createPrivateKey, createPublicKey, generateKeyPairSync, sign, verify, type KeyObject } from 'node:crypto';
+import { appendFileSync, readFileSync, renameSync } from 'node:fs';
+import { mkdir } from 'node:fs/promises';
+import { createHash, createPrivateKey, createPublicKey, generateKeyPairSync, randomBytes, randomUUID, sign, verify, type KeyObject } from 'node:crypto';
 import { config, jfrogOn } from './config.js';
 import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js';
-import { randomBytes } from 'node:crypto';
 import { getPolicy } from './policy.js';
 import type { CheckResult, Item, Stamp } from './types.js';
 
@@ -35,9 +35,51 @@ const sha256 = (s: string | Buffer) => createHash('sha256').update(s).digest('he
 const pae = (type: string, body: Buffer) => Buffer.concat([Buffer.from(`DSSEv1 ${Buffer.byteLength(type)} ${type} ${body.length} `), body]);
 
 export const chain: Link[] = [];
-const FILE = new URL('../data/evidence.jsonl', import.meta.url);
+const FILE = `${config.dataDir}evidence.jsonl`;
+
+function archiveChain() {
+  const timestamp = new Date().toISOString().replaceAll(':', '-');
+  try {
+    renameSync(FILE, `${FILE}.${timestamp}.${randomUUID()}`);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+  }
+}
+
+function loadChain() {
+  if (!process.env.EVIDENCE_KEY_PEM || !process.env.EVIDENCE_PQ_SEED) {
+    archiveChain();
+    return;
+  }
+
+  let jsonl: string;
+  try {
+    jsonl = readFileSync(FILE, 'utf8');
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return;
+    throw error;
+  }
+  if (jsonl && !jsonl.endsWith('\n')) throw new Error('Incomplete evidence record at end of evidence.jsonl');
+
+  for (const line of jsonl.split('\n').filter(Boolean)) {
+    const envelope: Envelope = JSON.parse(line);
+    const { predicate: d } = JSON.parse(Buffer.from(envelope.payload, 'base64').toString());
+    chain.push(makeLink(envelope, d, d.prevHash));
+  }
+  const invalid = verifyChain().find((link) => !link.ok);
+  if (invalid) throw new Error(`Evidence verification failed at record ${invalid.seq}; check the signing keys and stored chain`);
+}
+
+function makeLink(envelope: Envelope, d: Decision, prevHash: string): Link {
+  return {
+    seq: chain.length + 1, id: d.id, envelope, prevHash, hash: sha256(JSON.stringify(envelope)),
+    summary: `${d.player} → ${d.item.kind}:${d.item.name}`, stamp: d.enforced ? d.stamp : `${d.stamp} (alarms off)`,
+    uploaded: 'local', pq: envelope.signatures.some((s) => s.alg === 'ML-DSA-65'),
+  };
+}
 
 export async function record(d: Decision): Promise<Link> {
+  await mkdir(config.dataDir, { recursive: true });
   const prevHash = chain.at(-1)?.hash ?? '0'.repeat(64);
   const statement = {
     _type: 'https://in-toto.io/Statement/v1',
@@ -51,13 +93,10 @@ export async function record(d: Decision): Promise<Link> {
   const pq = getPolicy().pqSignatures;
   if (pq) signatures.push({ keyid: pqKeyid, alg: 'ML-DSA-65', sig: Buffer.from(ml_dsa65.sign(msg, pqKeys.secretKey)).toString('base64') });
   const envelope: Envelope = { payloadType: PAYLOAD_TYPE, payload: body.toString('base64'), signatures };
-  const link: Link = {
-    seq: chain.length + 1, id: d.id, envelope, prevHash, hash: sha256(JSON.stringify(envelope)),
-    summary: `${d.player} → ${d.item.kind}:${d.item.name}`, stamp: d.enforced ? d.stamp : `${d.stamp} (alarms off)`, uploaded: 'local', pq,
-  };
+  const link = makeLink(envelope, d, prevHash);
+  // Keep the append and in-memory update together so concurrent callers and resetChain see one order.
+  appendFileSync(FILE, JSON.stringify(envelope) + '\n', { mode: 0o600, flush: true });
   chain.push(link);
-  await mkdir(new URL('../data/', import.meta.url), { recursive: true });
-  await appendFile(FILE, JSON.stringify(envelope) + '\n');
   link.uploaded = await upload(link);
   return link;
 }
@@ -88,9 +127,10 @@ export function verifyChain(tamperSeq?: number) {
     }
     const body = Buffer.from(env.payload, 'base64');
     const msg = pae(env.payloadType, body);
-    const sigOk = env.signatures.every((s) => s.alg === 'ML-DSA-65'
-      ? ml_dsa65.verify(Buffer.from(s.sig, 'base64'), msg, pqKeys.publicKey)
-      : verify(null, msg, pub, Buffer.from(s.sig, 'base64')));
+    const sigOk = env.payloadType === PAYLOAD_TYPE && env.signatures[0]?.alg === 'ed25519'
+      && env.signatures.length <= 2 && env.signatures.every((s, i) => i === 0
+        ? s.keyid === keyid && verify(null, msg, pub, Buffer.from(s.sig, 'base64'))
+        : s.alg === 'ML-DSA-65' && s.keyid === pqKeyid && ml_dsa65.verify(Buffer.from(s.sig, 'base64'), msg, pqKeys.publicKey));
     const pq = env.signatures.some((s) => s.alg === 'ML-DSA-65');
     const st = JSON.parse(body.toString());
     const linkOk = st.predicate.prevHash === prev;
@@ -102,4 +142,9 @@ export function verifyChain(tamperSeq?: number) {
 }
 
 export const decodeLink = (l: Link) => JSON.parse(Buffer.from(l.envelope.payload, 'base64').toString());
-export function resetChain() { chain.length = 0; }
+export function resetChain() {
+  archiveChain();
+  chain.length = 0;
+}
+
+loadChain();

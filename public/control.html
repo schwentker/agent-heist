@@ -38,6 +38,10 @@ textarea{width:100%;height:74px;background:var(--paper);color:#0a0f0c;border:0;p
 <h2>Alarms</h2>
 <button id="alarm">ALARMS ON</button>
 
+<h2>Attack packs on the phones</h2>
+<div class="g g3" id="packsBox"></div>
+<p style="font-size:12px;color:#8fa39a;margin:6px 0 0">Tap to open or close a pack. Phones update live. Map: <a href="/map" target="_blank" style="color:#3ee6ff">/map</a></p>
+
 <h2>Fire an attack</h2>
 <div class="g g4">
   <button class="red" data-card="">Random<small>space</small></button>
@@ -63,7 +67,8 @@ textarea{width:100%;height:74px;background:var(--paper);color:#0a0f0c;border:0;p
 <h2>Oz + sound</h2>
 <div class="g g3">
   <button class="amb" data-fx="gong">Gong</button><button data-fx="applause">Applause</button><button data-fx="laugh">Laugh</button>
-  <button data-fx="rimshot">Rimshot</button><button data-fx="whoosh">Whoosh</button><button class="red" data-fx="alarm">Siren</button>
+  <button data-fx="rimshot">Rimshot</button><button data-fx="whoosh">Whoosh</button><button class="red" data-fx="alarm">Alarm</button>
+  <button class="red" data-fx="siren">Police siren</button><button data-fx="thunder">Thunder</button><button data-fx="tires">Tires</button><button data-fx="crowd">Crowd laugh</button><button class="amb" data-fx="jingle">Jingle</button>
   <button class="em" data-oz="WELCOME">Oz hello</button><button class="em" id="curtain">Curtain</button><button class="em" data-oz="LEADER">Oz crowns</button>
 </div>
 
@@ -92,6 +97,10 @@ $('foot').onclick=()=>window.open('/evidence','_blank');
 $('ingest').onclick=async()=>{toast('Reading metadata…');const j=await admin('ingest');if(j?.size)toast(`${j.size} vetted, 0 bytes downloaded · ${j.alarms} alarm`)};
 $('ci').onclick=async()=>{const j=await admin('ci');if(j?.run?.error)toast(j.run.error);else if(j?.run)toast(`Pipeline #${j.run.number}: ${j.run.status}`);else if(j?.demo)toast('No CircleCI token: rehearsal run')};
 $('cidemo').onclick=async()=>{toast('Rehearsal pipeline…');const j=await admin('ci',{demo:true});if(j?.stamp)toast(j.stamp==='DENIED'?'Gate red: never installed':'Gate green')};
+let packsOn=[];async function packs(){const p=await fetch('/api/packs').then(r=>r.json()).catch(()=>null);if(!p)return;packsOn=p.active;
+  $('packsBox').innerHTML=p.all.map(k=>`<button class="${packsOn.includes(k.key)?'em':''}" data-pk="${k.key}">${k.title.replace(' · ','<small>')}</small></button>`).join('');
+  document.querySelectorAll('[data-pk]').forEach(b=>b.onclick=async()=>{const k=b.dataset.pk;const on=packsOn.includes(k)?packsOn.filter(x=>x!==k):[...packsOn,k];const j=await admin('packs',{on});if(j?.active){toast('Packs: '+j.active.join(', '));packs()}})}
+packs();
 $('shadow').onclick=async()=>{const j=await admin('shadow');if(j)toast(j.enrolled?`${j.enrolled} shadow agents enrolled`:'No shadow AI left')};
 let zoomed=false;$('zoom').onclick=async()=>{zoomed=!zoomed;await admin('zoom',{on:zoomed});$('zoom').firstChild.textContent=zoomed?'Back to 1,000':'Zoom to 10,000'};
 const PRE=['Change freeze: nothing new on weekends','Lift the freeze','Safetensors only, no pickle weights','Block anything with hidden instructions','Hold single maintainer packages','Block packages younger than 7 days','Only allow MCP servers github, jfrog, jira','Block anything with known vulnerabilities'];
@@ -112,7 +121,7 @@ function renderPend(list){$('pend').innerHTML=list.length?'':'<div style="color:
     a.onclick=()=>go(true);n.onclick=()=>go(false);$('pend').append(d)}}
 const log=t=>{const d=document.createElement('div');d.textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})+'  '+t;$('log').prepend(d);while($('log').children.length>40)$('log').lastChild.remove()};
 if(K){const ev=new EventSource('/api/events');ev.onopen=()=>{$('dot').classList.add('on');$('sub').textContent='live'};ev.onerror=()=>{$('dot').classList.remove('on');$('sub').textContent='reconnecting'};
-ev.onmessage=m=>{const e=JSON.parse(m.data);
+ev.onmessage=m=>{const e=JSON.parse(m.data);if(e.type==='packs')packs();
   switch(e.type){
     case 'state':{const f=e.fleet||{};$('sInf').textContent=f.infected??0;$('sSq').textContent=f.squadsHit??0;$('sPol').textContent='v'+(e.policy?.version??1);$('sQ').textContent=e.queue??0;
       setAlarm(f.alarmsOn!==false);renderPend(e.pending||[]);top1=e.leaderboard?.[0]?.name||'';

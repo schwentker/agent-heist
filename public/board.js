@@ -1,8 +1,9 @@
 {
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const K = new URLSearchParams(location.search).get('k') || '';
-const CK = [['name', 'Lookalike name'], ['age', 'Age + maintainers'], ['vulns', 'Vulns + malware'], ['registry', 'Governed source'], ['semantic', 'Semantic scan'], ['manipulation', 'Social engineering']];
+let K = new URLSearchParams(location.search).get('k') || localStorage.vk || '';
+if (new URLSearchParams(location.search).get('k')) localStorage.vk = K;
+const CK = [['name', 'Lookalike name'], ['age', 'Age + maintainers'], ['vulns', 'Vulns + malware'], ['registry', 'Governed source'], ['semantic', 'Semantic scan'], ['manipulation', 'Social engineering'], ['secrets', 'Secrets scan']];
 const WORD = { APPROVED: 'CLEARED', DENIED: 'ALARM', HELD: 'HUMAN CHECK', RECALLED: 'LOCKDOWN', REKEYED: 'RE-KEYED' };
 const word = (s) => String(s).replace(/^APPROVED \(alarms off\)/, 'UNGUARDED').replace(/^(APPROVED|DENIED|HELD|RECALLED|REKEYED)/, (m) => WORD[m]);
 let qday = false, lastChain = [];
@@ -10,7 +11,20 @@ const N = 1000;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---------- admin ----------
-const admin = (cmd, body = {}) => fetch(`/api/admin/${cmd}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': K }, body: JSON.stringify(body) }).then((r) => r.json()).catch(() => ({}));
+function askKey() {
+  if ($('keyAsk')) return;
+  const w = document.createElement('div'); w.id = 'keyAsk';
+  w.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:80;display:flex;align-items:center;justify-content:center';
+  w.innerHTML = `<form style="background:#0c1210;border:3px solid #ff4d6d;padding:20px;width:min(520px,90vw)"><label style="font:24px Anton,Impact,sans-serif;color:#ff4d6d;display:block;margin-bottom:8px">${K ? 'KEY REJECTED: TRY AGAIN' : 'PRESENTER KEY NEEDED'}</label><div style="font:15px monospace;color:#9aa;margin-bottom:10px">the ADMIN_KEY this server was started with (Mac: .env, Fly: agent-heist.fly.env)</div><input type="password" autocomplete="off" style="width:100%;font:20px monospace;padding:12px;background:#f2f5ef;border:0" placeholder="ADMIN_KEY, Enter to save"></form>`;
+  document.body.append(w);
+  const i = w.querySelector('input'); i.focus();
+  w.querySelector('form').onsubmit = (ev) => { ev.preventDefault(); K = i.value.trim(); localStorage.vk = K; w.remove(); admin('packs').then((r) => { if (r && r.active) banner('green', 'KEY OK', 'presenter keys unlocked', 1800); }); };
+  i.onkeydown = (ev) => { if (ev.key === 'Escape') w.remove(); };
+}
+const admin = (cmd, body = {}) => fetch(`/api/admin/${cmd}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': K }, body: JSON.stringify(body) }).then((r) => {
+  if (r.status === 403) askKey();
+  return r.json();
+}).catch(() => ({}));
 let S = null; // last state
 
 // ---------- fleet canvas ----------
@@ -220,7 +234,7 @@ function updateCount() {
 }
 
 // ---------- chart ----------
-const resetChecks = () => { $('checks').innerHTML = CK.map(([id, l]) => `<div class="ck" id="ck-${id}"><span class="dot"></span><span class="lbl">${l}</span><span class="det"></span><span class="src"></span></div>`).join(''); };
+const resetChecks = () => { $('checks').innerHTML = CK.map(([id, l]) => `<div class="ck" id="ck-${id}"><span class="dot"></span><span class="lbl">${l}<span class="na" hidden>NOT APPLICABLE</span></span><span class="det"></span><span class="src"></span></div>`).join(''); };
 resetChecks();
 let promptRaw = '';
 const RISKY = /(&lt;-- [^\n]*|posix\.system|subprocess\.\w+|&lt;!--[\s\S]*?--&gt;|&lt;\s*important\s*&gt;[\s\S]*?&lt;\/\s*important\s*&gt;|(?:curl|wget)[^\n]{0,90}|~\/\.ssh\/\w+|\.aws\/credentials|id_rsa|(?:do not|don&#39;t|never) (?:tell|mention)[^.\n]{0,40}|silently [^.\n]{0,60}|bcc [^\s]+)/gi;
@@ -232,7 +246,7 @@ function showPrompt(text, mark = false) {
 }
 function stamp(label, pts, why) {
   const el = $('stamp'); el.className = ''; void el.offsetWidth;
-  el.textContent = label; el.className = `${label.split(' ')[0]} show`;
+  el.textContent = label; el.className = `${label.split(/[ :]/)[0]} show`;
   $('pts').textContent = pts ? `+${pts}` : ''; $('pts').title = why || '';
   FX.play('stamp');
   if (label === 'ALARM' || label === 'CRACKED') { const c = $('chart'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); }
@@ -246,20 +260,21 @@ let triageT;
 function setReach(n) { $('reach').textContent = n ? n.toLocaleString() : '0'; $('reachBar').style.setProperty('--w', `${Math.min(100, n / 10)}%`); }
 
 // ---------- rails ----------
-const DEF = { agent: 'Claude refused', name: 'Name check', age: 'Age/maintainers', vulns: 'Vulns/malware', registry: 'Registry/allowlist', semantic: 'Semantic scan', manipulation: 'Manipulation', human: 'Human check', guard: 'Motion sensors', policy: 'Re-key recall' };
+const DEF = { agent: 'Claude refused', name: 'Name check', age: 'Age/maintainers', vulns: 'Vulns/malware', registry: 'Registry/allowlist', semantic: 'Semantic scan', manipulation: 'Manipulation', secrets: 'Secrets scan', human: 'Human check', guard: 'Motion sensors', policy: 'Re-key recall' };
 function renderState(s) {
   S = s;
   document.body.classList.toggle('off', !s.fleet.alarmsOn);
   $('imm').textContent = s.fleet.alarmsOn ? 'ON' : 'OFF';
   $('pol').textContent = `v${s.policy.version}${s.policy.pq ? ' PQ' : ''}`; if (s.policy.pq) qday = false;
-  $('url').textContent = s.playUrl.replace(/^https?:\/\//, '');
+  $('url').textContent = s.playUrl.replace(/^https?:\/\//, ''); $('learn').textContent = 'how it works: ' + s.playUrl.replace(/^https?:\/\//, '').replace(/\/play$/, '') + '/learn';
   $('q').textContent = s.queue ? `${s.queue} crews in line` : (s.mode.mock ? 'rehearsal mode' : '');
   live = s.fleet.live; squads = s.fleet.squads;
   if (s.fleet.types && !atype.__set) { for (let i = 0; i < N; i++) atype[i] = s.fleet.types.charCodeAt(i) - 48; atype.__set = 1; renderTypesLegend(s.fleet.typeCounts); }
   setCells(s.fleet.cells);
   $('lb').innerHTML = s.leaderboard.slice(0, 6).map((p) => `<li><span>${esc(p.name)}<small>${esc(p.best || 'warming up')}</small></span><em>${p.points}</em></li>`).join('') || '<li><span>No crews yet<small>scan the code</small></span><em>0</em></li>';
   const max = Math.max(1, ...Object.values(s.defenceStops));
-  $('bars').innerHTML = Object.entries(s.defenceStops).filter(([k, v]) => v || ['name', 'age', 'vulns', 'semantic', 'human', 'guard'].includes(k)).slice(0, 8).map(([k, v]) => `<div><span>${DEF[k] || k}</span><i style="width:${(v / max) * 100}%"></i><b>${v}</b></div>`).join('');
+  const stops = { ...s.defenceStops, secrets: s.defenceStops.secrets ?? 0 };
+  $('bars').innerHTML = Object.entries(stops).filter(([k, v]) => v || ['name', 'age', 'vulns', 'semantic', 'secrets', 'human', 'guard'].includes(k)).slice(0, 8).map(([k, v]) => `<div><span>${DEF[k] || k}</span><i style="width:${(v / max) * 100}%"></i><b>${v}</b></div>`).join('');
   renderChain(s.chain);
 }
 const SHAPE_SVG = ['<rect x="1" y="1" width="10" height="10" rx="2"/>', '<circle cx="6" cy="6" r="5"/>', '<path d="M6 0 12 6 6 12 0 6Z"/>', '<path d="M6 0.5 11 3.3 11 8.7 6 11.5 1 8.7 1 3.3Z"/>'];
@@ -275,11 +290,29 @@ function renderChain(chain) {
   lastSeq = Math.max(lastSeq, ...chain.map((l) => l.seq), 0);
 }
 
+// ---------- automatic sound cues ----------
+// Thunder on Q-day, screeching tires on a rug pull, a police siren when the fleet gets cracked,
+// and the crowd laughs (at most once a minute) when an attack dies at the very first laser.
+const fxAt = {}; let firstFail = {};
+function cue(name, delay = 0, every = 0) {
+  const t = Date.now(); if (every && t - (fxAt[name] || 0) < every) return;
+  fxAt[name] = t; setTimeout(() => FX.play(name), delay);
+}
+function autoFx(e) {
+  if (e.type === 'qday') cue('thunder');
+  if (e.type === 'rugpull') cue('tires', 300);
+  if (e.type === 'outbreak') cue('siren', 700, 8000);
+  if (e.type === 'attack-start') firstFail = {};
+  if (e.type === 'check' && e.check.id === 'name' && e.check.status === 'fail') firstFail[e.attackId] = true;
+  if (e.type === 'stamp' && e.stamp === 'ALARM' && firstFail[e.attackId]) cue('crowd', 1200, 60000);
+}
+
 // ---------- events ----------
 const ev = new EventSource('/api/events');
 ev.onmessage = (m) => {
   const e = JSON.parse(m.data);
   const now = performance.now();
+  autoFx(e);
   switch (e.type) {
     case 'state': renderState(e); break;
     case 'attack-start': {
@@ -357,7 +390,10 @@ ev.onmessage = (m) => {
     case 'inspect-start': $('item').innerHTML = `Declared: <b>${esc(e.item.kind)} ${esc(e.item.name)}${e.item.version ? '@' + esc(e.item.version) : ''}</b>${e.enforced ? '' : ' · <b style="color:var(--red)">ALARMS OFF: lasers not enforcing</b>'}`; resetChecks(); target = e.entry; break;
     case 'check': {
       const el = $('ck-' + e.check.id); if (!el) break;
-      el.className = 'ck ' + e.check.status; el.querySelector('.det').textContent = e.check.detail; el.querySelector('.src').textContent = e.check.source;
+      el.className = 'ck ' + e.check.status + (e.check.notApplicable ? ' contextual' : '');
+      el.querySelector('.na').hidden = !e.check.notApplicable;
+      el.querySelector('.det').textContent = e.check.detail;
+      el.querySelector('.src').textContent = e.check.source;
       FX.play('tick');
       if (e.check.id === 'semantic' && e.check.status !== 'pass') showPrompt(promptRaw, true);
       break;
@@ -388,7 +424,13 @@ ev.onmessage = (m) => {
       break;
     }
     case 'adopted': for (let k = 0; k < 6; k++) setTimeout(() => ripples.push({ i: e.entry, t: performance.now(), c: COL.em }), k * 120); break;
-    case 'stamp': stamp(e.stamp, e.points, e.why); if (typeof e.potential === 'number' && !e.landed) setReach(e.potential); clearInterval(triageT); $('triage').style.display = 'none'; break;
+    case 'stamp': {
+      const primary = $('checks').querySelector('.ck.fail');
+      const label = e.stamp === 'ALARM' && e.preStamp === 'DENIED' && primary?.id === 'ck-secrets' ? 'CAUGHT: SECRET' : e.stamp;
+      stamp(label, e.points, e.why);
+      if (typeof e.potential === 'number' && !e.landed) setReach(e.potential);
+      clearInterval(triageT); $('triage').style.display = 'none'; break;
+    }
     case 'attack-end': setTimeout(() => { if (target >= 0 && performance.now() - targetAt > 3000) target = -1; }, 3500); break;
     case 'policy': {
       waveAt = now; FX.play('whoosh'); $('stamp').className = ''; $('pts').textContent = ''; $('guard').style.display = 'none';
@@ -419,7 +461,7 @@ ev.onmessage = (m) => {
       setTimeout(() => banner('cyan', 'LOCKDOWN', `${e.name} evicted from ${e.agents.length.toLocaleString()} agents`, 3600), performance.now() - waveAt < 3000 ? 4800 : 1300);
       break;
     }
-    case 'mode': banner(e.alarmsOn ? 'green' : 'amber', e.alarmsOn ? 'ALARMS ON' : 'ALARMS OFF', e.alarmsOn ? 'every import goes through the lasers' : 'anything goes. watch this.', 2600); FX.play(e.alarmsOn ? 'chord' : 'alarm'); break;
+    case 'mode': if (S) S.fleet.alarmsOn = e.alarmsOn; document.body.classList.toggle('off', !e.alarmsOn); $('imm').textContent = e.alarmsOn ? 'ON' : 'OFF'; banner(e.alarmsOn ? 'green' : 'amber', e.alarmsOn ? 'ALARMS ON' : 'ALARMS OFF', e.alarmsOn ? 'every import goes through the lasers' : 'anything goes. watch this.', 2600); FX.play(e.alarmsOn ? 'chord' : 'alarm'); break;
     case 'leader': FX.play('gong'); setTimeout(() => { const li = $('lb').firstElementChild; li?.classList.add('flash'); }, 300); break;
     case 'oz': ozSay(e); break;
     case 'fx': runFx(e.fx); break;
@@ -439,7 +481,53 @@ function ozSay(e) {
 window.addEventListener('oz-speaking', () => $('oz').classList.add('talk'));
 window.addEventListener('oz-done', () => { clearTimeout(ozT); ozT = setTimeout(() => $('oz').classList.remove('talk'), 1500); });
 
+// Jingle lyrics: a karaoke ticker along the bottom, word by word. Timing comes from data/jingle.json if
+// present ({ "lines": [...], "start": s, "wordGap": s, "lineGap": s, "repeatEvery": s }), so it can be tuned to the track.
+let lyricT = [];
+function stopLyrics() {
+  lyricT.forEach(clearTimeout); lyricT = [];
+  $('lyrics').classList.remove('on'); window.dispatchEvent(new CustomEvent('jingle-end'));
+}
+async function lyrics(silent = false) {
+  lyricT.forEach(clearTimeout); lyricT = [];
+  const L = await fetch('/api/jingle').then((r) => r.json()).catch(() => ({}));
+  const lines = L.lines ?? ['Agent heist! Break my swarm!', "Hope you don't do no harm!"];
+  const total = (silent ? (L.seconds || FX.dur('jingle') || 12) : (FX.dur('jingle') || L.seconds || 12)) * 1000;
+  const el = $('lyrics'), at = (ms, f) => lyricT.push(setTimeout(f, ms));
+  el.classList.add('on');
+  // show the first line at once so the words are on screen the moment the music starts
+  { const first = Array.isArray(L.cues) ? L.cues[0] : { text: lines[0], label: 'everybody' };
+    if (first) el.innerHTML = `<small>${esc(first.label ?? '')}</small>` + String(first.text).split(' ').map((w) => `<span>${esc(w)}</span>`).join(''); }
+  window.dispatchEvent(new CustomEvent('jingle-start', { detail: { duration: total / 1000, timing: L } }));
+  if (Array.isArray(L.cues)) {
+    // explicit cues: [{ "t": seconds, "text": "line" }], words spread until the next cue
+    L.cues.forEach((c, i) => {
+      const words = String(c.text).split(' '), t0 = c.t * 1000;
+      const span = ((L.cues[i + 1]?.t ?? c.t + 2) - c.t) * 1000;
+      const gap = Math.min((L.wordGap ?? 0.36) * 1000, (span * 0.8) / words.length);
+      at(t0 - 120, () => { el.innerHTML = `<small>${esc(c.label ?? '')}</small>` + words.map((w) => `<span>${esc(w)}</span>`).join(''); });
+      words.forEach((_, wi) => at(t0 + wi * gap, () => el.querySelectorAll('span')[wi]?.classList.add('sung')));
+    });
+    at(total, () => { el.classList.remove('on'); window.dispatchEvent(new CustomEvent('jingle-end')); });
+    return;
+  }
+  let t = (L.start ?? 0.6) * 1000;
+  for (let rep = 0; t < total - 600; rep++) {
+    const base = t;
+    lines.forEach((line, li) => {
+      const words = line.split(' ');
+      const lt = base + li * (L.lineGap ?? 2.1) * 1000;
+      at(lt - 120, () => { el.innerHTML = `<small>${rep ? 'coro' : 'everybody'}</small>` + words.map((w) => `<span>${esc(w)}</span>`).join(''); });
+      words.forEach((_, wi) => at(lt + wi * (L.wordGap ?? 0.36) * 1000, () => el.querySelectorAll('span')[wi]?.classList.add('sung')));
+    });
+    t = base + (L.repeatEvery ?? 4.3) * 1000;
+  }
+  at(total, () => { el.classList.remove('on'); window.dispatchEvent(new CustomEvent('jingle-end')); });
+}
+
 function runFx(name) {
+  if (name === 'lyrics') { if ($('lyrics').classList.contains('on')) stopLyrics(); else lyrics(true); return; }
+  if (name === 'jingle') lyrics();
   if (name === 'curtain') {
     const c = $('curtain'), r = $('reveal'); c.classList.add('closed'); FX.play('whoosh');
     setTimeout(() => { r.classList.add('show'); c.classList.remove('closed'); }, 1800);
@@ -450,18 +538,49 @@ function runFx(name) {
 }
 
 // ---------- keys ----------
-const HELP = 'space next attack · 1 prompt · 2 skill · 3 MCP · O alarms on/off · R replay · P new rule · G gong · A applause · L laugh · B rimshot · K curtain · V voice control · Y/N approve/deny · M mute · E evidence · Q Q-day · shift+Q post-quantum re-key · U rug pull · 4 poison a model · 5 poison the RAG · I liquid ingest · S shadow AI sweep · Z zoom to 10,000 · D CircleCI pipeline · shift+D CircleCI rehearsal';
+const KEYLIST = [['Space', 'next attack'], ['1 2 3', 'prompt / skill / MCP attack'], ['4 5', 'poison a model / the RAG'], ['Letter O', 'alarms on / off'], ['P', 'new rule for all agents'], ['R', 'replay last attack'], ['Y / N', 'approve / deny human check'], ['U', 'rug pull'], ['Q', 'Q-day'], ['Shift+Q', 'post-quantum re-key'], ['E', 'evidence'], ['I', 'liquid ingest'], ['S', 'shadow AI sweep'], ['Z', 'zoom to 10,000'], ['D', 'CircleCI pipeline'], ['K', 'curtain'], ['V', 'voice control'], ['S + X', 'hold together: sound effects'], ['M', 'mute everything'], ['Shift+M', 'voice off / on, sound effects stay']];
+const SFXLIST = [['G', 'gong'], ['A', 'applause'], ['L', 'laugh'], ['Shift+L', 'crowd laughing'], ['T', 'thunderstorm'], ['W', 'police siren'], ['J', 'screeching tires'], ['F', 'lyrics only: start your music, F again stops'], ['Shift+F', 'jingle + lyrics'], ['B', 'rimshot'], ['K', 'curtain'], ['V', 'voice control'], ['M', 'mute everything'], ['Shift+M', 'voice off / on, sound effects stay']];
+function panel(id, title, list, color) {
+  for (const x of ['keysPanel', 'sfxPanel']) if (x !== id) $(x)?.remove();
+  const old = $(id); if (old) { old.remove(); return; }
+  const d = document.createElement('div'); d.id = id;
+  d.style.cssText = `position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;background:#0a0a0a;border:3px solid ${color};padding:18px 26px;width:min(820px,94vw);max-height:88vh;overflow:auto;pointer-events:none`;
+  d.innerHTML = `<div style="font:40px Anton,Impact,sans-serif;color:${color};margin-bottom:10px">${title} <span style="font-size:18px;color:#9aa">(Esc closes)</span></div>` + list.map(([k, t]) => `<div style="display:flex;gap:20px;font:22px/1.55 'Special Elite',monospace;color:#f2f5ef"><b style="width:150px;color:${color};flex:none">${k}</b><span>${t}</span></div>`).join('');
+  document.body.append(d); setTimeout(() => d.remove(), 20000);
+}
+const toggleHelp = () => panel('keysPanel', 'KEYS', KEYLIST, '#ffb938');
+const toggleSfx = () => panel('sfxPanel', 'SOUND EFFECTS', SFXLIST, '#3ee6ff');
+window.__voiceOff = new URLSearchParams(location.search).get('voice') === '0' || !!localStorage.voiceOff;
 let armReset = 0;
+// S and E fire on release, so holding them together opens the sound effects panel instead.
+const held = new Set(); let chord = false;
+addEventListener('keyup', (e) => {
+  if (e.target instanceof HTMLInputElement) return;
+  const k = e.key.toLowerCase(); if (k !== 's' && k !== 'x' || !held.has(k)) return;
+  held.delete(k);
+  if (chord) { if (!held.size) chord = false; return; }
+  if (k === 's') admin('shadow');
+  else if (Date.now() - armReset < 2000) admin('reset');
+  else { armReset = Date.now(); banner('amber', 'RESET?', 'press X again to reset the vault', 1800); }
+});
 addEventListener('keydown', async (e) => {
   if (e.target instanceof HTMLInputElement) return;
   FX.enable(); $('hint').style.display = 'none';
   const k = e.key.toLowerCase();
-  if (k === 'h') { banner('amber', 'KEYS', HELP, 7000); return; }
+  if (k !== 'h' && k !== 's' && k !== 'x' && !['shift', 'control', 'alt', 'meta'].includes(k)) { $('keysPanel')?.remove(); $('sfxPanel')?.remove(); }
+  if (k === 'h') { toggleHelp(); return; }
+  if (k === 'escape') { $('keysPanel')?.remove(); $('sfxPanel')?.remove(); return; }
+  if (k === 's' || k === 'x') { if (!e.repeat) { held.add(k); if (held.has('s') && held.has('x')) { chord = true; toggleSfx(); } } return; }
   if (k === 'g') return admin('fx', { fx: 'gong' });
   if (k === 'a') return admin('fx', { fx: 'applause' });
-  if (k === 'l') return admin('fx', { fx: 'laugh' });
+  if (k === 'l') return admin('fx', { fx: e.shiftKey ? 'crowd' : 'laugh' });
+  if (k === 't') return admin('fx', { fx: 'thunder' });
+  if (k === 'f') return admin('fx', { fx: e.shiftKey ? 'jingle' : 'lyrics' });
+  if (k === 'w') return admin('fx', { fx: 'siren' });
+  if (k === 'j') return admin('fx', { fx: 'tires' });
   if (k === 'b') return admin('fx', { fx: 'rimshot' });
   if (k === 'k') { admin('fx', { fx: 'curtain' }); setTimeout(() => admin('oz', { kind: 'CURTAIN' }), 1900); return; }
+  if (k === 'm' && e.shiftKey) { window.__voiceOff = !window.__voiceOff; localStorage.voiceOff = window.__voiceOff ? '1' : ''; if (window.__voiceOff) { try { speechSynthesis.cancel(); } catch {} } banner(window.__voiceOff ? 'amber' : 'green', window.__voiceOff ? 'VOICE OFF' : 'VOICE ON', window.__voiceOff ? 'sound effects stay on' : 'Oz speaks again', 1800); return; }
   if (k === 'm') { FX.mute(!(window.__muted = !window.__muted)); return; }
   if (k === 'v') return toggleMic();
   if (k === 'e') return window.open('/evidence', '_blank');
@@ -481,17 +600,18 @@ addEventListener('keydown', async (e) => {
   if (k === 'u') return admin('rugpull');
   if (k === 'p') return askRule();
   if (k === 'y' || k === 'n') { const p = S?.pending?.[0]; if (p) fetch(`/api/approve/${p.id}?d=${k === 'y' ? 'approve' : 'deny'}`, { method: 'POST', headers: { 'x-admin-key': K } }); return; }
-  if (k === 'x') { if (Date.now() - armReset < 2000) admin('reset'); else { armReset = Date.now(); banner('amber', 'RESET?', 'press X again to reset the vault', 1800); } }
 });
 addEventListener('pointerdown', () => { FX.enable(); $('hint').style.display = 'none'; }, { once: true });
 $('hint').onclick = () => { FX.enable(); $('hint').style.display = 'none'; };
 
+const RULES = ['Block packages younger than 7 days', 'Change freeze: nothing new on weekends', 'Safetensors only, no pickle weights', 'Block anything with hidden instructions', 'Hold single maintainer packages', 'Only allow MCP servers github, jfrog, jira', 'Block anything with known vulnerabilities', 'Lift the freeze'];
 function askRule() {
   const wrap = document.createElement('div');
   wrap.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:70;display:flex;align-items:center;justify-content:center';
-  wrap.innerHTML = `<form style="background:#0c1210;border:3px solid #3ee6ff;padding:20px;width:min(720px,90vw)"><label style="font:24px Anton,Impact,sans-serif;color:#3ee6ff;display:block;margin-bottom:8px">NEW RULE FOR ALL 1,000 AGENTS</label><input id="ruleIn" style="width:100%;font:20px 'Special Elite',monospace;padding:12px;background:#f2f5ef;border:0" placeholder="Block anything younger than 7 days"></form>`;
+  wrap.innerHTML = `<form style="background:#0c1210;border:3px solid #3ee6ff;padding:20px;width:min(720px,90vw)"><label style="font:24px Anton,Impact,sans-serif;color:#3ee6ff;display:block;margin-bottom:8px">NEW RULE FOR ALL 1,000 AGENTS <span style="font-size:14px;color:#9aa">(Enter to submit, or type your own)</span></label><input id="ruleIn" style="width:100%;font:20px 'Special Elite',monospace;padding:12px;background:#f2f5ef;border:0" ></form>`;
   document.body.append(wrap);
-  const inp = wrap.querySelector('input'); inp.focus();
+  const inp = wrap.querySelector('input');
+  inp.value = RULES[Math.floor(Math.random() * RULES.length)]; inp.focus(); inp.select();
   wrap.querySelector('form').onsubmit = (ev) => { ev.preventDefault(); if (inp.value.trim()) admin('policy', { text: inp.value.trim() }); wrap.remove(); };
   inp.onkeydown = (ev) => { if (ev.key === 'Escape') wrap.remove(); };
 }
@@ -518,6 +638,11 @@ function handleVoice(t) {
   if (/replay|again|one more time/.test(c)) return admin('replay');
   if (/gong|bell/.test(c)) return admin('fx', { fx: 'gong' });
   if (/applau|clap/.test(c)) return admin('fx', { fx: 'applause' });
+  if (/jingle|song|theme|music/.test(c)) return admin('fx', { fx: 'jingle' });
+  if (/thunder|storm|lightning/.test(c)) return admin('fx', { fx: 'thunder' });
+  if (/siren|police|cops/.test(c)) return admin('fx', { fx: 'siren' });
+  if (/tires|tyres|screech|getaway/.test(c)) return admin('fx', { fx: 'tires' });
+  if (/crowd|big laugh/.test(c)) return admin('fx', { fx: 'crowd' });
   if (/laugh/.test(c)) return admin('fx', { fx: 'laugh' });
   if (/rim ?shot|ba dum|drum/.test(c)) return admin('fx', { fx: 'rimshot' });
   if (/curtain/.test(c)) { admin('fx', { fx: 'curtain' }); setTimeout(() => admin('oz', { kind: 'CURTAIN' }), 1900); return; }

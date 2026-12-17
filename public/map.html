@@ -1,0 +1,85 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Heist map · Agent Heist</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* The journey screen: every attack walking the vault live (top), every player's run of attempts (bottom). */
+:root{--bg:#050807;--panel:#0c1210;--ink:#eef3ee;--mute:#8fa39a;--line:#1d2a25;--em:#19e68c;--red:#ff2a4f;--amb:#ffc21a;--cy:#3ee6ff;--paper:#f2f5ef}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "IBM Plex Mono",monospace;overflow:hidden}
+body{display:grid;grid-template-rows:28px auto minmax(0,1.25fr) minmax(0,1fr)}
+.tape{background:repeating-linear-gradient(-45deg,var(--red) 0 20px,#0a0a0a 20px 40px)}
+header{display:flex;align-items:flex-end;gap:18px;padding:10px 20px 4px}
+h1{margin:0;font:52px/.95 Anton,Impact,sans-serif;font-weight:400;letter-spacing:.02em;text-transform:uppercase}
+h1 b{background:var(--em);color:#04140c;padding:2px 10px 4px;font-weight:400;display:inline-block;transform:rotate(-1.5deg)}
+header p{margin:0 0 6px;color:var(--mute)}
+.stats{margin-left:auto;display:flex;gap:10px}.stats div{border:1px solid var(--line);background:var(--panel);padding:4px 12px}.stats small{display:block;color:var(--mute);font-size:12px}.stats b{font:30px/1 Anton,Impact,sans-serif;font-weight:400}
+#flow{position:relative;margin:8px 20px;border:1px solid var(--line);background:var(--panel);overflow:hidden}
+.st{position:absolute;top:0;bottom:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;width:110px}
+.st label{font:15px/1.1 Anton,Impact,sans-serif;letter-spacing:.05em;text-transform:uppercase;text-align:center;padding:8px 0 4px;color:var(--mute);height:52px}
+.st .bar{flex:1;width:3px;background:#1d2a25}
+.st.gate .bar{background:repeating-linear-gradient(180deg,var(--red) 0 10px,transparent 10px 18px);opacity:.75;box-shadow:0 0 12px rgba(255,42,79,.6)}
+.st.door .bar{width:14px;background:#26352f;border:2px solid var(--em)}
+.st.fleet .bar{width:60px;background:radial-gradient(circle,var(--em) 1.6px,transparent 2px) 0 0/10px 10px;opacity:.6}
+.tok{position:absolute;transform:translate(-8px,-50%);transition:left .55s cubic-bezier(.3,.8,.3,1),top .4s,opacity .6s;white-space:nowrap;font:13px "IBM Plex Mono",monospace;display:flex;align-items:center;gap:6px;z-index:3}
+.tok i{width:16px;height:16px;border-radius:50%;background:var(--amb);box-shadow:0 0 12px var(--amb);flex:none}
+.tok span{background:rgba(5,8,7,.85);padding:1px 6px;border:1px solid var(--line)}
+.tok.ALARM i{background:var(--red);box-shadow:0 0 16px var(--red)}.tok.ALARM span{border-color:var(--red);color:var(--red)}
+.tok.CRACKED i{background:var(--red);box-shadow:0 0 26px var(--red);animation:pulse .5s infinite}.tok.CRACKED span{background:var(--red);color:#fff}
+.tok.CAUGHT i{background:var(--cy);box-shadow:0 0 16px var(--cy)}.tok.CAUGHT span{border-color:var(--cy);color:var(--cy)}
+.tok.CLEARED i{background:var(--em);box-shadow:0 0 14px var(--em)}.tok.old{opacity:.35}
+#lanes{margin:0 20px 14px 300px;border:1px solid var(--line);background:var(--panel);padding:8px 12px;overflow:hidden}
+#lanes h2{margin:0 0 6px;font:22px Anton,Impact,sans-serif;font-weight:400;letter-spacing:.05em;color:var(--amb)}
+.lane{display:grid;grid-template-columns:190px 70px 1fr;gap:10px;align-items:center;padding:5px 0;border-top:1px solid var(--line)}
+.lane b{font:20px Anton,Impact,sans-serif;font-weight:400;letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lane .p{font:20px Anton,Impact,sans-serif;color:var(--amb);text-align:right}
+.runs{display:flex;gap:6px;overflow:hidden}
+.run{border:1px solid var(--line);padding:3px 8px;font-size:12.5px;white-space:nowrap;animation:rin .4s ease-out}
+.run em{font:14px Anton,Impact,sans-serif;font-style:normal;letter-spacing:.05em;margin-right:6px}
+.run.ALARM{border-color:var(--red)}.run.ALARM em{color:var(--red)}.run.CRACKED{background:var(--red);color:#fff;border-color:var(--red)}.run.CAUGHT{border-color:var(--cy)}.run.CAUGHT em{color:var(--cy)}.run.CLEARED em{color:var(--em)}.run.pending em{color:var(--amb)}
+.na{display:inline-block;margin-left:5px;padding:0 5px;border:1px solid var(--amb);border-radius:8px;color:var(--amb);font-size:10px}
+.empty{color:var(--mute);padding:14px 0}
+#qr{position:fixed;left:20px;bottom:14px;width:264px;background:var(--em);color:#04140c;padding:10px;box-shadow:6px 6px 0 var(--red);text-align:center}
+#qr img{width:100%;display:block;background:#f2f5ef}#qr b{display:block;font:30px/1 Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;margin-top:8px}#qr code{font-size:12px;overflow-wrap:anywhere}
+@keyframes pulse{50%{opacity:.5}}@keyframes rin{from{opacity:0;transform:translateX(12px)}}
+</style></head><body>
+<div class="tape"></div>
+<header><h1><b>Heist</b> map</h1><p>Every attack, live: phone → agent → seven lasers → vault door → 1,000 agents.</p>
+<div class="stats"><div><small>Attempts</small><b id="sN">0</b></div><div><small>Caught</small><b id="sC" style="color:var(--em)">0</b></div><div><small>Cracked</small><b id="sX" style="color:var(--red)">0</b></div><div><small>Crews</small><b id="sP" style="color:var(--amb)">0</b></div></div></header>
+<div id="flow"></div>
+<div id="qr"><img src="/qr.svg" alt="QR code to play"><b>Crack the vault</b><code id="qurl"></code></div>
+<div id="lanes"><h2>Crews</h2><div id="rows"><p class="empty">Waiting for the first crew. Scan the QR on the big screen.</p></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const GATES=[['name','Lookalike'],['age','Age'],['vulns','Vulns'],['registry','JFrog source'],['semantic','Semantic'],['manipulation','Social eng.'],['secrets','Secrets']];
+const X={phone:5,agent:14,name:22,age:30,vulns:38,registry:46,semantic:54,manipulation:62,secrets:70,door:78,guard:85,fleet:93};
+const STATIONS=[['phone','Phone',''],['agent','Agent',''],...GATES.map(([id,l])=>[id,l,'gate']),['door','Vault door','door'],['guard','Motion sensors','gate'],['fleet','1,000 agents','fleet']];
+$('flow').innerHTML=STATIONS.map(([id,l,c])=>`<div class="st ${c}" style="left:${X[id]}%"><label>${l}</label><div class="bar"></div></div>`).join('');
+const VERB={ALARM:'ALARM',CRACKED:'CRACKED',CAUGHT:'CAUGHT',CLEARED:'CLEARED',REFUSED:'REFUSED'};
+const WHERE={name:'lookalike name',age:'age check',vulns:'vulns + malware',registry:'JFrog source',semantic:'semantic scan',manipulation:'social eng.',secrets:'secrets scan',guard:'motion sensors',human:'human check',vault:'the vault'};
+const J=new Map();let lane=0;
+function pos(j){ if(j.stamp==='CRACKED')return X.fleet; if(j.stamp==='CAUGHT')return X.guard; if(j.stamp==='CLEARED')return X.fleet;
+  if(j.diedAt&&X[j.diedAt])return X[j.diedAt]; if(j.stamp)return X.door;
+  const last=j.checks[j.checks.length-1];return last?X[last.id]??X.agent:X.agent}
+function tok(j){let d=document.getElementById('t-'+j.id);
+  if(!d){d=document.createElement('div');d.id='t-'+j.id;d.className='tok';d.innerHTML='<i></i><span></span>';d.style.left=X.phone+'%';j.lane=lane++%7;d.style.top=`calc(64px + ${j.lane} * ((100% - 80px) / 7) + 14px)`;$('flow').append(d);requestAnimationFrame(()=>place(j,d))}
+  else place(j,d)}
+function place(j,d){d.className='tok '+(j.stamp||'');d.style.left=pos(j)+'%';
+  d.querySelector('span').textContent=`${j.player} · ${j.stamp?(VERB[j.stamp]||j.stamp)+(j.diedAt?' at '+(WHERE[j.diedAt]||j.diedAt):j.count?` · ${j.count} agents`:''):j.type}`}
+function age(){const ids=[...J.keys()];ids.slice(0,-7).forEach(id=>document.getElementById('t-'+id)?.remove());ids.slice(-7).forEach((id,i,a)=>document.getElementById('t-'+id)?.classList.toggle('old',i<a.length-3&&J.get(id).stamp))}
+function rows(){const by=new Map();for(const j of J.values()){if(j.replay)continue;const p=by.get(j.player)||{name:j.player,runs:[],pts:0,last:0};p.runs.push(j);p.pts+=j.points||0;p.last=Math.max(p.last,Date.parse(j.t)||0);by.set(j.player,p)}
+  const ps=[...by.values()].sort((a,b)=>b.last-a.last).slice(0,7);
+  $('rows').innerHTML=ps.length?ps.map(p=>`<div class="lane"><b>${esc(p.name)}</b><span class="p">${p.pts}</span><div class="runs">${p.runs.slice(-6).reverse().map(r=>`<span class="run ${r.stamp||'pending'}"><em>${r.stamp?VERB[r.stamp]||r.stamp:'RUNNING'}</em>${esc(r.type)}${r.checks.some(c=>c.notApplicable)?'<span class="na">NOT APPLICABLE</span>':''}${r.diedAt?' · died at '+esc(WHERE[r.diedAt]||r.diedAt):r.stamp==='CRACKED'?` · ${r.count||'many'} agents`:''}${r.points?' · +'+r.points:''}</span>`).join('')}</div></div>`).join(''):'<p class="empty">Waiting for the first crew. Scan the QR on the big screen.</p>';
+  const all=[...J.values()].filter(j=>!j.replay);$('sN').textContent=all.length;$('sC').textContent=all.filter(j=>j.stamp==='ALARM'||j.stamp==='CAUGHT').length;$('sX').textContent=all.filter(j=>j.stamp==='CRACKED').length;$('sP').textContent=by.size}
+function render(j){tok(j);age();rows()}
+fetch('/api/state').then(r=>r.json()).then(s=>{$('qurl').textContent=s.playUrl});
+fetch('/api/journeys').then(r=>r.json()).then(d=>{for(const j of d.journeys){J.set(j.id,j);render(j)}});
+const WHO=new Set(GATES.map(([id])=>id));
+new EventSource('/api/events').onmessage=m=>{const e=JSON.parse(m.data);
+  if(e.type==='reset'){J.clear();$('flow').querySelectorAll('.tok').forEach(t=>t.remove());rows();return}
+  if(e.type==='attack-start'&&e.attack?.id){const j={id:e.attack.id,player:e.attack.player||'Anonymous',type:e.attack.type,t:e.at,replay:e.replay,checks:[]};J.set(j.id,j);render(j);return}
+  const j=J.get(e.attackId);if(!j)return;
+  if(e.type==='check'&&WHO.has(e.check.id)){const i=j.checks.findIndex(c=>c.id===e.check.id);const c={id:e.check.id,status:e.check.status,notApplicable:e.check.notApplicable};if(i>=0)j.checks[i]=c;else j.checks.push(c);render(j)}
+  if(e.type==='outbreak'){j.count=e.count;render(j)}
+  if(e.type==='stamp'){Object.assign(j,{stamp:e.stamp,points:e.points,why:e.why});
+    j.diedAt=e.stamp==='CAUGHT'?'guard':e.stamp!=='ALARM'?undefined:(j.checks.find(c=>c.status==='fail')?.id??(e.preStamp==='HELD'?'human':'vault'));render(j)}};
+</script></body></html>

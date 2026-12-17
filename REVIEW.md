@@ -1,0 +1,64 @@
+# Agent Heist rollout design review
+
+## Top 5 changes
+
+1. Fix the North America map. Script a redirected UCP profile and a stale AuthKit access grant. Defer node selection, the slot editor and the third card (save 3h).
+2. Make the replay a test of the simulation. Pin the initial state, rules and ordered inputs, then reproduce every gate decision offline (invest 3h).
+3. Merge Inspect and replay into one gate history. Show the expected fact, observed fact, decision, affected wave and recovery. Move 3h from the second view into replay tests.
+4. Keep incident choices inside the simulation. Use sanitized fixtures for every external signal. Defer fresh captures (save 2h) and live adapters and adversary models (save 20h later).
+5. Reserve 7h for deployment and projector rehearsal, up from 2h. A presenter must be able to launch locally offline and finish the replay within five minutes.
+
+## Cut list
+
+**First 40h.** M0–M6 already consume 40h. Cut 1h from the third incident, 2h from map/bundle controls, 3h from Inspect, 3h from layered audio and 2h from fixture collection. Use the Order currency migration below and offer two preset install orders. Spend those 11h on deterministic inputs (3), replay tests (3) and rehearsal (5). Revised M0–M6 hours are **3 / 11 / 8 / 6 / 2 / 3 / 7**. Ship one canary, one regional wave, rollback and simulated grant revocation. Keep keyboard play, captions, shape-coded verdicts and reduced motion. Budget 45s to plan, 60s for canary, 150s for rollout and 45s for replay. Rehearse a hold-and-recover run and a missed gate on the stage laptop. QR audience play starts at M7.
+
+**Hours 41–160.** Defer M10 live adapters (10h), M13 model-driven incidents (10h), M15 course packaging (10h), M16 workshop/editor (15h) and 6h of M11 protocol expansion. Use M11’s remaining 4h for one verified MCP migration. Reassign 51h to room recovery/load tests (15), private replay sharing/deletion (8), phone/accessibility trials (8) and contingency (20). Move the deferred third card into M9 alongside listing and package incidents.
+
+## Fact-check table
+
+Checked December 7, 2026.
+
+| Claim | Status | Correct value | Source URL |
+|---|---|---|---|
+| UCP 2026-08-25 and discovery | Confirmed | Latest tagged release. Business profile at HTTPS `/.well-known/ucp`. Example capabilities include `dev.ucp.shopping.checkout` and `dev.ucp.shopping.order`. | [Tags](https://github.com/Universal-Commerce-Protocol/ucp/releases), [profile](https://ucp.dev/2026-08-25/specification/overview/) |
+| August introduced the redirect ban and every profile needs a signature | Wrong | April already prohibited profile redirects. HTTPS origin and 3xx rejection decide this card. Profiles may publish message-verification keys. | [April](https://ucp.dev/2026-04-08/specification/overview/), [August](https://ucp.dev/2026-08-25/specification/overview/) |
+| Historical UCP and Shopify migrations | Confirmed | April UCP made Order currency required. On April 22 Shopify deprecated its earlier storefront tools in favor of `search_catalog`, `lookup_catalog` and a new endpoint. Label the latter a vendor migration. | [UCP release](https://github.com/Universal-Commerce-Protocol/ucp/releases/tag/v2026-04-08), [Shopify](https://shopify.dev/changelog/posts/storefront-catalog-mcp-now-implements-ucp) |
+| MCP list ends at 2025-11-25 | Wrong | 2024-11-05, 2025-03-26, 2025-06-18 and 2025-11-25 are historical. March replaced HTTP+SSE with Streamable HTTP. Current 2026-07-28 removed protocol-level sessions. Together with Order currency, these give three protocol migrations. | [March](https://modelcontextprotocol.io/specification/2025-03-26/changelog), [November](https://modelcontextprotocol.io/specification/2025-11-25/changelog), [July](https://modelcontextprotocol.io/specification/2026-07-28/changelog), [current](https://modelcontextprotocol.io/specification/versioning) |
+| AuthKit/OAuth and MCP authorization | Confirmed | AuthKit is a WorkOS product. Connect public clients use PKCE. MCP’s HTTP authorization profile references OAuth 2.1 (IETF draft) and RFC 8707 resource indicators. | [WorkOS](https://workos.com/docs/authkit/connect/oauth), [MCP](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization), [draft](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/), [8707](https://www.rfc-editor.org/rfc/rfc8707) |
+| Refresh revocation immediately invalidates issued access tokens | Wrong | Connect revokes the refresh-token chain. Issued access tokens survive until expiry. Introspection reports token state to authorized callers. The demo store enforces its own revocation cutoff. | [WorkOS revocation](https://workos.com/docs/reference/workos-connect/revocation), [introspection](https://workos.com/docs/reference/workos-connect/introspection), [7009](https://www.rfc-editor.org/rfc/rfc7009), [7662](https://www.rfc-editor.org/rfc/rfc7662) |
+| RCS is private / Poppy is Robert’s spec | Wrong | Deepgram and Pipecat published Real-time Context Standard 0.1 (alpha) for voice context. Personal Agent Protocol (Poppy) has a public 1.0 spec. Use it only at the consumer edge. | [Deepgram](https://deepgram.com/blog/daily-pipecat-deepgram), [RCS](https://docs.pipecat.ai/api-reference/standards/real-time-context-standard), [Poppy](https://personalagentprotocol.org/docs/1.0/spec) |
+| Coinbase-originated x402 v1→v2 | Confirmed | V2 replaced `X-PAYMENT` with `PAYMENT-SIGNATURE` and supports multiple facilitators for verification/settlement. An AuthKit prerequisite would be game policy. | [Origin](https://x402.org/linux-foundation-announces-operational-launch-of-x402-foundation-to-standardize-internet-native-payments-for-ai-agents-and-applications/), [v2](https://x402.org/x402-v2-launch/), [facilitator](https://docs.cdp.coinbase.com/x402/seller/facilitator) |
+| A2A governance/version/card | Confirmed | AAIF Growth Stage under Linux Foundation. Release 1.0.1. JSON Agent Card advertises interfaces and skills, with optional signatures. | [Governance](https://a2a-protocol.org/latest/blog/2026/08/27/a-new-chapter-for-a2a-joining-the-agentic-ai-foundation/), [tag](https://github.com/a2aproject/A2A/releases/tag/v1.0.1), [card](https://a2a-protocol.org/latest/specification/agent-card/) |
+| Hibernating sockets can accommodate 40 connections | Confirmed | API ceiling 32,768 sockets/object. Active timers prevent hibernation. Eligible idle rooms avoid duration billing. Alarms can repeat after failure. Round performance at 40 remains unmeasured. | [Limit](https://developers.cloudflare.com/durable-objects/api/state/), [lifecycle](https://developers.cloudflare.com/durable-objects/concepts/durable-object-lifecycle/), [billing](https://developers.cloudflare.com/durable-objects/platform/pricing/), [alarms](https://developers.cloudflare.com/durable-objects/api/alarms/) |
+| Haiku ID for future deployment | Unverifiable | Catalog currently lists `claude-haiku-5-5`. Recheck account availability and run mentor evaluations at M8. | [Catalog](https://platform.claude.com/docs/en/models/overview), [models API](https://platform.claude.com/docs/en/api/http/models) |
+
+## Risks not in the plan
+
+- **Reuse.** This checkout serves Node HTTP/SSE on Fly. Reuse the decision pattern in `src/checks/evaluate.ts`, CircleCI summaries in `src/ci.ts`, QR rendering and existing sound cues. `src/gate.ts` rejudges cached facts under current policy. The CircleCI Xray audit tolerates failure. Give unavailable scans their own verdict. The working tree includes uncommitted edits and untracked media. Give the new slice its own [Workers Static Assets deployment](https://developers.cloudflare.com/workers/static-assets/). The [player page](https://agent-heist.fly.dev/play), [health check](https://agent-heist.fly.dev/healthz), [landing page](https://sandboxlabs.ai/agent-heist/) and [published film](https://images.sandboxlabs.ai/agent-heist/directors-cut-70ba31e0c59e.mp4) returned 200.
+- **Fixture provenance.** Flight Recorder has discovery checks and redaction tests. Sibling `fr-p3/demo-store/tests/auth.test.ts` exercises the store cutoff. The `fr-p1` probe report uses a fake authorization server. Live tenant behavior is **unverifiable from those fixtures**. Label records synthetic or captured, version them and retain only approved fields. Test with credential and email sentinels through capture, logs and export.
+- **Replay privacy.** Keep solo playback local. At M14, offer explicit sharing with a preview, random revocable link and separate deletion secret. Serve bounded summaries from [D1](https://developers.cloudflare.com/d1/) for seven days, then purge associated scores and cached copies. Add [R2](https://developers.cloudflare.com/r2/) only if larger blobs justify a second deletion path. Omit handles, IPs, wall-clock times, URLs, credentials, free text and raw model/provider output from shared records and logs.
+
+## Section-by-section notes
+
+**§§4–6, 11 · Authority.** A pure TypeScript step consumes integer ticks, seeded subsystem RNGs, initial configuration and ordered inputs. Record accepted intents and normalized external outcomes with tick/sequence, engine/content/fixture versions. Replay the same golden log in browser and Worker with network disabled and compare event and score hashes. Keep network, clocks, persistence and model calls outside the reducer. Phaser interpolates snapshots. DOM controls submit intents. The room object validates role/phase, sequences and deduplicates inputs, checkpoints progress and resyncs reconnects. Restore from checkpoint plus accepted inputs on wake. Stop timers between rounds.
+
+**§§7, 17 · Balance.** Require both target nodes serving the bundle by deadline. Score healthy upgraded node-ticks and count each blocked incident once. On 1,000 paired seeds compare empty, maximal, staged and halt-all strategies across skew settings. Flag any extreme that ties or beats every staged strategy across all scenarios, and any reward for repeated blocks.
+
+**§8 · Incident cards.** Each card changes only an in-game fact. Replay shows who checked it, which rule fired or was missing, and the consequence.
+
+- A **redirected profile** fixture holds the marketplace wave. The gate records the 3xx. Rollback restores the approved profile and lets it advance. A **stale grant** fixture with a token issued before the store cutoff fails the merchant gate. Both illustrate rules.
+- A **missing scope** fails at the resource. Check audience separately and enforce user permissions. Label this an authorization example. [WorkOS claims](https://workos.com/docs/authkit/connect/token-claims)
+- Mark the **listing** as untrusted catalog data. Model an unauthorized action denied by policy. Greshake demonstrates indirect injection. Invariant documents related MCP surfaces. OWASP classifies the risk. [Paper](https://arxiv.org/abs/2302.12173), [tool metadata](https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks), [GitHub study](https://invariantlabs.ai/blog/mcp-github-vulnerability), [LLM01](https://genai.owasp.org/llmrisk/llm01-prompt-injection/)
+- Postmark confirmed **package impersonation** by `postmark-mcp`. Gate the simulated digest, approved publisher and builder provenance. A scan alone cannot establish authorship. CVE-2025-6514 concerns client command execution. Omit it from this card. [Postmark](https://www.postmarkapp.com/blog/information-regarding-malicious-postmark-mcp-package), [SLSA](https://slsa.dev/spec/v1.2/verifying-artifacts), [Sigstore](https://docs.sigstore.dev/cosign/verifying/verify/), [JFrog](https://jfrog.com/blog/2025-6514-critical-mcp-remote-rce-vulnerability/)
+
+Later x402 replay/facilitator spoof, A2A spoof and RCS poisoning remain unverifiable as incidents here. Invariant documents MCP tool changes after approval. Model a changed metadata digest requiring reapproval.
+
+**§§10–13 · External boundaries.** Any future integration uses a fixed operator-selected read, exact origin/path, scoped Worker secret, redirects disabled, bounded responses/timeouts and fixture fallback. Pin the read target in server configuration, including artifact paths. A host login grants a short-lived room role using an HttpOnly cookie, with WebSocket origin checks. QR links carry only the join ID. Limit joins, intents and calls per actor/room and globally. Reserve round/day budgets atomically. Keep the model tool-free. Give the mentor rule IDs and enums. Validate its reply against the decision and fall back to authored text. Only the operator can initiate the fixed read.
+
+## Open questions for Robert
+
+1. Approve a presenter-only first round with two incidents and QR play at M7?
+2. Use the store’s revocation cutoff as the AuthKit lesson?
+3. Require both target nodes to finish healthy for a win?
+4. Approve opt-in replay links with seven-day expiry?
+5. Use original glyphs and MIT code, with lesson/media licensing decided before redistribution?

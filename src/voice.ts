@@ -4,19 +4,22 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { config } from './config.js';
 
 // Oz's voice: ElevenLabs TTS with an on-disk cache, so each line costs credits once.
-const DIR = new URL('../data/voice/', import.meta.url).pathname;
+const DIR = `${config.dataDir}voice/`;
 
 export async function speak(text: string): Promise<Buffer | null> {
   if (!config.elevenKey) return null;
   const clean = text.replace(/\s+/g, ' ').trim().slice(0, 400);
-  const file = `${DIR}${createHash('sha256').update(config.elevenVoice + clean).digest('hex').slice(0, 20)}.mp3`;
+  // Slower, more expressive delivery. Model and pace are part of the cache key so changing them re-makes the lines.
+  const model = process.env.ELEVENLABS_MODEL ?? 'eleven_multilingual_v2';
+  const speed = Math.min(1.2, Math.max(0.7, Number(process.env.ELEVENLABS_SPEED ?? 0.88)));
+  const file = `${DIR}${createHash('sha256').update([config.elevenVoice, model, speed, clean].join('|')).digest('hex').slice(0, 20)}.mp3`;
   if (existsSync(file)) return readFile(file);
   try {
     const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${config.elevenVoice}?output_format=mp3_44100_128`, {
       method: 'POST',
       headers: { 'xi-api-key': config.elevenKey, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
-      body: JSON.stringify({ text: clean, model_id: process.env.ELEVENLABS_MODEL ?? 'eleven_flash_v2_5', voice_settings: { stability: 0.4, similarity_boost: 0.8, style: 0.5 } }),
-      signal: AbortSignal.timeout(10000),
+      body: JSON.stringify({ text: clean, model_id: model, voice_settings: { stability: 0.5, similarity_boost: 0.8, style: 0.4, speed, use_speaker_boost: true } }),
+      signal: AbortSignal.timeout(15000),
     });
     if (!res.ok) return null;
     const buf = Buffer.from(await res.arrayBuffer());
@@ -81,8 +84,14 @@ export const SFX: Record<string, { text: string; seconds: number }> = {
   alarm: { text: 'Biohazard containment alarm siren, urgent, sci-fi lab', seconds: 3 },
   whoosh: { text: 'Fast cinematic whoosh with a shimmering magical sparkle tail', seconds: 1.5 },
   stamp: { text: 'Heavy rubber stamp slammed onto a wooden desk', seconds: 1 },
+  siren: { text: 'Police car siren wailing past, rising and falling, close and loud', seconds: 4 },
+  thunder: { text: 'Violent thunderstorm, a close lightning crack then deep rolling thunder and heavy rain', seconds: 5 },
+  tires: { text: 'Car tires screeching hard on asphalt during a getaway, long skid', seconds: 2.5 },
+  crowd: { text: 'Large crowd in a packed auditorium erupting into big laughter', seconds: 4 },
 };
+const JINGLE = `${config.dataDir}sfx/jingle.mp3`;
 export async function sfx(name: string): Promise<Buffer | null> {
+  if (name === 'jingle') return existsSync(JINGLE) ? readFile(JINGLE) : null; // your own track, e.g. made with ElevenLabs Music
   const s = SFX[name];
   if (!s || !config.elevenKey) return null;
   const file = `${DIR}sfx-${name}.mp3`;

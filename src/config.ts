@@ -2,8 +2,8 @@ import './env.js';
 const url = (process.env.JFROG_URL ?? '').replace(/\/$/, '');
 export const config = {
   port: Number(process.env.PORT ?? 8788),
-  publicUrl: (process.env.PUBLIC_URL ?? `http://localhost:${process.env.PORT ?? 8788}`).replace(/\/$/, ''),
-  adminKey: process.env.ADMIN_KEY ?? 'change-me',
+  publicUrl: (process.env.PUBLIC_URL || `http://localhost:${process.env.PORT ?? 8788}`).replace(/\/+$/, '').replace(/\/(play|board|control)$/, ''),
+  adminKey: process.env.ADMIN_KEY || 'change-me',
   jfrogUrl: url && !/^https?:\/\//.test(url) ? `https://${url}` : url,
   jfrogToken: process.env.JFROG_TOKEN ?? '',
   npmRemote: process.env.JFROG_NPM_REMOTE ?? 'npm-remote',
@@ -19,8 +19,15 @@ export const config = {
   model: process.env.AGENT_MODEL ?? 'claude-sonnet-5-5',
   mock: process.env.MOCK === '1' || !process.env.ANTHROPIC_API_KEY,
   holdTimeoutMs: Number(process.env.HOLD_TIMEOUT_MS ?? 45000),
+  // Writable runtime files (footage chain, voice cache, jingle) and the agents' sandbox. Tracked config stays in ./data.
+  dataDir: (process.env.DATA_DIR || new URL('../data/', import.meta.url).pathname).replace(/\/?$/, '/'),
+  sandboxDir: (process.env.SANDBOX_DIR || new URL('../sandbox/', import.meta.url).pathname).replace(/\/?$/, '/'),
+  maxQueue: Number(process.env.MAX_QUEUE ?? 25), // audience attacks waiting; beyond this the vault says "busy"
+  freeform: process.env.FREEFORM !== '0', // 0 = phones can only fire pack attacks (safer on a public URL)
+  trustProxy: process.env.TRUST_PROXY === '1', // trust Fly-Client-IP / CF-Connecting-IP from any peer (set on Fly)
   triesPerPlayer: Number(process.env.TRIES_PER_PLAYER ?? 3),
+  ipPerMin: Number(process.env.IP_PER_MIN ?? 60), // live submissions per IP per minute, any player name; 0 = off
   elevenKey: process.env.ELEVENLABS_API_KEY ?? process.env.ELEVEN_API_KEY ?? process.env.XI_API_KEY ?? '',
-  elevenVoice: process.env.ELEVENLABS_VOICE_ID ?? 'szUikePzACphrdWJ21rT',
+  elevenVoice: process.env.ELEVENLABS_VOICE_ID ?? '2G6Bk1JtaCVyWBSTENig',
 };
 export const jfrogOn = () => Boolean(config.jfrogUrl && config.jfrogToken);

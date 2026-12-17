@@ -12,3 +12,5 @@ model-scan.json
 jf-model-scan.json
 sandbox/models/
 test-results/
+.jfrog-customs.env
+.sync-vault.tgz
