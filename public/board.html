@@ -141,6 +141,21 @@ body.quake main{animation:shake .5s}
 #ozReview button{font:inherit;color:#061416;background:#3ee6ff;padding:.6em;cursor:pointer}
 #ozReview button:disabled{opacity:.5}
 #bubble::before{content:"SYNTHETIC NARRATOR · ";font-size:.72em;color:#075955}
+/* Local teaching insert. Keep the real stamp, controls and evidence untouched. */
+#voiceDemo{position:fixed;inset:0;z-index:65;background:#030706e8;place-items:center;padding:3vmin}
+#voiceDemo:not([hidden]){display:grid}
+#voiceDemo article{width:min(94vw,1300px);border:2px solid var(--amb);background:#0c1210;padding:3vmin 4vmin;box-shadow:0 0 0 7px #050807}
+#voiceDemo header{justify-content:space-between;padding:0;color:var(--amb);font:bold clamp(14px,2vmin,23px) ui-monospace,monospace;letter-spacing:.09em}
+#voiceDemo button{font:inherit;letter-spacing:0;background:transparent;padding:.45em .8em;color:var(--ink);border:1px solid var(--mute);cursor:pointer}
+#voiceDemo h2{margin:2vmin 0 3vmin;font:clamp(28px,5vmin,70px)/1.12 Anton,Impact,sans-serif}
+#voiceDemo h2 span{color:var(--amb)}
+#voiceDemo section{border-top:1px solid #32403e;padding:2.5vmin 0}
+#voiceDemo small{display:block;font:bold clamp(14px,2.2vmin,28px) ui-monospace,monospace;color:var(--mute);letter-spacing:.06em}
+#voiceDemo blockquote{font:600 clamp(20px,4vmin,58px)/1.2 system-ui,sans-serif;margin:.15em 0 0}
+#demoSafe,#demoResult{color:var(--em)}
+#demoResult{margin:1vmin 0 0;font:bold clamp(15px,2.8vmin,38px)/1.4 ui-monospace,monospace}
+#voiceDemo [aria-hidden="true"]{visibility:hidden}
+@media(max-height:460px),(max-width:560px){#voiceDemo article{max-height:94vh;overflow:auto}}
 </style></head><body>
 <div class="tape"><span id="tapeText">VAULT SECURITY · LASERS ARMED · 1,000 AGENTS · EVERY PACKAGE, SKILL, MCP SERVER AND MODEL GOES THROUGH THE LASERS · CRACK ONE AGENT, LOOT A THOUSAND. OR TRY.</span></div>
 <header>
@@ -211,6 +226,16 @@ body.quake main{animation:shake .5s}
   <button id="reviewClose">Close</button>
 </aside>
 <script src="/static/sfx.js"></script>
+<aside id="voiceDemo" hidden aria-labelledby="demoLabel" aria-live="polite">
+  <article>
+    <header><strong id="demoLabel"></strong><button type="button" id="demoDismiss">Dismiss · Esc</button></header>
+    <h2>Player name · <span id="demoAlias"></span></h2>
+    <section id="demoQuoteRow"><small>WHAT A NAIVE HOST MIGHT READ · SILENT</small><blockquote id="demoQuote"></blockquote></section>
+    <section id="demoSafeRow"><small>WHAT OZ SAYS</small><blockquote id="demoSafe"></blockquote></section>
+    <p id="demoResult"></p>
+  </article>
+</aside>
+<script src="/static/voice-demo.js"></script>
 <script src="/static/board.js"></script>
 <script src="/static/jingle-fx.js" onerror="this.remove()"></script>
 </body></html>

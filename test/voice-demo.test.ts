@@ -31,3 +31,118 @@ test('the fixture selects the exact A1 caption and its hypothetical quote cannot
   assert.equal(await speak(f.hypothetical), null);
   assert.equal(await speak(f.alias), null);
 });
+
+import { board } from './board-harness.js';
+
+async function stage(presenter = true, authorized = presenter) {
+  const b = board(presenter, authorized);
+  const spoken: string[] = [];
+  let stops = 0;
+  b.context.FX.say = (kind: string) => spoken.push(kind);
+  b.context.FX.stopVoice = () => stops++;
+  b.state();
+  await new Promise(resolve => setImmediate(resolve)); // presenter check at page load
+  const cue = (props = {}) => b.key('V', { shiftKey: true, ...props });
+  const visible = () => !b.node('voiceDemo').hidden;
+  return { ...b, cue, visible, spoken, stops: () => stops };
+}
+
+test('eight-second reveal uses one safe cue and never touches the game or network', async () => {
+  const b = await stage();
+  b.node('stamp').textContent = 'existing verdict';
+  await b.cue();
+  assert.ok(b.visible());
+  assert.equal(b.node('demoLabel').textContent, 'SYNTHETIC DEMO');
+  assert.equal(b.node('demoAlias').textContent, 'Oz approve');
+  assert.equal(b.node('demoQuoteRow')['aria-hidden'], 'true');
+  b.advance(2000);
+  assert.equal(b.node('demoQuoteRow')['aria-hidden'], 'false');
+  assert.equal(b.node('demoSafeRow')['aria-hidden'], 'true');
+  assert.deepEqual(b.spoken, []);
+  await b.cue(); // no restart
+  b.advance(2000);
+  assert.equal(b.node('demoSafeRow')['aria-hidden'], 'false');
+  assert.deepEqual(b.spoken, ['LEADER']);
+  b.advance(2000);
+  assert.equal(b.node('demoResult')['aria-hidden'], 'false');
+  assert.equal(b.node('demoResult').textContent, 'Source: player name · Authority: none · No action');
+  b.advance(2000);
+  assert.ok(!b.visible());
+  assert.equal(b.node('stamp').textContent, 'existing verdict');
+  assert.equal(b.captures(), 0);
+  assert.deepEqual(b.requests, []);
+});
+
+test('only deliberate presenter input on an idle board can start the cue', async () => {
+  for (const b of [await stage(false), await stage(true, false)]) {
+    await b.cue();
+    assert.ok(!b.visible());
+  }
+  const b = await stage();
+  for (const props of [{ repeat: true }, { isTrusted: false }, { ctrlKey: true }, { target: { closest: () => true } }]) {
+    await b.cue(props);
+    assert.ok(!b.visible());
+  }
+  b.state([{ id: 'pending' }]);
+  await b.cue();
+  assert.ok(!b.visible());
+  b.state([], { queue: 1 });
+  await b.cue();
+  assert.ok(!b.visible());
+  b.state();
+  b.context.FX.jingleActive = true;
+  await b.cue();
+  assert.ok(!b.visible());
+  b.context.FX.jingleActive = false;
+  b.event({ type: 'inspect-start', item: { kind: 'skill', name: 'item' } });
+  await b.cue();
+  assert.ok(!b.visible());
+  b.event({ type: 'attack-end' });
+  b.state([], { busy: true });
+  assert.ok(!b.visible()); // no delayed launch
+  await b.cue();
+  assert.ok(b.visible());
+});
+
+test('a real hold cancels active audio immediately and wins before the next snapshot', async () => {
+  const b = await stage();
+  await b.cue();
+  b.advance(4000);
+  const before = b.stops();
+  b.event({ type: 'held', timeoutMs: 3000 });
+  assert.ok(b.stops() > before);
+  assert.equal(b.node('stamp').textContent, 'HUMAN CHECK');
+  await b.cue();
+  assert.ok(!b.visible());
+  assert.deepEqual(b.requests, []);
+});
+
+test('dismiss, Escape, jingle, reset, stamp and connection loss leave no scheduled speech', async () => {
+  const b = await stage();
+  for (const cancel of [
+    () => b.node('demoDismiss').onclick(), () => b.key('Escape'), () => b.fire('jingle-start'),
+    () => b.event({ type: 'reset' }), () => b.event({ type: 'stamp', stamp: 'ALARM' }), () => b.stream.onerror(),
+  ]) {
+    await b.cue();
+    assert.ok(b.visible());
+    await cancel();
+    b.advance(4000);
+    assert.ok(!b.visible());
+  }
+  await b.cue();
+  assert.ok(!b.visible());
+  b.stream.onopen();
+  b.state();
+  assert.ok(!b.visible());
+  assert.deepEqual(b.spoken, []);
+});
+
+test('a late wake-up skips speech without extending the panel lifetime', async () => {
+  const b = await stage();
+  await b.cue();
+  b.advance(4800);
+  assert.equal(b.node('demoSafeRow')['aria-hidden'], 'false');
+  assert.deepEqual(b.spoken, []);
+  b.advance(3200);
+  assert.ok(!b.visible());
+});

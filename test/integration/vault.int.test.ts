@@ -88,6 +88,11 @@ test('admin actions need the key', async () => {
   assert.equal((await api('/api/approve/whatever?d=approve', {})).status, 403);
 });
 
+test('presenter check is read-only and uses server authorization', async () => {
+  assert.deepEqual((await api('/api/presenter')).body, { presenter: false });
+  assert.deepEqual((await api('/api/presenter', undefined, true)).body, { presenter: true });
+});
+
 test('voice preview requires the presenter and fails quietly without a provider', async () => {
   assert.equal((await api('/api/admin/voice-preview', {})).status, 403);
   const m = mark();

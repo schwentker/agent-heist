@@ -101,6 +101,7 @@ createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'image/svg+xml' });
       return res.end(u.searchParams.get('plain') ? await QRCode.toString(`${config.publicUrl}/play`, { type: 'svg', margin: 1, color: { dark: '#0a0a0a', light: '#ffffff' } }) : styledQr(`${config.publicUrl}/play`));
     }
+    if (req.method === 'GET' && p === '/api/presenter') return json(res, 200, { presenter: admin(u, req) });
     if (req.method === 'GET' && p === '/api/state') return json(res, 200, state());
     if (req.method === 'GET' && p === '/api/events') {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });

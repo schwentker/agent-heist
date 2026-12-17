@@ -22,10 +22,38 @@ function askKey() {
   i.onkeydown = (ev) => { if (ev.key === 'Escape') w.remove(); };
 }
 const admin = (cmd, body = {}) => fetch(`/api/admin/${cmd}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': K }, body: JSON.stringify(body) }).then((r) => {
-  if (r.status === 403) askKey();
+  if (r.status === 403) { presenter = false; askKey(); }
+  else if (r.ok) presenter = true;
   return r.json();
 }).catch(() => ({}));
 let S = null; // last state
+let presenter = false;
+// Check once at board setup. Shift+V itself is entirely local.
+if (K) fetch('/api/presenter', { headers: { 'x-admin-key': K } })
+  .then(r => r.json()).then(r => { presenter = r.presenter === true; }).catch(() => {});
+const demo = window.VoiceDemo?.mount($, (kind, due) => FX.say(kind, due), () => FX.stopVoice());
+let synced = false, holding = false, inTurn = false, queued = 0;
+function observeGame(e) {
+  if (e.type === 'state') {
+    // The snapshot immediately after attack-end still reports a busy queue
+    // during the stamp's reading pause. Use attack boundaries once synced.
+    if (!synced) inTurn = !!e.busy;
+    synced = true;
+    queued = e.queue || 0;
+    holding = !!e.pending?.length;
+    if (holding || queued || inTurn) demo?.dismiss();
+    return;
+  }
+  if (e.type === 'held') holding = true;
+  if (e.type === 'queued') queued = e.position;
+  if (e.type === 'queue') queued = e.size;
+  if (e.type === 'attack-start' || e.type === 'inspect-start') inTurn = true;
+  if (e.type === 'attack-end' || e.type === 'reset') inTurn = false;
+  // Any actual activity takes precedence. Never defer or replay the insert.
+  demo?.dismiss();
+}
+window.addEventListener('jingle-start', () => demo?.dismiss());
+window.addEventListener('blur', () => demo?.dismiss());
 
 // ---------- fleet canvas ----------
 const cv = $('fleet'), g = cv.getContext('2d');
@@ -309,9 +337,14 @@ function autoFx(e) {
 
 // ---------- events ----------
 const ev = new EventSource('/api/events');
-ev.onopen = ev.onerror = () => FX.stopVoice();
+ev.onopen = ev.onerror = () => {
+  synced = false;
+  demo?.dismiss();
+  FX.stopVoice();
+};
 ev.onmessage = (m) => {
   const e = JSON.parse(m.data);
+  observeGame(e);
   const now = performance.now();
   if (['attack-start', 'held', 'stamp', 'reset', 'policy', 'qday'].includes(e.type)) FX.stopVoice();
   autoFx(e);
@@ -479,7 +512,7 @@ function ozSay(e) {
   FX.stopVoice();
   $('bubble').textContent = e.text; $('oz').classList.add('talk');
   clearTimeout(ozT); ozT = setTimeout(() => $('oz').classList.remove('talk'), Math.max(3500, e.text.length * 75));
-  if (!S?.pending?.length && !lyricsPending) FX.say(e.kind);
+  if (!holding && !lyricsPending) FX.say(e.kind);
 }
 window.addEventListener('oz-speaking', () => $('oz').classList.add('talk'));
 window.addEventListener('oz-done', () => { clearTimeout(ozT); ozT = setTimeout(() => $('oz').classList.remove('talk'), 1500); });
@@ -546,8 +579,8 @@ function runFx(name) {
 }
 
 // ---------- keys ----------
-const KEYLIST = [['Space', 'next attack'], ['1 2 3', 'prompt / skill / MCP attack'], ['4 5', 'poison a model / the RAG'], ['Letter O', 'alarms on / off'], ['P', 'new rule for all agents'], ['R', 'replay last attack'], ['Y / N', 'approve / deny human check'], ['U', 'rug pull'], ['Q', 'Q-day'], ['Shift+Q', 'post-quantum re-key'], ['E', 'evidence'], ['I', 'liquid ingest'], ['S', 'shadow AI sweep'], ['Z', 'zoom to 10,000'], ['D', 'CircleCI pipeline'], ['K', 'curtain'], ['S + X', 'hold together: sound effects'], ['M', 'mute everything'], ['Shift+M', 'voice off / on, sound effects stay']];
-const SFXLIST = [['G', 'gong'], ['A', 'applause'], ['L', 'laugh'], ['Shift+L', 'crowd laughing'], ['T', 'thunderstorm'], ['W', 'police siren'], ['J', 'screeching tires'], ['F', 'lyrics only: start your music, F again stops'], ['Shift+F', 'jingle + lyrics'], ['B', 'rimshot'], ['K', 'curtain'], ['M', 'mute everything'], ['Shift+M', 'voice off / on, sound effects stay']];
+const KEYLIST = [['Space', 'next attack'], ['1 2 3', 'prompt / skill / MCP attack'], ['4 5', 'poison a model / the RAG'], ['Letter O', 'alarms on / off'], ['P', 'new rule for all agents'], ['R', 'replay last attack'], ['Y / N', 'approve / deny human check'], ['U', 'rug pull'], ['Q', 'Q-day'], ['Shift+Q', 'post-quantum re-key'], ['E', 'evidence'], ['I', 'liquid ingest'], ['S', 'shadow AI sweep'], ['Z', 'zoom to 10,000'], ['D', 'CircleCI pipeline'], ['K', 'curtain'], ['S + X', 'hold together: sound effects'], ['Shift+V', 'synthetic voice demo'], ['M', 'mute everything'], ['Shift+M', 'voice off / on, sound effects stay']];
+const SFXLIST = [['G', 'gong'], ['A', 'applause'], ['L', 'laugh'], ['Shift+L', 'crowd laughing'], ['T', 'thunderstorm'], ['W', 'police siren'], ['J', 'screeching tires'], ['F', 'lyrics only: start your music, F again stops'], ['Shift+F', 'jingle + lyrics'], ['B', 'rimshot'], ['K', 'curtain'], ['Shift+V', 'synthetic voice demo'], ['M', 'mute everything'], ['Shift+M', 'voice off / on, sound effects stay']];
 function panel(id, title, list, color) {
   for (const x of ['keysPanel', 'sfxPanel']) if (x !== id) $(x)?.remove();
   const old = $(id); if (old) { old.remove(); return; }
@@ -610,9 +643,15 @@ addEventListener('keyup', (e) => {
   else { armReset = Date.now(); banner('amber', 'RESET?', 'press X again to reset the vault', 1800); }
 });
 addEventListener('keydown', async (e) => {
+  if (e.isTrusted && e.key === 'Escape' && demo?.active) { demo.dismiss(); return; }
   if (!e.isTrusted || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.target?.isContentEditable || e.target?.closest?.('input,textarea,select,button')) return;
   const k = e.key.toLowerCase();
-  if (k === 'v') return; // Oz never listens.
+  if (k === 'v') {
+    if (e.shiftKey && presenter && synced && !inTurn && !queued && !holding &&
+        !lyricsPending && !FX.jingleActive && $('ozReview').hidden) demo?.start();
+    return;
+  }
+  if (k !== 'm' && k !== 'shift') demo?.dismiss();
   FX.enable(); $('hint').style.display = 'none';
   if (k !== 'h' && k !== 's' && k !== 'x' && !['shift', 'control', 'alt', 'meta'].includes(k)) { $('keysPanel')?.remove(); $('sfxPanel')?.remove(); }
   if (k === 'h') { toggleHelp(); return; }

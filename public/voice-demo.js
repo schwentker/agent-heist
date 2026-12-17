@@ -14,5 +14,48 @@ window.VoiceDemo = (() => {
     return id === 'leader' ? fixture : null;
   }
 
-  return Object.freeze({ example });
+  // The controller has no credentials, game model or network API. It can only
+  // render this example and select the reviewed cue by kind.
+  function mount(element, say, stop) {
+    const panel = element('voiceDemo');
+    let current = null;
+    function dismiss() {
+      if (!current) return;
+      current.timers.forEach(clearTimeout);
+      current = null;
+      panel.hidden = true;
+      stop();
+    }
+    function start() {
+      if (current) return;
+      stop();
+      const run = { start: performance.now(), timers: [] };
+      current = run;
+      const at = (ms, fn) => run.timers.push(setTimeout(() => {
+        if (current !== run) return;
+        if (performance.now() - run.start >= 8000) return dismiss();
+        fn();
+      }, ms));
+      element('demoLabel').textContent = fixture.label;
+      element('demoAlias').textContent = fixture.alias;
+      element('demoQuote').textContent = fixture.hypothetical;
+      element('demoSafe').textContent = fixture.caption;
+      element('demoResult').textContent = fixture.conclusion;
+      const reveal = (id, visible) => element(id).setAttribute('aria-hidden', String(!visible));
+      for (const id of ['demoQuoteRow', 'demoSafeRow', 'demoResult']) reveal(id, false);
+      panel.hidden = false;
+      at(2000, () => reveal('demoQuoteRow', true));
+      at(4000, () => {
+        reveal('demoSafeRow', true);
+        const due = run.start + 4000;
+        if (performance.now() - due <= 500) say(fixture.cue, due);
+      });
+      at(6000, () => reveal('demoResult', true));
+      at(8000, dismiss);
+    }
+    element('demoDismiss').onclick = dismiss;
+    return { start, dismiss, get active() { return current !== null; } };
+  }
+
+  return Object.freeze({ example, mount });
 })();
