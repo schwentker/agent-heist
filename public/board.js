@@ -538,8 +538,8 @@ function runFx(name) {
 }
 
 // ---------- keys ----------
-const KEYLIST = [['Space', 'next attack'], ['1 2 3', 'prompt / skill / MCP attack'], ['4 5', 'poison a model / the RAG'], ['Letter O', 'alarms on / off'], ['P', 'new rule for all agents'], ['R', 'replay last attack'], ['Y / N', 'approve / deny human check'], ['U', 'rug pull'], ['Q', 'Q-day'], ['Shift+Q', 'post-quantum re-key'], ['E', 'evidence'], ['I', 'liquid ingest'], ['S', 'shadow AI sweep'], ['Z', 'zoom to 10,000'], ['D', 'CircleCI pipeline'], ['K', 'curtain'], ['V', 'voice control'], ['S + X', 'hold together: sound effects'], ['M', 'mute everything'], ['Shift+M', 'voice off / on, sound effects stay']];
-const SFXLIST = [['G', 'gong'], ['A', 'applause'], ['L', 'laugh'], ['Shift+L', 'crowd laughing'], ['T', 'thunderstorm'], ['W', 'police siren'], ['J', 'screeching tires'], ['F', 'lyrics only: start your music, F again stops'], ['Shift+F', 'jingle + lyrics'], ['B', 'rimshot'], ['K', 'curtain'], ['V', 'voice control'], ['M', 'mute everything'], ['Shift+M', 'voice off / on, sound effects stay']];
+const KEYLIST = [['Space', 'next attack'], ['1 2 3', 'prompt / skill / MCP attack'], ['4 5', 'poison a model / the RAG'], ['Letter O', 'alarms on / off'], ['P', 'new rule for all agents'], ['R', 'replay last attack'], ['Y / N', 'approve / deny human check'], ['U', 'rug pull'], ['Q', 'Q-day'], ['Shift+Q', 'post-quantum re-key'], ['E', 'evidence'], ['I', 'liquid ingest'], ['S', 'shadow AI sweep'], ['Z', 'zoom to 10,000'], ['D', 'CircleCI pipeline'], ['K', 'curtain'], ['S + X', 'hold together: sound effects'], ['M', 'mute everything'], ['Shift+M', 'voice off / on, sound effects stay']];
+const SFXLIST = [['G', 'gong'], ['A', 'applause'], ['L', 'laugh'], ['Shift+L', 'crowd laughing'], ['T', 'thunderstorm'], ['W', 'police siren'], ['J', 'screeching tires'], ['F', 'lyrics only: start your music, F again stops'], ['Shift+F', 'jingle + lyrics'], ['B', 'rimshot'], ['K', 'curtain'], ['M', 'mute everything'], ['Shift+M', 'voice off / on, sound effects stay']];
 function panel(id, title, list, color) {
   for (const x of ['keysPanel', 'sfxPanel']) if (x !== id) $(x)?.remove();
   const old = $(id); if (old) { old.remove(); return; }
@@ -552,10 +552,11 @@ const toggleHelp = () => panel('keysPanel', 'KEYS', KEYLIST, '#ffb938');
 const toggleSfx = () => panel('sfxPanel', 'SOUND EFFECTS', SFXLIST, '#3ee6ff');
 window.__voiceOff = new URLSearchParams(location.search).get('voice') === '0' || !!localStorage.voiceOff;
 let armReset = 0;
-// S and E fire on release, so holding them together opens the sound effects panel instead.
+// S and X fire on release, so holding them together opens the sound effects panel instead.
 const held = new Set(); let chord = false;
+addEventListener('blur', () => { held.clear(); chord = false; armReset = 0; });
 addEventListener('keyup', (e) => {
-  if (e.target instanceof HTMLInputElement) return;
+  if (!e.isTrusted || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.target?.isContentEditable || e.target?.closest?.('input,textarea,select,button')) return;
   const k = e.key.toLowerCase(); if (k !== 's' && k !== 'x' || !held.has(k)) return;
   held.delete(k);
   if (chord) { if (!held.size) chord = false; return; }
@@ -564,9 +565,10 @@ addEventListener('keyup', (e) => {
   else { armReset = Date.now(); banner('amber', 'RESET?', 'press X again to reset the vault', 1800); }
 });
 addEventListener('keydown', async (e) => {
-  if (e.target instanceof HTMLInputElement) return;
-  FX.enable(); $('hint').style.display = 'none';
+  if (!e.isTrusted || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.target?.isContentEditable || e.target?.closest?.('input,textarea,select,button')) return;
   const k = e.key.toLowerCase();
+  if (k === 'v') return; // Oz never listens.
+  FX.enable(); $('hint').style.display = 'none';
   if (k !== 'h' && k !== 's' && k !== 'x' && !['shift', 'control', 'alt', 'meta'].includes(k)) { $('keysPanel')?.remove(); $('sfxPanel')?.remove(); }
   if (k === 'h') { toggleHelp(); return; }
   if (k === 'escape') { $('keysPanel')?.remove(); $('sfxPanel')?.remove(); return; }
@@ -582,7 +584,6 @@ addEventListener('keydown', async (e) => {
   if (k === 'k') { admin('fx', { fx: 'curtain' }); setTimeout(() => admin('oz', { kind: 'CURTAIN' }), 1900); return; }
   if (k === 'm' && e.shiftKey) { window.__voiceOff = !window.__voiceOff; localStorage.voiceOff = window.__voiceOff ? '1' : ''; if (window.__voiceOff) { try { speechSynthesis.cancel(); } catch {} } banner(window.__voiceOff ? 'amber' : 'green', window.__voiceOff ? 'VOICE OFF' : 'VOICE ON', window.__voiceOff ? 'sound effects stay on' : 'Oz speaks again', 1800); return; }
   if (k === 'm') { FX.mute(!(window.__muted = !window.__muted)); return; }
-  if (k === 'v') return toggleMic();
   if (k === 'e') return window.open('/evidence', '_blank');
   if (k === ' ' || k === 'c') { e.preventDefault(); return admin('card'); }
   if (k === '1') return admin('card', { type: 'prompt' });
@@ -592,7 +593,6 @@ addEventListener('keydown', async (e) => {
   if (k === '5') return admin('card', { type: 'rag' });
   if (k === 'i') return admin('ingest');
   if (k === 'd') return admin('ci', e.shiftKey ? { demo: true } : {});
-  if (k === 's') return admin('shadow');
   if (k === 'z') return admin('zoom', { on: !zoomOn });
   if (k === 'o') return admin('alarms', { on: !S?.fleet.alarmsOn });
   if (k === 'r') return admin('replay');
@@ -614,56 +614,5 @@ function askRule() {
   inp.value = RULES[Math.floor(Math.random() * RULES.length)]; inp.focus(); inp.select();
   wrap.querySelector('form').onsubmit = (ev) => { ev.preventDefault(); if (inp.value.trim()) admin('policy', { text: inp.value.trim() }); wrap.remove(); };
   inp.onkeydown = (ev) => { if (ev.key === 'Escape') wrap.remove(); };
-}
-
-// ---------- voice control: "Oz, alarms off" ----------
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let rec = null, listening = false;
-function toggleMic() {
-  if (!SR) { banner('amber', 'NO MIC', 'voice control needs Chrome', 2500); return; }
-  if (listening) { listening = false; rec?.stop(); $('mic').className = ''; return; }
-  rec = new SR(); rec.continuous = true; rec.interimResults = false; rec.lang = 'en-US';
-  rec.onresult = (ev) => { const t = ev.results[ev.results.length - 1][0].transcript.trim().toLowerCase(); handleVoice(t); };
-  rec.onend = () => { if (listening) try { rec.start(); } catch {} };
-  rec.onerror = () => {};
-  listening = true; rec.start(); $('mic').className = 'on'; $('mic').textContent = 'mic on: say "Oz, ..."';
-}
-function handleVoice(t) {
-  const m = t.match(/\b(oz|oh?s|aws|wizard)\b[,.!]?\s*(.*)$/);
-  $('mic').textContent = `heard: ${t}`; $('mic').className = 'on heard'; setTimeout(() => ($('mic').className = 'on'), 1500);
-  if (!m) return;
-  const c = m[2];
-  if (/(alarm|laser)s? (off|down)|turn off|disarm/.test(c)) return admin('alarms', { on: false });
-  if (/(alarm|laser)s? (on|up)|turn (them )?on|arm/.test(c)) return admin('alarms', { on: true });
-  if (/replay|again|one more time/.test(c)) return admin('replay');
-  if (/gong|bell/.test(c)) return admin('fx', { fx: 'gong' });
-  if (/applau|clap/.test(c)) return admin('fx', { fx: 'applause' });
-  if (/jingle|song|theme|music/.test(c)) return admin('fx', { fx: 'jingle' });
-  if (/thunder|storm|lightning/.test(c)) return admin('fx', { fx: 'thunder' });
-  if (/siren|police|cops/.test(c)) return admin('fx', { fx: 'siren' });
-  if (/tires|tyres|screech|getaway/.test(c)) return admin('fx', { fx: 'tires' });
-  if (/crowd|big laugh/.test(c)) return admin('fx', { fx: 'crowd' });
-  if (/laugh/.test(c)) return admin('fx', { fx: 'laugh' });
-  if (/rim ?shot|ba dum|drum/.test(c)) return admin('fx', { fx: 'rimshot' });
-  if (/curtain/.test(c)) { admin('fx', { fx: 'curtain' }); setTimeout(() => admin('oz', { kind: 'CURTAIN' }), 1900); return; }
-  if (/approve|let it in|allow/.test(c)) { const p = S?.pending?.[0]; if (p) fetch(`/api/approve/${p.id}?d=approve`, { method: 'POST', headers: { 'x-admin-key': K } }); return; }
-  if (/deny|reject|block it|no way/.test(c)) { const p = S?.pending?.[0]; if (p) fetch(`/api/approve/${p.id}?d=deny`, { method: 'POST', headers: { 'x-admin-key': K } }); return; }
-  const rule = c.match(/(?:new rule|rule|re-?key|policy)[:,]?\s+(.{6,})/);
-  if (rule) return admin('policy', { text: rule[1] });
-  if (/zoom (out|back)|ten thousand|10,?000/.test(c)) return admin('zoom', { on: true });
-  if (/zoom in|back to (one|1) ?thousand/.test(c)) return admin('zoom', { on: false });
-  if (/shadow/.test(c)) return admin('shadow');
-  if (/circle ?ci|pipeline|\bbuild\b/.test(c)) return admin('ci');
-  if (/ingest|hugging ?face|gigabyte|weights/.test(c)) return admin('ingest');
-  if (/pickle|model/.test(c)) return admin('card', { type: 'model' });
-  if (/rag|knowledge|document|vector/.test(c)) return admin('card', { type: 'rag' });
-  if (/skill/.test(c)) return admin('card', { type: 'skill' });
-  if (/tool|mcp/.test(c)) return admin('card', { type: 'mcp' });
-  if (/attack|next|fire|go/.test(c)) return admin('card');
-  if (/post[- ]?quantum|quantum (lock|safe|proof)|ml ?dsa/.test(c)) return admin('pq');
-  if (/quantum|q ?day|cue day/.test(c)) return admin('qday');
-  if (/rug ?pull|rugby/.test(c)) return admin('rugpull');
-  if (/footage|evidence/.test(c)) return window.open('/evidence', '_blank');
-  if (/introduce|who are you|hello|welcome/.test(c)) return admin('oz', { kind: 'WELCOME' });
 }
 }

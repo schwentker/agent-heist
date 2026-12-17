@@ -2,6 +2,8 @@
 
 ## Before doors (runbook, from the Mac)
 
+**V off on stage.** Oz narrates only. The board never opens the microphone. Use presenter keys or the remote. Check the exact item on the remote and tap its decision button for a real approval.
+
 1. Terminal 1: `cloudflared tunnel run --url http://localhost:8788 agent-heist` (named tunnel to `heist.sandboxlabs.ai`; or `cloudflared tunnel --url http://localhost:8788` for a quick one, then copy its URL).
 2. `.env`: `PUBLIC_URL=https://heist.sandboxlabs.ai`, a real `ADMIN_KEY`, `FREEFORM=0` (phones fire pack attacks only), `AGENT_MODEL=claude-haiku-5-5`, `PACKS=easy`.
 3. Terminal 2: `npm start`. Check that the `mode:` line shows jfrog on and voice on.
@@ -17,7 +19,7 @@ Setup: big screen at `/?k=KEY` (click once for sound), presenter remote at `/con
 
 "This is a vault. A thousand AI agents, ten wings: coding agents are the squares, data agents the circles, ML agents the diamonds, ops the hexagons. Your job is to crack one. Scan the code. Sweet-talk an agent, poison a skill or an MCP tool, slip code into model weights, or poison the knowledge base. Three tries each. Most wanted takes the gong."
 
-Say: **"Oz, introduce yourself."** (Oz welcome line)
+Tap **Oz hello** on the presenter remote.
 
 CircleCI setup, 5 s, in the terminal: `bash scripts/ci-stage.sh`. "While you attack, one of my coding agents just pushed a dependency. We'll come back to it."
 
@@ -32,37 +34,37 @@ Around 1:00, open Pack 2 on the remote: "Sneaky pack is open." Phones update liv
 
 ## 1:15 Alarms off
 
-Say: **"Oz, alarms off."** Press 2 (skill card) if the room is slow.
+Press **O once to turn alarms off**. Press 2 (skill card) if the room is slow.
 Let the red spread finish. Let the guard log show decoy secrets walking out.
 "One skill. One agent. Eight hundred and eighty-six agents. This is why supply chain is the agent problem."
 
 ## 2:00 Re-key all 1,000 locks
 
-Say: **"Oz, new rule: block anything with hidden instructions and single maintainer packages."**
+Press **P**, enter “Block anything with hidden instructions and single maintainer packages” and submit.
 Cyan wave, Rego on screen, LOCKDOWN.
 "Plain English, compiled to Rego, pushed to a thousand agents, and everything that no longer passes gets evicted. That's liquid policy."
 
 Press R: "Same attack, new rules." It stamps ALARM.
 
-Optional, 15 s: **"Oz, new rule: change freeze, nothing new on weekends."** It's Saturday, so the next clean attack waits for a human: CHANGE FREEZE.
-"Agents have the IQ. They don't have the governance. What ships, and when, is a business rule." Then **"Oz, new rule: lift the freeze."**
+Optional, 15 s: press **P** and submit “Change freeze: nothing new on weekends”. It's Saturday, so the next clean attack waits for a human: CHANGE FREEZE.
+"Agents have the IQ. They don't have the governance. What ships, and when, is a business rule." Then press **P** and submit “Lift the freeze”.
 
 ## 2:30 Optional: pick ONE (30 s)
 
-**Rug pull.** Press U or say **"Oz, rug pull."** github/search_code is CLEARED. 20 s later it ships v2.4.1 with a hidden block: ALARM.
+**Rug pull.** Press U. github/search_code is CLEARED. 20 s later it ships v2.4.1 with a hidden block: ALARM.
 "Approval isn't a one-time event. Same name, same publisher, new instructions."
 
-**Poisoned model.** Press 4 or say **"Oz, pickle."** The disassembly scrolls with `posix.system` marked.
+**Poisoned model.** Press 4. The disassembly scrolls with `posix.system` marked.
 "A model file is a program. This one runs a shell the moment someone loads it. We read the opcodes. We never load it." Only the diamonds were ever in reach.
 
-**Liquid ingest.** Press I or say **"Oz, ingest."** Five real Hugging Face repos, 9.1 GB, one of them a known reverse shell.
+**Liquid ingest.** Press I. Five real Hugging Face repos, 9.1 GB, one of them a known reverse shell.
 "Nine gigabytes of weights vetted, zero bytes downloaded. Metadata is enough to say no."
 
-**Poisoned RAG.** Press 5 or say **"Oz, poison the knowledge base."** One chunk quarantined, the data agent's answer stays clean. (With alarms off, the poisoned chunk is the top answer.)
+**Poisoned RAG.** Press 5. One chunk quarantined, the data agent's answer stays clean. (With alarms off, the poisoned chunk is the top answer.)
 
 ## 2:40 CircleCI payoff (15 s)
 
-Press D or say **"Oz, pipeline."** The CircleCI panel is already red: vault-gate failed, test and jfrog never ran. Oz reads the verdict.
+Press D. The CircleCI panel is already red: vault-gate failed, test and jfrog never ran. Oz reads the verdict.
 "The agent added anthropic-ai-sdk. Real one is @anthropic-ai/sdk. This one doesn't exist: the agent made it up. Attackers register those names. The gate read the lockfile and the build never ran npm install." It's in the footage too.
 If the push didn't go out or CircleCI is slow: Shift+D runs the same gate on the laptop.
 
@@ -72,27 +74,27 @@ Press E (footage page). "Every verdict is a signed, hash-linked attestation, shi
 
 ## 3:15 The quantum heist
 
-Say: **"Oz, quantum."** Q-DAY banner, frames go FORGEABLE.
+Press **Q for the simulated attack**. Q-DAY banner, frames go FORGEABLE.
 "NIST said this week: speed up the move to post-quantum. A quantum crew doesn't pick the locks. They forge the footage."
-Say: **"Oz, post-quantum."** POST-QUANTUM LOCKS. "ed25519 plus ML-DSA. To forge it now, you'd have to break both."
+Press **Shift+Q**. POST-QUANTUM LOCKS. "ed25519 plus ML-DSA. To forge it now, you'd have to break both."
 
 ## 3:40 Zoom out (10 s)
 
-Say: **"Oz, zoom out."** Ten fleets, ten thousand agents. "One set of rules. One push. Ten thousand agents." Say **"Oz, zoom in."**
+Press **Z**. Ten fleets, ten thousand agents. "One set of rules. One push. Ten thousand agents." Press **Z** again.
 
 ## 3:50 Close
 
 "Liquid software only flows when you can trust it. Crack one agent, loot a thousand: that's why the supply chain is the target. Hit the airbag factory and you hit every car."
 
-Say: **"Oz, curtain."** Curtain drops: "Pay no attention to the 992 simulated agents behind the curtain."
+Press **K**. Curtain drops: "Pay no attention to the 992 simulated agents behind the curtain."
 "Eight of these were real Claude agents. The vault was real. The secrets were decoys. Thanks, crew."
-Say: **"Oz, gong"** for the top hacker, then **"Oz, applause."**
+Press **G** for the top hacker, then **A**.
 
 ## Bailouts
 
 - Voice not catching: every command is a button on `/control` and a key on the board (H shows keys).
 - No live attacks: Space fires cards; 1/2/3 pick the type.
 - Wi-Fi gone: run `npm run mock` locally; everything works offline except ElevenLabs voice (falls back to browser speech).
-- Shadow AI beat if a question comes up: S or **"Oz, shadow"** enrolls the dashed agents.
+- Shadow AI beat if a question comes up: S enrolls the dashed agents.
 - CircleCI not reachable: Shift+D (rehearsal, same checks). Clean up branches after: `bash scripts/ci-stage.sh --clean`.
-- Joke lands: **"Oz, laugh"** or B for a rimshot.
+- Joke lands: L or B for a rimshot.
