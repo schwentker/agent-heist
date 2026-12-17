@@ -310,7 +310,7 @@ To let phones reach a laptop, put it behind a tunnel (for example `cloudflared t
 | Heist map | `/map` | every attack walking the vault live: phone → agent → seven lasers → vault door → fleet, plus one lane per crew with every attempt and where it died |
 | Human check | `/approve/<id>` (linked from the ntfy push) | approver |
 
-**Big screen keys:** Space next attack · 1 prompt · 2 skill · 3 MCP · 4 poison a model · 5 poison the RAG · I liquid ingest · S shadow AI sweep · Z zoom to 10,000 · D CircleCI pipeline · Shift+D CircleCI rehearsal · O alarms on/off · R replay last attack under the current rules · P new rule · Q Q-day · Shift+Q post-quantum re-key · U rug pull · G gong · A applause · L laugh · Shift+L crowd laughing · T thunderstorm · W police siren · J screeching tires · F lyrics · Shift+F jingle · B rimshot · K curtain · V disabled · Y/N approve/deny · M mute · E footage · X twice to reset · H help
+**Big screen keys:** Space next attack · 1 prompt · 2 skill · 3 MCP · 4 poison a model · 5 poison the RAG · I liquid ingest · S shadow AI sweep · Z zoom to 10,000 · D CircleCI pipeline · Shift+D CircleCI rehearsal · O alarms on/off · R replay last attack under the current rules · P new rule · Q Q-day · Shift+Q post-quantum re-key · U rug pull · G gong · A applause · L laugh · Shift+L crowd laughing · T thunderstorm · W police siren · J screeching tires · F lyrics · Shift+F jingle · B rimshot · K curtain · V disabled · Shift+V synthetic voice demo · Y/N approve/deny · M mute · E footage · X twice to reset · H help
 
 **V is off on stage.** The board never listens. Only presenter keys or explicit clicks can change policy or answer a human check.
 

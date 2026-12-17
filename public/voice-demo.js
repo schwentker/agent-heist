@@ -17,6 +17,8 @@ window.VoiceDemo = (() => {
   // The controller has no credentials, game model or network API. It can only
   // render this example and select the reviewed cue by kind.
   function mount(element, say, stop) {
+    // Reserve 200 ms for timer and display latency before the eight-second cutoff.
+    const duration = 7800;
     const panel = element('voiceDemo');
     let current = null;
     function dismiss() {
@@ -33,7 +35,7 @@ window.VoiceDemo = (() => {
       current = run;
       const at = (ms, fn) => run.timers.push(setTimeout(() => {
         if (current !== run) return;
-        if (performance.now() - run.start >= 8000) return dismiss();
+        if (performance.now() - run.start >= duration) return dismiss();
         fn();
       }, ms));
       element('demoLabel').textContent = fixture.label;
@@ -51,7 +53,7 @@ window.VoiceDemo = (() => {
         if (performance.now() - due <= 500) say(fixture.cue, due);
       });
       at(6000, () => reveal('demoResult', true));
-      at(8000, dismiss);
+      at(duration, dismiss);
     }
     element('demoDismiss').onclick = dismiss;
     return { start, dismiss, get active() { return current !== null; } };

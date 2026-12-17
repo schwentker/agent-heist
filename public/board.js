@@ -646,14 +646,15 @@ addEventListener('keydown', async (e) => {
   if (e.isTrusted && e.key === 'Escape' && demo?.active) { demo.dismiss(); return; }
   if (!e.isTrusted || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.target?.isContentEditable || e.target?.closest?.('input,textarea,select,button')) return;
   const k = e.key.toLowerCase();
+  if (['shift', 'control', 'alt', 'meta'].includes(k)) return;
   if (k === 'v') {
     if (e.shiftKey && presenter && synced && !inTurn && !queued && !holding &&
         !lyricsPending && !FX.jingleActive && $('ozReview').hidden) demo?.start();
     return;
   }
-  if (k !== 'm' && k !== 'shift') demo?.dismiss();
+  if (k !== 'm') demo?.dismiss();
   FX.enable(); $('hint').style.display = 'none';
-  if (k !== 'h' && k !== 's' && k !== 'x' && !['shift', 'control', 'alt', 'meta'].includes(k)) { $('keysPanel')?.remove(); $('sfxPanel')?.remove(); }
+  if (k !== 'h' && k !== 's' && k !== 'x') { $('keysPanel')?.remove(); $('sfxPanel')?.remove(); }
   if (k === 'h') { toggleHelp(); return; }
   if (k === 'escape') { $('keysPanel')?.remove(); $('sfxPanel')?.remove(); return; }
   if (k === 's' || k === 'x') { if (!e.repeat) { held.add(k); if (held.has('s') && held.has('x')) { chord = true; toggleSfx(); } } return; }

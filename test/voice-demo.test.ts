@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { board } from './board-harness.js';
 import { ozLine, speak } from '../src/voice.js';
 
 function example() {
@@ -32,7 +33,6 @@ test('the fixture selects the exact A1 caption and its hypothetical quote cannot
   assert.equal(await speak(f.alias), null);
 });
 
-import { board } from './board-harness.js';
 
 async function stage(presenter = true, authorized = presenter) {
   const b = board(presenter, authorized);
@@ -145,4 +145,43 @@ test('a late wake-up skips speech without extending the panel lifetime', async (
   assert.deepEqual(b.spoken, []);
   b.advance(3200);
   assert.ok(!b.visible());
+});
+
+test('three consecutive muted cuts leave 200ms of headroom and never unlock audio on Shift', async () => {
+  const b = await stage();
+  await b.key('m');
+  assert.equal(b.context.__muted, true);
+  b.context.FX.enable = () => assert.fail('the cue must not initiate audio loads');
+  for (let i = 0; i < 3; i++) {
+    await b.key('Shift', { shiftKey: true });
+    await b.cue();
+    assert.ok(b.visible());
+    b.advance(4000);
+    b.advance(2000);
+    assert.equal(b.node('demoResult')['aria-hidden'], 'false');
+    b.advance(1799);
+    assert.ok(b.visible());
+    b.advance(1);
+    assert.ok(!b.visible());
+  }
+  assert.deepEqual(b.requests, []);
+});
+
+test('no launch during loss of sync, a real turn, or a busy initial snapshot', async () => {
+  const b = await stage();
+  b.stream.onerror();
+  await b.cue();
+  assert.ok(!b.visible());
+  b.stream.onopen();
+  b.state([], { busy: true });
+  await b.cue();
+  assert.ok(!b.visible());
+  b.event({ type: 'attack-end' });
+  b.state();
+  await b.cue();
+  assert.ok(b.visible());
+  b.event({ type: 'queued', position: 1 });
+  assert.ok(!b.visible());
+  b.advance(5000);
+  assert.deepEqual(b.spoken, []);
 });

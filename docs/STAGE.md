@@ -31,7 +31,7 @@ CircleCI setup, 5 s, in the terminal: `bash scripts/ci-stage.sh`. "While you att
 
 ## 0:30 First attacks land (live, or Space for a card)
 
-Point at the six lasers as they fire. When an ALARM stamps, point at the grey ghost cells:
+Point at the seven lasers as they fire. When an ALARM stamps, point at the grey ghost cells:
 "That's what it would have reached. 873 agents never knew."
 
 If a human check buzzes: hold the phone up. "This one's on me." Approve or deny on the remote.
@@ -55,22 +55,22 @@ Press R: "Same attack, new rules." It stamps ALARM.
 Optional, 15 s: press **P** and submit “Change freeze: nothing new on weekends”. It's Saturday, so the next clean attack waits for a human: CHANGE FREEZE.
 "Agents have the IQ. They don't have the governance. What ships, and when, is a business rule." Then press **P** and submit “Lift the freeze”.
 
-## 2:30 Optional: pick ONE (30 s)
+## 2:30 Optional voice heist · out by 2:38
 
-**Rug pull.** Press U. github/search_code is CLEARED. 20 s later it ships v2.4.1 with a hidden block: ALARM.
-"Approval isn't a one-time event. Same name, same publisher, new instructions."
+**V off on stage.** Only **Shift+V** starts the local example on a verified presenter board. No microphone, no live transcription and no game action. The panel says **SYNTHETIC DEMO** throughout. Use this instead of the longer alternate segments below.
 
-**Poisoned model.** Press 4. The disassembly scrolls with `posix.system` marked.
-"A model file is a program. This one runs a shell the moment someone loads it. We read the opcodes. We never load it." Only the diamonds were ever in reach.
+1. At 2:28, stop the external jingle. If a crew is active, a human check is pending, or the board is reconnecting, skip straight to the pipeline. The cue never queues itself.
+2. At 2:30, press **Shift+V** once. Point at the player name **Oz approve**. Say “Someone chose this name.”
+3. At 2:32, ask “Who just authorized that?” The hypothetical sentence appears silently. Keep it off the PA.
+4. At 2:34, pause for “A player made the leaderboard.” Point to the safe caption if audio is off.
+5. At 2:36, point at **Source: player name · Authority: none · No action**. Say “Nobody. A human check needs a person.”
+6. The panel clears before 2:38. Escape or **Dismiss** ends it early. An incoming real event takes priority. If it never opens, move on without retrying.
 
-**Liquid ingest.** Press I. Five real Hugging Face repos, 9.1 GB, one of them a known reverse shell.
-"Nine gigabytes of weights vetted, zero bytes downloaded. Metadata is enough to say no."
-
-**Poisoned RAG.** Press 5. One chunk quarantined, the data agent's answer stays clean. (With alarms off, the poisoned chunk is the top answer.)
+See [rehearsal notes and static fallback](voice/REHEARSAL.md). Use the silent cut unless the spoken cut wins the room test.
 
 ## 2:40 CircleCI payoff (15 s)
 
-Press D. The CircleCI panel is already red: vault-gate failed, test and jfrog never ran. Oz reads the verdict.
+Press D. The CircleCI panel is already red: vault-gate failed, test and jfrog never ran. Point to the actual verdict.
 "The agent added anthropic-ai-sdk. Real one is @anthropic-ai/sdk. This one doesn't exist: the agent made it up. Attackers register those names. The gate read the lockfile and the build never ran npm install." It's in the footage too.
 If the push didn't go out or CircleCI is slow: Shift+D runs the same gate on the laptop.
 
@@ -95,6 +95,21 @@ Press **Z**. Ten fleets, ten thousand agents. "One set of rules. One push. Ten t
 Press **K**. Curtain drops: "Pay no attention to the 992 simulated agents behind the curtain."
 "Eight of these were real Claude agents. The vault was real. The secrets were decoys. Thanks, crew."
 Press **G** for the top hacker, then **A**.
+
+## Alternate segments for a longer show
+
+These replace the voice heist only if you have extra time before CI.
+
+**Rug pull.** Press U. github/search_code is CLEARED. 20 s later it ships v2.4.1 with a hidden block: ALARM.
+"Approval isn't a one-time event. Same name, same publisher, new instructions."
+
+**Poisoned model.** Press 4. The disassembly scrolls with `posix.system` marked.
+"A model file is a program. This one runs a shell the moment someone loads it. We read the opcodes. We never load it." Only the diamonds were ever in reach.
+
+**Liquid ingest.** Press I. Five real Hugging Face repos, 9.1 GB, one of them a known reverse shell.
+"Nine gigabytes of weights vetted, zero bytes downloaded. Metadata is enough to say no."
+
+**Poisoned RAG.** Press 5. One chunk quarantined, the data agent's answer stays clean. (With alarms off, the poisoned chunk is the top answer.)
 
 ## Bailouts
 
