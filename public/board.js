@@ -309,9 +309,11 @@ function autoFx(e) {
 
 // ---------- events ----------
 const ev = new EventSource('/api/events');
+ev.onopen = ev.onerror = () => FX.stopVoice();
 ev.onmessage = (m) => {
   const e = JSON.parse(m.data);
   const now = performance.now();
+  if (['attack-start', 'held', 'stamp', 'reset', 'policy', 'qday'].includes(e.type)) FX.stopVoice();
   autoFx(e);
   switch (e.type) {
     case 'state': renderState(e); break;
@@ -474,23 +476,29 @@ ev.onmessage = (m) => {
 // ---------- Oz ----------
 let ozT;
 function ozSay(e) {
+  FX.stopVoice();
   $('bubble').textContent = e.text; $('oz').classList.add('talk');
   clearTimeout(ozT); ozT = setTimeout(() => $('oz').classList.remove('talk'), Math.max(3500, e.text.length * 75));
-  FX.say(e);
+  if (!S?.pending?.length && !lyricsPending) FX.say(e.kind);
 }
 window.addEventListener('oz-speaking', () => $('oz').classList.add('talk'));
 window.addEventListener('oz-done', () => { clearTimeout(ozT); ozT = setTimeout(() => $('oz').classList.remove('talk'), 1500); });
 
 // Jingle lyrics: a karaoke ticker along the bottom, word by word. Timing comes from data/jingle.json if
 // present ({ "lines": [...], "start": s, "wordGap": s, "lineGap": s, "repeatEvery": s }), so it can be tuned to the track.
-let lyricT = [];
+let lyricT = [], lyricsPending = false, lyricRun = 0;
 function stopLyrics() {
+  lyricRun++; lyricsPending = false;
   lyricT.forEach(clearTimeout); lyricT = [];
   $('lyrics').classList.remove('on'); window.dispatchEvent(new CustomEvent('jingle-end'));
 }
 async function lyrics(silent = false) {
+  const run = ++lyricRun; lyricsPending = true;
   lyricT.forEach(clearTimeout); lyricT = [];
-  const L = await fetch('/api/jingle').then((r) => r.json()).catch(() => ({}));
+  FX.stopVoice();
+  const L = await fetch('/api/jingle', { signal: AbortSignal.timeout(2000) }).then((r) => r.json()).catch(() => ({}));
+  if (run !== lyricRun) return;
+  lyricsPending = false;
   const lines = L.lines ?? ['Agent heist! Break my swarm!', "Hope you don't do no harm!"];
   const total = (silent ? (L.seconds || FX.dur('jingle') || 12) : (FX.dur('jingle') || L.seconds || 12)) * 1000;
   const el = $('lyrics'), at = (ms, f) => lyricT.push(setTimeout(f, ms));
@@ -526,7 +534,7 @@ async function lyrics(silent = false) {
 }
 
 function runFx(name) {
-  if (name === 'lyrics') { if ($('lyrics').classList.contains('on')) stopLyrics(); else lyrics(true); return; }
+  if (name === 'lyrics') { if (lyricsPending || $('lyrics').classList.contains('on')) stopLyrics(); else lyrics(true); return; }
   if (name === 'jingle') lyrics();
   if (name === 'curtain') {
     const c = $('curtain'), r = $('reveal'); c.classList.add('closed'); FX.play('whoosh');
@@ -551,6 +559,43 @@ function panel(id, title, list, color) {
 const toggleHelp = () => panel('keysPanel', 'KEYS', KEYLIST, '#ffb938');
 const toggleSfx = () => panel('sfxPanel', 'SOUND EFFECTS', SFXLIST, '#3ee6ff');
 window.__voiceOff = new URLSearchParams(location.search).get('voice') === '0' || !!localStorage.voiceOff;
+// Deliberate pre-show review. The show never waits on the provider.
+if (K && new URLSearchParams(location.search).get('reviewOz') === '1') {
+  const panel = $('ozReview'), play = $('reviewPlay'), use = $('reviewUse'), status = $('reviewStatus');
+  const controller = new AbortController();
+  let preview;
+  panel.hidden = false;
+  const close = () => {
+    controller.abort();
+    FX.stopVoice();
+    preview = null;
+    panel.hidden = true;
+  };
+  $('reviewClose').onclick = close;
+  use.onclick = () => { if (preview?.accept()) close(); };
+  play.onclick = async () => {
+    if (preview) {
+      if (!preview.listen(() => { use.disabled = false; })) status.textContent = 'Unmute the board and try again.';
+      return;
+    }
+    FX.enable();
+    play.disabled = true;
+    status.textContent = 'Preparing audio…';
+    try {
+      const r = await fetch('/api/admin/voice-preview', {
+        method: 'POST', headers: { 'x-admin-key': K, 'Content-Type': 'application/json' },
+        body: '{}', signal: controller.signal,
+      });
+      if (!r.ok) throw new Error();
+      const candidate = await FX.reviewLeader(await r.arrayBuffer());
+      if (panel.hidden) return;
+      preview = candidate;
+      status.textContent = 'Listen through the end. Use only if the words and voice are approved.';
+      play.textContent = 'Listen';
+      play.disabled = false;
+    } catch { status.textContent = 'Preview unavailable. Continue with captions.'; }
+  };
+}
 let armReset = 0;
 // S and X fire on release, so holding them together opens the sound effects panel instead.
 const held = new Set(); let chord = false;
@@ -582,7 +627,7 @@ addEventListener('keydown', async (e) => {
   if (k === 'j') return admin('fx', { fx: 'tires' });
   if (k === 'b') return admin('fx', { fx: 'rimshot' });
   if (k === 'k') { admin('fx', { fx: 'curtain' }); setTimeout(() => admin('oz', { kind: 'CURTAIN' }), 1900); return; }
-  if (k === 'm' && e.shiftKey) { window.__voiceOff = !window.__voiceOff; localStorage.voiceOff = window.__voiceOff ? '1' : ''; if (window.__voiceOff) { try { speechSynthesis.cancel(); } catch {} } banner(window.__voiceOff ? 'amber' : 'green', window.__voiceOff ? 'VOICE OFF' : 'VOICE ON', window.__voiceOff ? 'sound effects stay on' : 'Oz speaks again', 1800); return; }
+  if (k === 'm' && e.shiftKey) { window.__voiceOff = !window.__voiceOff; localStorage.voiceOff = window.__voiceOff ? '1' : ''; if (window.__voiceOff) FX.stopVoice(); banner(window.__voiceOff ? 'amber' : 'green', window.__voiceOff ? 'VOICE OFF' : 'VOICE ON', window.__voiceOff ? 'sound effects stay on' : 'Oz speaks again', 1800); return; }
   if (k === 'm') { FX.mute(!(window.__muted = !window.__muted)); return; }
   if (k === 'e') return window.open('/evidence', '_blank');
   if (k === ' ' || k === 'c') { e.preventDefault(); return admin('card'); }

@@ -14,7 +14,7 @@ import { chain, decodeLink, keyid, pqKeyid, publicKeyPem, resetChain, verifyChai
 import { defenceStops, leaderboard, resetScores } from './scoring.js';
 import { fleet } from './fleet/fleet.js';
 import { getPolicy, resetPolicy, toRego } from './policy.js';
-import { oz, ozLines, sfx, speak } from './voice.js';
+import { oz, ozLine, ozLines, sfx, speak } from './voice.js';
 import { gb, hfFacts, INGEST_SET, vetRepo } from './checks/hf.js';
 import { record } from './evidence.js';
 import { resetStore, storeSize } from './rag.js';
@@ -162,6 +162,13 @@ createServer(async (req, res) => {
       if (!admin(u, req)) return json(res, 403, { error: 'admin only' });
       const b = await readBody(req);
       const cmd = p.slice(11);
+      // Optional presenter preflight. Never synthesize request text or trigger a game event.
+      if (cmd === 'voice-preview') {
+        const clip = await speak(ozLine('LEADER'));
+        if (!clip) return json(res, 503, { error: 'Use captions' });
+        res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'no-store' });
+        return res.end(clip);
+      }
       if (cmd === 'alarms') {
         fleet.alarmsOn = b.on ?? u.searchParams.get('on') !== '0';
         emit({ type: 'mode', alarmsOn: fleet.alarmsOn });

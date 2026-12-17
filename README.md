@@ -314,7 +314,7 @@ To let phones reach a laptop, put it behind a tunnel (for example `cloudflared t
 
 **V is off on stage.** The board never listens. Only presenter keys or explicit clicks can change policy or answer a human check.
 
-**Oz** is the vault's narrator. His lines are spoken with ElevenLabs when a key is set (no speech disk cache), and with browser speech otherwise. Sound effects come from ElevenLabs sound generation with a WebAudio synth fallback.
+**Oz** is the vault's narrator. Captions use fixed lines. For the leader cue, preload a reviewed recording or use the optional presenter preview described in [the runbook](docs/STAGE.md). Missing audio stays silent. Speech is never cached on disk by the app. Sound effects come from ElevenLabs sound generation with a WebAudio synth fallback.
 
 ## Attack packs
 

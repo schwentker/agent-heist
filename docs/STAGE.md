@@ -6,7 +6,7 @@
 
 1. Terminal 1: `cloudflared tunnel run --url http://localhost:8788 agent-heist` (named tunnel to `heist.sandboxlabs.ai`; or `cloudflared tunnel --url http://localhost:8788` for a quick one, then copy its URL).
 2. `.env`: `PUBLIC_URL=https://heist.sandboxlabs.ai`, a real `ADMIN_KEY`, `FREEFORM=0` (phones fire pack attacks only), `AGENT_MODEL=claude-haiku-5-5`, `PACKS=easy`.
-3. Terminal 2: `npm start`. Check that the `mode:` line shows jfrog on and voice on.
+3. Terminal 2: `npm start`. Check the configured services. Voice is optional.
 4. Big screen: the `localhost` big-screen link the terminal prints (click once for sound). Second tab: `http://localhost:8788/map`.
 5. Phone: open `/control` from the printed remote link and add it to the home screen.
 6. Rehearse on cellular: scan the QR, tap an attack, watch the lasers on the phone and the board. Press Reset twice on the remote afterwards.
@@ -14,6 +14,12 @@
 8. Fallback if the tunnel dies: `http://<mac-ip>:8788` on venue Wi-Fi (`ipconfig getifaddr en0`), or `npm run mock` with no network.
 
 Setup: big screen at `/?k=KEY` (click once for sound), presenter remote at `/control` on your phone, heist map at `/map` on a second screen or tab (only Pack 1 open at the start), voice on with V. QR is on screen from the start. Before you walk up: Reset + footage on the remote. For the CircleCI beat: `CIRCLECI_TOKEN` and `CIRCLECI_PROJECT` in `.env`, a terminal open in the repo.
+
+### Optional Oz sound check
+
+Use a presenter board with the admin session already set. Before doors, open the board with `?reviewOz=1`. Click **Generate preview** to send only “A player made the leaderboard.” to the configured ElevenLabs voice. This can use provider credits. Click **Listen**, then **Use in this tab** only after hearing the complete line and confirming clearance. Close the preview to discard it. A reload loses this in-memory approval. With no provider or clearance, use captions.
+
+Alternatively place an already approved, short recording of that exact sentence at `public/oz-leader.mp3` before starting. The board preloads it on audio unlock. Use only material cleared for public distribution. Other event kinds remain caption-only. M mutes all board audio. Shift+M toggles Oz alone. Stop QuickTime separately.
 
 ## 0:00 Open (QR up, room starts attacking)
 
@@ -94,7 +100,7 @@ Press **G** for the top hacker, then **A**.
 
 - Voice not catching: every command is a button on `/control` and a key on the board (H shows keys).
 - No live attacks: Space fires cards; 1/2/3 pick the type.
-- Wi-Fi gone: run `npm run mock` locally; everything works offline except ElevenLabs voice (falls back to browser speech).
+- Wi-Fi gone: run `npm run mock` locally; identify the new mock session and continue with captions.
 - Shadow AI beat if a question comes up: S enrolls the dashed agents.
 - CircleCI not reachable: Shift+D (rehearsal, same checks). Clean up branches after: `bash scripts/ci-stage.sh --clean`.
 - Joke lands: L or B for a rimshot.

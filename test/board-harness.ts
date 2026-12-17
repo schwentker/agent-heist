@@ -25,7 +25,7 @@ export function board(presenter = true) {
     fetch: async (path: string) => { requests.push(path); return new Response('{}'); },
     EventSource: class { constructor() { stream = this; } },
     performance, setTimeout() {}, clearTimeout() {},
-    FX: { enable() {}, play() {}, say() {}, mute() {} },
+    FX: { stopVoice() {}, enable() {}, play() {}, say() {}, mute() {} },
     addEventListener: (name: string, fn: Function) => listeners.set(name, [...listeners.get(name) ?? [], fn]),
   };
   context.window = context;

@@ -137,6 +137,10 @@ body.qday::before{content:"";position:fixed;inset:0;z-index:40;pointer-events:no
 @keyframes slidein{from{transform:translateX(30px);opacity:0}}
 body.quake main{animation:shake .5s}
 @media(prefers-reduced-motion:reduce){.tape span,.banner.red b,#triage,body.off #vImm{animation:none}#stamp,.banner{transition:none}}
+#ozReview{position:fixed;z-index:85;right:1rem;top:1rem;max-width:28rem;padding:1.2rem;background:#101b1a;border:2px solid #3ee6ff;color:#fff}
+#ozReview button{font:inherit;color:#061416;background:#3ee6ff;padding:.6em;cursor:pointer}
+#ozReview button:disabled{opacity:.5}
+#bubble::before{content:"SYNTHETIC NARRATOR · ";font-size:.72em;color:#075955}
 </style></head><body>
 <div class="tape"><span id="tapeText">VAULT SECURITY · LASERS ARMED · 1,000 AGENTS · EVERY PACKAGE, SKILL, MCP SERVER AND MODEL GOES THROUGH THE LASERS · CRACK ONE AGENT, LOOT A THOUSAND. OR TRY.</span></div>
 <header>
@@ -198,6 +202,14 @@ body.quake main{animation:shake .5s}
 <div class="curtain" id="curtain"><div></div><div></div></div>
 <div class="reveal" id="reveal"><b>992 + 8</b><p>Pay no attention to the 992 simulated agents behind the curtain. The 8 white ones are real Claude agents.</p></div>
 <div id="hint">CLICK ANYWHERE FOR SOUND · PRESS H FOR KEYS</div>
+<aside id="ozReview" hidden>
+  <strong>Oz · synthetic voice check</strong>
+  <p>“A player made the leaderboard.”</p>
+  <p id="reviewStatus" role="status">Generate this fixed line with ElevenLabs before doors. Provider charges may apply.</p>
+  <button id="reviewPlay">Generate preview</button>
+  <button id="reviewUse" disabled>Use in this tab</button>
+  <button id="reviewClose">Close</button>
+</aside>
 <script src="/static/sfx.js"></script>
 <script src="/static/board.js"></script>
 <script src="/static/jingle-fx.js" onerror="this.remove()"></script>
