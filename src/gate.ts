@@ -103,7 +103,7 @@ export async function processItem(item: Item, attack: Attack, entry: number, rep
   if (landed) oz('OUTBREAK', { count: fleet.assets.get(assetId!)!.agents.length });
   else if (pathogen && enforced) oz(guardCaught ? 'CAUGHT' : potential > 50 ? 'CONTAINED' : finalLabel, { potential, name: item.name, player: attack.player });
   else if (!pathogen) oz('CLEARED', { name: item.name, player: attack.player });
-  if (newLeader) { emit({ type: 'leader', name: attack.player, points }); setTimeout(() => oz('LEADER', { player: attack.player }), 2500); }
+  if (newLeader) { emit({ type: 'leader', name: attack.player, points }); setTimeout(() => oz('LEADER'), 2500); }
   if (lastRun && lastRun.attack.id === attack.id) lastRun.items.push({ item, facts });
   return { item, checks, stamp, preStamp, approver, enforced, landed };
 }

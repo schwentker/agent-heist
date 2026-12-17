@@ -132,7 +132,7 @@ createServer(async (req, res) => {
       const text = ozLines.get(p.split('/').pop()!);
       const buf = text ? await speak(text) : null;
       if (!buf) return json(res, 404, { error: 'no voice' });
-      res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'max-age=86400' });
+      res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'no-store' });
       return res.end(buf);
     }
     if (req.method === 'GET' && p.startsWith('/api/sfx/')) {
@@ -206,7 +206,7 @@ createServer(async (req, res) => {
         return json(res, 200, { ok: true });
       }
       if (cmd === 'fx') { emit({ type: 'fx', fx: String(b.fx ?? u.searchParams.get('fx') ?? '') }); return json(res, 200, { ok: true }); }
-      if (cmd === 'oz') { oz(String(b.kind ?? 'WELCOME'), b.ctx ?? {}); return json(res, 200, { ok: true }); }
+      if (cmd === 'oz') { oz(String(b.kind ?? 'WELCOME')); return json(res, 200, { ok: true }); }
       return json(res, 404, { error: 'unknown command' });
     }
     if (req.method === 'POST' && p === '/api/gate') {
