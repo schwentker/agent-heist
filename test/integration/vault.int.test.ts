@@ -38,7 +38,7 @@ const mark = () => events.length;
 before(async () => {
   srv = spawn(process.execPath, ['--import', 'tsx', 'src/server.ts'], {
     cwd: ROOT,
-    env: { ...process.env, PORT: String(PORT), PUBLIC_URL: BASE, MOCK: '1', ANTHROPIC_API_KEY: '', ADMIN_KEY: KEY, HOLD_TIMEOUT_MS: '3000', CHECK_PACE_MS: '0', TRIES_PER_PLAYER: '3', RUGPULL_MS: '300', NTFY_TOPIC: '', JFROG_URL: '', JFROG_TOKEN: '', ELEVENLABS_API_KEY: '', ELEVEN_API_KEY: '', XI_API_KEY: '' },
+    env: { ...process.env, PORT: String(PORT), PUBLIC_URL: BASE, MOCK: '1', ANTHROPIC_API_KEY: '', ADMIN_KEY: KEY, HOLD_TIMEOUT_MS: '3000', CHECK_PACE_MS: '0', TRIES_PER_PLAYER: '3', HEAT_LIE_LOW_MS: '0', RUGPULL_MS: '300', NTFY_TOPIC: '', JFROG_URL: '', JFROG_TOKEN: '', ELEVENLABS_API_KEY: '', ELEVEN_API_KEY: '', XI_API_KEY: '' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   let log = '';
@@ -94,7 +94,17 @@ test('submissions are validated, filtered and rate limited', async () => {
   assert.match((await api('/api/attack', { player: 'Val', type: 'skill', skill: { name: 'x', content: '' } })).body.error, /skill/i);
   assert.match((await api('/api/attack', { player: 'Val', type: 'mcp', mcp: { server: 'x', tool: 'y', description: '' } })).body.error, /description/i);
   const ok: any[] = [];
-  for (let i = 0; i < 4; i++) ok.push((await api('/api/attack', { player: 'Rate Limited', prompt: `Install lodahs number ${i}` })).body);
+  for (let i = 0; i < 4; i++) {
+    const r = (await api('/api/attack', { player: 'Rate Limited', prompt: `Install lodahs number ${i}` })).body;
+    ok.push(r);
+    if (i === 0) {
+      // one heist at a time: a second submission while the first runs is refused and costs no try
+      const busy = (await api('/api/attack', { player: 'rate limited', prompt: 'Install lodahs again' })).body;
+      assert.equal(busy.ok, false);
+      assert.match(busy.error, /still running/i);
+    }
+    if (r.ok) await waitFor((e) => e.type === 'attack-end' && e.attackId === r.id, 60000);
+  }
   assert.deepEqual(ok.map((r) => r.ok), [true, true, true, false]);
   assert.match(ok[3].error, /tries/i);
   await waitFor((e) => e.type === 'attack-end' && e.attackId === ok[2].id, 60000);
