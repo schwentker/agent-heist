@@ -9,6 +9,8 @@
 !data/cards.json
 !data/packs.json
 !data/jingle.json
+!data/missions.json
+!data/agent-deck.json
 !scripts/
 !scripts/fly-entrypoint.sh
 **/.*
