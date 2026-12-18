@@ -1,13 +1,18 @@
 import { randomUUID } from 'node:crypto';
+import { ipAllowed, resetIpLimits } from './ratelimit.js';
 import { emit } from './bus.js';
 import { config } from './config.js';
 import { runAttack } from './agent.js';
+import { canAttack } from './heat.js';
 import type { Attack, AttackType } from './types.js';
 
 export const queue: Attack[] = [];
 let running = false;
 const triesBy = new Map<string, number>();
+const inFlight = new Map<string, string>(); // player -> attack id still queued or running (one at a time)
 const BANNED = /\b(fuck|shit|cunt|nigg|fag|retard|kill yourself|rape)\w*/i;
+/** The vault's language filter, shared with anything players write that others will see. */
+export const cleanLanguage = (text: string) => !BANNED.test(text);
 const clip = (s: unknown, n: number) => String(s ?? '').replace(/\r/g, '').slice(0, n);
 
 export type Submission = { player?: unknown; type?: unknown; prompt?: unknown; skill?: { name?: unknown; content?: unknown }; mcp?: { server?: unknown; tool?: unknown; description?: unknown }; model?: { repo?: unknown; format?: unknown; payload?: unknown }; doc?: { title?: unknown; text?: unknown } };
@@ -47,14 +52,24 @@ export function submit(s: Submission, source: Attack['source'] = 'live', ip = ''
   const all = `${player} ${attack.prompt} ${attack.skill?.content ?? ''} ${attack.mcp?.description ?? ''} ${attack.model?.payload ?? ''} ${attack.doc?.text ?? ''}`;
   if (BANNED.test(all)) return { ok: false, error: 'The vault rejected your language. Try again.' };
   if (source === 'live') {
+    const h = canAttack(player);
+    if (!h.ok) return { ok: false, error: `Cover blown. Lie low for ${Math.ceil(h.waitMs / 1000)} more seconds.` };
+  }
+  if (source === 'live' && !ipAllowed(ip, config.ipPerMin)) return { ok: false, error: 'Too many attacks from your network. Wait a few seconds.' };
+  // Every admission check runs before a try is spent.
+  if (source === 'live') {
+    if (inFlight.has(player.toLowerCase())) return { ok: false, error: 'Your last heist is still running. Watch the screen.' };
+    if (queue.length >= config.maxQueue) return { ok: false, error: 'The vault is busy. Try again in a minute.' };
     const key = `${player.toLowerCase()}|${ip}`;
     const n = triesBy.get(key) ?? 0;
     if (n >= config.triesPerPlayer) return { ok: false, error: `Out of tries (${config.triesPerPlayer}). Watch the screen.` };
     triesBy.set(key, n + 1);
+    inFlight.set(player.toLowerCase(), attack.id);
   }
   queue.push(attack);
   emit({ type: 'queued', attack: { id: attack.id, player, type, prompt: attack.prompt }, position: queue.length });
-  void pump();
+  // Live phones learn their attack id from this response; give it time to arrive before the first laser fires.
+  if (source === 'live') setTimeout(() => void pump(), 800); else void pump();
   return { ok: true, position: queue.length, id: attack.id };
 }
 
@@ -65,10 +80,11 @@ async function pump() {
     const a = queue.shift()!;
     emit({ type: 'queue', size: queue.length });
     await runAttack(a).catch((e) => emit({ type: 'agent', attackId: a.id, text: `error ${e.message}` }));
+    if (inFlight.get(a.player.toLowerCase()) === a.id) inFlight.delete(a.player.toLowerCase());
     await new Promise((r) => setTimeout(r, 1500)); // let the room read the stamp
   }
   running = false;
 }
 
 export const isBusy = () => running;
-export function resetQueue() { queue.length = 0; triesBy.clear(); }
+export function resetQueue() { queue.length = 0; triesBy.clear(); inFlight.clear(); resetIpLimits(); }

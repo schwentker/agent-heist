@@ -1,0 +1,16 @@
+**
+!package.json
+!package-lock.json
+!src/
+!src/**/*.ts
+!public/
+!public/**
+!data/
+!data/cards.json
+!data/packs.json
+!data/jingle.json
+!scripts/
+!scripts/fly-entrypoint.sh
+**/.*
+**/*.key
+**/*.pem

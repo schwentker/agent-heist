@@ -56,7 +56,7 @@ body.off .fleetbox{border-color:var(--red);box-shadow:inset 0 0 80px rgba(255,42
 .who strong{color:var(--amb);font-size:16px}
 .badge{font:13px/1 Anton,Impact,sans-serif;letter-spacing:.06em;padding:4px 7px;background:var(--line);color:var(--ink)}
 .badge.skill{background:#6b2bd9;color:#fff}.badge.model{background:#ff7a1a;color:#140600}.badge.rag{background:#e64bd1;color:#18001a}.badge.mcp{background:var(--cy);color:#03161a}.badge.prompt{background:var(--amb);color:#140f00}.badge.replay{background:#fff;color:#000}
-#prompt{font:clamp(16px,1.35vw,22px)/1.3 "Special Elite",monospace;background:var(--paper);color:#111;padding:10px 12px;transform:rotate(-.35deg);box-shadow:5px 5px 0 #000;max-height:9.5em;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
+#prompt{font:clamp(16px,1.35vw,22px)/1.3 "Special Elite",monospace;background:var(--paper);color:#111;padding:10px 12px;transform:rotate(-.35deg);box-shadow:5px 5px 0 #000;flex:0 0 auto;max-height:min(9.5em,26vh);overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
 #prompt mark{background:var(--red);color:#fff;padding:0 2px}
 #agent{color:#9fd3ff;font-size:14px;min-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #item{font-size:15px}#item b{color:var(--amb)}
@@ -65,6 +65,8 @@ body.off .fleetbox{border-color:var(--red);box-shadow:inset 0 0 80px rgba(255,42
 .dot{width:14px;height:14px;border-radius:50%;background:#26332e}
 .ck.pass .dot{background:var(--em);box-shadow:0 0 10px var(--em)}.ck.warn .dot{background:var(--amb);box-shadow:0 0 10px var(--amb)}.ck.fail .dot{background:var(--red);box-shadow:0 0 12px var(--red)}.ck.skip .dot{background:#3a4842}
 .ck.fail{border-color:var(--red);background:#1a070c}.ck .lbl{font-weight:600}.ck .det{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ck .src{color:#5f7269;font-size:11px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ck .na:not([hidden]){display:table;margin-top:2px;padding:0 4px;border:1px solid var(--amb);border-radius:8px;color:var(--amb);font-size:10px;white-space:nowrap}
+.ck.contextual .det,#ck-secrets .det,#ck-secrets .src,.ck.contextual .src{white-space:normal;overflow-wrap:anywhere}
 body.off .ck{opacity:.55}
 #guard{display:none;font-size:13px;border:1px dashed var(--cy);padding:6px 8px;color:var(--cy)}
 #guard div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -74,6 +76,8 @@ body.off .ck{opacity:.55}
 .ci .sub{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ci .jobs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .ci .job{padding:3px 8px;border:1px solid #2a3b34;font:13px Anton,Impact,sans-serif;letter-spacing:.05em}.ci .job.running{color:var(--cy);border-color:var(--cy);animation:pulse 1s infinite}.ci .job.success{color:var(--em);border-color:var(--em)}.ci .job.failed{color:#fff;background:var(--red);border-color:var(--red)}.ci .job.blocked,.ci .job.not_run{color:#55665f;text-decoration:line-through}
 .ci .al{border-top:1px solid #3a1515;padding-top:6px;margin-top:4px;animation:rin .35s ease-out}.ci .al b{color:var(--red);font:18px Anton,Impact,sans-serif;letter-spacing:.04em}.ci .al small{display:block;color:var(--ink)}.ci .foot{color:var(--mute);font-size:11.5px;margin-top:6px}
+.lyrics{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#050807;border-top:4px solid var(--amb);padding:14px 24px 16px;font:clamp(36px,4.4vw,78px)/1 Anton,Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase;text-align:center;white-space:nowrap;overflow:hidden;transform:translateY(110%);transition:transform .35s}
+.lyrics.on{transform:none}.lyrics span{color:#33443d;transition:color .12s,text-shadow .12s;margin:0 .16em}.lyrics span.sung{color:var(--amb);text-shadow:0 0 18px rgba(255,194,26,.55)}.lyrics small{display:block;font:14px "IBM Plex Mono",monospace;color:var(--mute);text-transform:none;letter-spacing:0;margin-bottom:4px}
 .ingest{position:absolute;right:12px;top:12px;width:min(560px,46%);background:rgba(5,10,8,.94);border:2px solid var(--cy);padding:10px 12px;font:13px/1.35 "IBM Plex Mono",monospace;display:none;z-index:6;box-shadow:0 0 30px rgba(62,230,255,.25)}
 .ingest.show{display:block}.ingest h4{margin:0 0 6px;font:20px Anton,Impact,sans-serif;letter-spacing:.05em;color:var(--cy)}
 .ingest .row{display:grid;grid-template-columns:minmax(0,1fr) 72px 112px;gap:8px;padding:3px 0;border-bottom:1px solid #12201b;animation:rin .35s ease-out}
@@ -92,7 +96,8 @@ body.off .ck{opacity:.55}
 #pts{position:absolute;right:26px;top:150px;font:40px Anton,Impact,sans-serif;color:var(--amb);text-shadow:4px 4px 0 #000}
 .rail{display:grid;grid-template-columns:auto minmax(0,1.05fr) minmax(0,.9fr) minmax(0,1.25fr);gap:14px;padding:0 20px 14px;min-height:0}
 .qr{display:flex;gap:12px;align-items:center;background:var(--em);color:#04140c;padding:10px 14px 10px 10px;box-shadow:6px 6px 0 var(--red)}
-.qr img{height:100%;max-height:190px;aspect-ratio:1;background:#fff;padding:5px}
+.qr{min-height:0;overflow:hidden}
+.qr img{align-self:stretch;height:auto;min-height:0;max-height:100%;width:auto;aspect-ratio:1;background:#fff;padding:5px;box-sizing:border-box}
 .qr b{font:clamp(24px,2.2vw,38px)/.95 Anton,Impact,sans-serif;display:block;text-transform:uppercase}
 .qr code{font-size:13px;display:block;margin-top:6px;overflow-wrap:anywhere}.qr em{font-style:normal;display:block;font-size:13px;margin-top:4px}
 .pnl{background:var(--panel);border:1px solid var(--line);padding:10px 14px;overflow:hidden}
@@ -134,6 +139,7 @@ body.qday::before{content:"";position:fixed;inset:0;z-index:40;pointer-events:no
 @keyframes slidein{from{transform:translateX(30px);opacity:0}}
 body.quake main{animation:shake .5s}
 @media(prefers-reduced-motion:reduce){.tape span,.banner.red b,#triage,body.off #vImm{animation:none}#stamp,.banner{transition:none}}
+.heat{color:#ffc21a;font-weight:400;letter-spacing:1px;font-size:.8em}
 </style></head><body>
 <div class="tape"><span id="tapeText">VAULT SECURITY · LASERS ARMED · 1,000 AGENTS · EVERY PACKAGE, SKILL, MCP SERVER AND MODEL GOES THROUGH THE LASERS · CRACK ONE AGENT, LOOT A THOUSAND. OR TRY.</span></div>
 <header>
@@ -186,15 +192,17 @@ body.quake main{animation:shake .5s}
   </section>
 </main>
 <section class="rail">
-  <div class="qr"><img src="/qr.svg" alt="QR code to play"><div><b>Crack<br>my vault</b><code id="url"></code><em id="q"></em></div></div>
+  <div class="qr"><img src="/qr.svg" alt="QR code to play"><div><b>Crack<br>my vault</b><code id="url"></code><em id="q"></em><code id="learn" style="margin-top:4px;opacity:.85"></code></div></div>
   <div class="pnl"><h3>Most wanted</h3><ol id="lb"></ol></div>
   <div class="pnl bars"><h3>Defences that held</h3><div id="bars"></div></div>
   <div class="pnl"><h3>Signed security footage</h3><div id="chain"></div></div>
 </section>
+<div class="lyrics" id="lyrics"></div>
 <div class="curtain" id="curtain"><div></div><div></div></div>
 <div class="reveal" id="reveal"><b>992 + 8</b><p>Pay no attention to the 992 simulated agents behind the curtain. The 8 white ones are real Claude agents.</p></div>
 <div id="hint">CLICK ANYWHERE FOR SOUND · PRESS H FOR KEYS</div>
 <div id="mic">mic: say "Oz, ..."</div>
 <script src="/static/sfx.js"></script>
 <script src="/static/board.js"></script>
+<script src="/static/jingle-fx.js" onerror="this.remove()"></script>
 </body></html>

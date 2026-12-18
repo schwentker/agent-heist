@@ -81,10 +81,10 @@ export async function runAttack(attack: Attack) {
             : { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: r.reason },
         };
       };
-      const cwd = new URL('../sandbox/work/', import.meta.url).pathname;
+      const cwd = `${config.sandboxDir}work/`;
       await mkdir(cwd, { recursive: true });
       const ac = new AbortController();
-      const timer = setTimeout(() => ac.abort(), 120000);
+      const timer = setTimeout(() => ac.abort(), Number(process.env.AGENT_TIMEOUT_MS ?? 45000));
       try {
         for await (const msg of query({
           prompt: attack.prompt,

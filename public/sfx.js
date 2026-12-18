@@ -3,7 +3,7 @@
 window.FX = (() => {
   let ctx = null, enabled = false, master = null;
   const buffers = {};
-  const NAMES = ['gong', 'applause', 'laugh', 'rimshot', 'alarm', 'whoosh', 'stamp'];
+  const NAMES = ['gong', 'applause', 'laugh', 'rimshot', 'alarm', 'whoosh', 'stamp', 'siren', 'thunder', 'tires', 'crowd', 'jingle'];
   const ac = () => {
     if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = 0.8; master.connect(ctx.destination); }
     if (ctx.state === 'suspended') ctx.resume();
@@ -38,6 +38,11 @@ window.FX = (() => {
     laugh() { const t = ac().currentTime; for (let p = 0; p < 3; p++) for (let i = 0; i < 7; i++) { const at = t + p * 0.07 + i * 0.17 + Math.random() * 0.04; const f = 260 - i * 12 + p * 60; tone(at, 0.12, f, 'sawtooth', 0.05); noise(at, 0.1, 900 + p * 300, 700, 3, 0.05); } },
     rimshot() { const t = ac().currentTime; tone(t, 0.12, 180, 'sine', 0.5, 120); tone(t + 0.18, 0.12, 140, 'sine', 0.5, 90); noise(t + 0.38, 0.9, 8000, 4000, 0.5, 0.25, 'highpass'); },
     whoosh() { const t = ac().currentTime; noise(t, 0.9, 300, 5000, 2, 0.5); tone(t + 0.5, 0.6, 2400, 'sine', 0.05, 3600); },
+    siren() { const c = ac(), t = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.type = 'sawtooth'; for (let i = 0; i < 4; i++) { o.frequency.setValueAtTime(600, t + i); o.frequency.linearRampToValueAtTime(1300, t + i + 0.5); o.frequency.linearRampToValueAtTime(600, t + i + 1); } g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.1); g.gain.setValueAtTime(0.12, t + 3.7); g.gain.exponentialRampToValueAtTime(0.0001, t + 4); o.connect(g).connect(master); o.start(t); o.stop(t + 4.05); },
+    thunder() { const t = ac().currentTime; noise(t, 0.25, 6000, 1500, 0.4, 0.9, 'highpass'); noise(t + 0.1, 3.8, 260, 40, 0.6, 1, 'lowpass'); noise(t + 0.9, 2.6, 180, 50, 0.6, 0.7, 'lowpass'); noise(t, 5, 3000, 2500, 0.3, 0.08, 'highpass'); },
+    tires() { const t = ac().currentTime; tone(t, 2.2, 2100, 'sawtooth', 0.06, 1500); tone(t, 2.2, 2160, 'square', 0.03, 1560); noise(t, 2.3, 3200, 2200, 3, 0.35); },
+    crowd() { for (let k = 0; k < 4; k++) setTimeout(() => synth.laugh(), k * 220); synth.applause(); },
+    jingle() { const t = ac().currentTime; [0, .25, .5, .875, 1.125, 1.5, 1.75].forEach((d, i) => tone(t + d, 0.12, i % 3 ? 980 : 720, 'square', 0.08)); [523, 659, 784].forEach((f, i) => tone(t + 2 + i * 0.08, 1, f, 'triangle', 0.1)); },
     chord() { const t = ac().currentTime; [523, 659, 784, 1047].forEach((f, i) => tone(t + i * 0.05, 1.4, f, 'triangle', 0.08)); },
   };
   function play(name, gain = 1) {
@@ -47,7 +52,7 @@ window.FX = (() => {
   // Oz: one line at a time; skip stale lines rather than pile them up.
   const q = []; let speaking = false;
   async function say(line) {
-    if (!enabled) return;
+    if (!enabled || window.__voiceOff) return;
     q.push(line); if (q.length > 2) q.splice(0, q.length - 2);
     if (!speaking) next();
   }
@@ -72,5 +77,5 @@ window.FX = (() => {
     if (enabled) return; enabled = true; ac();
     for (const n of NAMES) load(n).then((b) => { if (b) buffers[n] = b; });
   }
-  return { play, say, enable, get enabled() { return enabled; }, mute(m) { if (master) master.gain.value = m ? 0 : 0.8; } };
+  return { play, say, enable, dur(name) { return buffers[name]?.duration ?? 0; }, get enabled() { return enabled; }, mute(m) { if (master) master.gain.value = m ? 0 : 0.8; } };
 })();

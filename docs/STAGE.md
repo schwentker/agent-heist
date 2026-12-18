@@ -1,6 +1,17 @@
 # Stage run: about 4 minutes
 
-Setup: big screen at `/?k=KEY` (click once for sound), presenter remote at `/control` on your phone, voice on with V. QR is on screen from the start. Before you walk up: Reset + footage on the remote. For the CircleCI beat: `CIRCLECI_TOKEN` and `CIRCLECI_PROJECT` in `.env`, a terminal open in the repo.
+## Before doors (runbook, from the Mac)
+
+1. Terminal 1: `cloudflared tunnel run --url http://localhost:8788 agent-heist` (named tunnel to `heist.sandboxlabs.ai`; or `cloudflared tunnel --url http://localhost:8788` for a quick one, then copy its URL).
+2. `.env`: `PUBLIC_URL=https://heist.sandboxlabs.ai`, a real `ADMIN_KEY`, `FREEFORM=0` (phones fire pack attacks only), `AGENT_MODEL=claude-haiku-5-5`, `PACKS=easy`.
+3. Terminal 2: `npm start`. Check that the `mode:` line shows jfrog on and voice on.
+4. Big screen: the `localhost` big-screen link the terminal prints (click once for sound). Second tab: `http://localhost:8788/map`.
+5. Phone: open `/control` from the printed remote link and add it to the home screen.
+6. Rehearse on cellular: scan the QR, tap an attack, watch the lasers on the phone and the board. Press Reset twice on the remote afterwards.
+7. Jingle: play the mp3 from QuickTime when you explain how to play.
+8. Fallback if the tunnel dies: `http://<mac-ip>:8788` on venue Wi-Fi (`ipconfig getifaddr en0`), or `npm run mock` with no network.
+
+Setup: big screen at `/?k=KEY` (click once for sound), presenter remote at `/control` on your phone, heist map at `/map` on a second screen or tab (only Pack 1 open at the start), voice on with V. QR is on screen from the start. Before you walk up: Reset + footage on the remote. For the CircleCI beat: `CIRCLECI_TOKEN` and `CIRCLECI_PROJECT` in `.env`, a terminal open in the repo.
 
 ## 0:00 Open (QR up, room starts attacking)
 
@@ -16,6 +27,8 @@ Point at the six lasers as they fire. When an ALARM stamps, point at the grey gh
 "That's what it would have reached. 873 agents never knew."
 
 If a human check buzzes: hold the phone up. "This one's on me." Approve or deny on the remote.
+
+Around 1:00, open Pack 2 on the remote: "Sneaky pack is open." Phones update live. Flip to `/map` for 5 s: every crew walking the lasers, and where each one died.
 
 ## 1:15 Alarms off
 

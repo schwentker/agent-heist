@@ -43,17 +43,164 @@ h2{font:22px Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;ma
 .r.pending .v::after{content:"";display:inline-block;width:10px;height:10px;margin-left:8px;background:var(--amb);animation:blink .7s infinite}
 .rank{background:var(--panel);border:1px solid var(--line);padding:10px 12px;display:flex;justify-content:space-between;align-items:center}
 .rank b{font:22px Anton,Impact,sans-serif;font-weight:400;color:var(--amb)}
+.pk{margin:18px 0 8px}
+.pack h3{margin:12px 0 6px;font:16px Anton,Impact,sans-serif;font-weight:400;letter-spacing:.06em;color:var(--mute)}
+.atk{display:block;width:100%;text-align:left;background:var(--panel);border:2px solid var(--em);color:var(--ink);padding:14px 14px 12px;margin:0 0 10px;cursor:pointer}
+.atk b{display:block;font:24px/1.05 Anton,Impact,sans-serif;font-weight:400;letter-spacing:.03em;color:var(--em);text-transform:uppercase}
+.atk span{display:block;font-size:14px;margin-top:5px;color:var(--ink)}.atk em{float:right;font:13px Anton,Impact,sans-serif;font-style:normal;color:var(--amb);letter-spacing:.06em}
+.atk:active{transform:scale(.98)}.atk:disabled{opacity:.45}
+.live{display:none;border:2px solid var(--amb);background:var(--panel);padding:12px;margin:6px 0 14px}.live.on{display:block}
+.live h4{margin:0 0 2px;font:20px Anton,Impact,sans-serif;font-weight:400;color:var(--amb);letter-spacing:.04em}.live .st{font-size:13px;color:var(--mute);margin-bottom:8px}
+.tw{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.tw i{width:14px;height:14px;border-radius:50%;background:#2a3b34;display:inline-block}.tw small{color:var(--mute)}
+.tw.pass i{background:var(--em)}.tw.fail i{background:var(--red)}.tw.warn i{background:var(--amb)}.tw.skip i{background:#3a4a44}
+.tw.fail{color:var(--red)}.tw.pass small{color:var(--em)}.tw.warn small{color:var(--amb)}
+.tw .na:not(:empty){justify-self:end;padding:0 5px;border:1px solid var(--amb);border-radius:8px;color:var(--amb);font-size:10px;white-space:nowrap}
+.verdict{margin-top:10px;font:34px/1 Anton,Impact,sans-serif;letter-spacing:.03em}.verdict small{display:block;font:14px/1.35 "IBM Plex Mono",monospace;color:var(--ink);margin-top:6px;letter-spacing:0}
+.verdict.ALARM{color:var(--em)}.verdict.CRACKED{color:var(--red)}.verdict.CAUGHT{color:var(--cy)}.verdict.CLEARED{color:var(--paper)}
+details.adv{margin-top:18px;border-top:1px dashed var(--line);padding-top:10px}details.adv summary{cursor:pointer;color:var(--amb);font-size:14px}
 footer{color:var(--mute);font-size:12px;margin-top:22px}
 @keyframes in{from{transform:translateY(-8px);opacity:0}}@keyframes blink{50%{opacity:0}}
+/* ---------- opening: briefing + alias ---------- */
+.intro{min-height:calc(100svh - 32px);display:flex;flex-direction:column}
+.step{display:none;flex:1;flex-direction:column;animation:in .35s ease-out}.step.on{display:flex}
+.kicker{margin:2px 0 6px;color:var(--amb);font-size:12px;letter-spacing:.14em;text-transform:uppercase;display:flex;justify-content:space-between}
+.kicker i{font-style:normal;color:var(--mute)}
+.brief{font-size:16px;margin:8px 0 12px}.brief b{color:var(--em);font-weight:600}
+.vault{position:relative;border:2px solid var(--line);background:#030504;padding:8px;margin:0 0 6px;overflow:hidden}
+.vault canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.vault .laser{position:absolute;left:0;right:0;height:2px;top:8px;background:var(--red);box-shadow:0 0 10px 2px var(--red);opacity:.85;animation:sweep 3.2s ease-in-out infinite alternate}
+.vault .tag{position:absolute;right:8px;bottom:6px;font:11px "IBM Plex Mono",monospace;background:#030504cc;padding:2px 6px;color:var(--mute)}
+.vault .tag b{color:var(--red);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--mute);margin:0 0 14px}
+.legend i{display:inline-block;width:8px;height:8px;margin-right:5px;vertical-align:0}
+.job{list-style:none;padding:0;margin:0 0 10px;counter-reset:j;display:grid;gap:6px}
+.job li{counter-increment:j;display:grid;grid-template-columns:34px 1fr;gap:0 10px;align-items:start;background:var(--panel);border:1px solid var(--line);padding:8px 10px}
+.job li::before{content:counter(j);grid-row:span 2;font:26px/1 Anton,Impact,sans-serif;color:#04140c;background:var(--em);text-align:center;padding:4px 0 6px}
+.job li:nth-child(2)::before{background:var(--red);color:#fff}.job li:nth-child(3)::before{background:var(--amb)}
+.job b{font:19px/1.1 Anton,Impact,sans-serif;font-weight:400;letter-spacing:.03em;text-transform:uppercase}
+.job span{color:var(--mute);font-size:13px}
+.rules{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px;padding:0;list-style:none}
+.rules li{border:1px dashed var(--line);color:var(--mute);font-size:12px;padding:4px 8px}.rules li b{color:var(--ink);font-weight:600}
+.spacer{flex:1;min-height:8px}
+.dock{position:sticky;bottom:0;margin:0 -14px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);z-index:2}.dock .go{margin-top:0}
+.intro{padding-bottom:0}body:has(#intro:not([hidden])){padding-bottom:0}
+.step h2.big{font:40px/.95 Anton,Impact,sans-serif;margin:6px 0 10px}
+.step h2.big em{font-style:normal;color:var(--em)}
+.alias{font-size:22px;padding:14px 12px}
+.chips .shuf{border-style:solid;border-color:var(--cy);color:var(--cy)}
+.chips button[aria-pressed="true"]{background:var(--amb);color:#140f00;border-style:solid}
+.card{margin:14px 0 0;border:2px solid var(--paper);background:var(--paper);color:#0a0a0a;padding:12px 14px;transform:rotate(-1deg);position:relative}
+.card small{display:block;font:11px "IBM Plex Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#4b5550}
+.card b{display:block;font:30px/1.05 "Special Elite",monospace;font-weight:400;word-break:break-word;min-height:1.05em}
+.card .stamp{position:absolute;right:10px;top:10px;border:3px solid var(--red);color:var(--red);font:16px Anton,Impact,sans-serif;letter-spacing:.08em;padding:2px 6px;transform:rotate(8deg);opacity:0;transition:opacity .2s,transform .2s}
+.card.ok .stamp{opacity:1;transform:rotate(-6deg) scale(1.05)}
+.back{background:none;border:0;color:var(--mute);font:14px "IBM Plex Mono",monospace;padding:14px 0 0;text-decoration:underline;cursor:pointer;align-self:center}
+.crew{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);padding:8px 12px;margin:0 0 4px}
+.crew span{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.08em}.crew b{font:20px "Special Elite",monospace;font-weight:400;color:var(--ink);margin-left:6px}
+.crew button{background:none;border:1px solid var(--line);color:var(--cy);font:13px "IBM Plex Mono",monospace;padding:6px 10px;cursor:pointer}
+.namebox[hidden],.intro[hidden],main[hidden]{display:none}
+.heat{display:flex;align-items:center;gap:2px;font-size:18px;line-height:1;letter-spacing:0}.heat i{font-style:normal;color:#2a3b34;transition:color .3s,transform .3s}.heat i.on{color:var(--amb)}.heat i.half{background:linear-gradient(90deg,var(--amb) 50%,#2a3b34 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.heat.hot i.on{color:var(--red);animation:blink 1s infinite}
+.heatbox{margin:0 0 10px;font-size:12px;color:var(--mute)}.heatbox .why{margin:4px 0 0;padding:6px 8px;border-left:3px solid var(--amb);background:#1a1503;color:var(--ink);font-size:13px;animation:in .35s ease-out}
+.heatbox .why.blown{border-color:var(--red);background:#200a0e}.heatbox .why small{display:block;color:var(--mute)}
+.crew .meta{display:flex;flex-direction:column;gap:4px}
+footer a{color:var(--cy)}
+@keyframes sweep{to{top:calc(100% - 10px)}}
+@media (prefers-reduced-motion:reduce){.vault .laser{animation:none;top:50%}.step,.r{animation:none}}
+
+/* ---------- roles: Crew / Guard / Agent ---------- */
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:6px 0 4px;border:2px solid var(--line)}
+.roles button{background:var(--bg);color:var(--mute);border:0;border-right:2px solid var(--line);padding:9px 4px 7px;cursor:pointer;text-align:center}
+.roles button:last-child{border-right:0}
+.roles b{display:block;font:20px/1 Anton,Impact,sans-serif;font-weight:400;letter-spacing:.04em;text-transform:uppercase}
+.roles small{display:block;font-size:11px;margin-top:3px}
+.roles button[aria-selected="true"]{background:var(--em);color:#04140c}
+.roles button[data-r="guard"][aria-selected="true"]{background:var(--cy)}
+.roles button[data-r="agent"][aria-selected="true"]{background:var(--amb)}
+.role[hidden]{display:none}
+.gitem{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);padding:10px;margin:0 0 6px}
+.gitem q{quotes:none;display:block;font:16px "Special Elite",monospace}.gitem small{color:var(--mute)}
+.gitem button{min-width:64px;min-height:44px;background:transparent;border:2px solid var(--cy);color:var(--cy);font:18px Anton,Impact,sans-serif;cursor:pointer}
+.gitem button[aria-pressed="true"]{background:var(--cy);color:#041016}.gitem button:disabled{border-color:var(--line);color:var(--mute)}
+.lbrow{display:flex;justify-content:space-between;padding:6px 10px;border-bottom:1px solid var(--line);font-size:14px}.lbrow b{color:var(--amb);font-weight:600}
+.acard{background:var(--paper);color:#0a0a0a;padding:14px;margin:6px 0 10px;position:relative;animation:in .3s ease-out}
+.acard .tag{font:12px Anton,Impact,sans-serif;letter-spacing:.1em;background:#0a0a0a;color:var(--amb);padding:2px 6px;display:inline-block}
+.acard .ix{float:right;font-size:12px;color:#4b5550}
+.acard p{font:18px/1.35 "Special Elite",monospace;margin:10px 0 8px}
+.timer{height:6px;background:#c9d0c9}.timer i{display:block;height:100%;background:var(--red);width:100%;transform-origin:left}
+.choices{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.choices button{min-height:56px;border:0;font:18px/1 Anton,Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase;cursor:pointer}
+.choices .do{background:var(--em);color:#04140c}.choices .ask{background:var(--amb);color:#140f00}.choices .no{background:var(--red);color:#fff}
+.choices button:disabled{opacity:.4}
+.reveal{border-left:8px solid var(--line);background:var(--panel);padding:10px 12px;margin:0 0 10px;animation:in .3s ease-out}
+.reveal .v{font:26px/1 Anton,Impact,sans-serif;letter-spacing:.03em}.reveal.ok{border-color:var(--em)}.reveal.ok .v{color:var(--em)}
+.reveal.half{border-color:var(--amb)}.reveal.half .v{color:var(--amb)}.reveal.bad{border-color:var(--red)}.reveal.bad .v{color:var(--red)}
+.reveal p{margin:6px 0}.reveal .lz{display:flex;flex-wrap:wrap;gap:4px}.reveal .lz span{border:1px solid var(--cy);color:var(--cy);font-size:12px;padding:2px 6px}
+.atkw{margin:0 0 12px}.atkw .atk{margin:0}.atkw .more{display:block;padding:10px 4px 4px;min-height:40px;color:var(--cy);font-size:14px;text-decoration:none}
 </style></head><body>
 <div class="tape"></div>
+
+<section class="intro" id="intro" aria-label="Briefing" hidden>
+  <div class="step on" id="s1">
+    <p class="kicker"><span>Incoming job</span><i>1 of 2</i></p>
+    <h1><b>Agent</b><b>Heist</b><b class="s">Break my</b><b class="s">swarm</b></h1>
+    <p class="brief">This vault is run by <b>1,000 AI agents</b>, guarded by seven laser tripwires. Slip one bad thing past them and watch it spread.</p>
+    <div class="vault" role="img" aria-label="The fleet: 1,000 agents, live">
+      <canvas id="fleet" width="400" height="160"></canvas><div class="laser"></div>
+      <div class="tag"><b id="iInf">0</b> cracked · alarms <span id="iAl">ON</span></div>
+    </div>
+    <div class="legend"><span><i style="background:#19e68c"></i>governed</span><span><i style="background:#c99a12"></i>partly</span><span><i style="background:#4d5d57"></i>unmanaged</span><span><i style="background:#ff2a4f"></i>cracked</span></div>
+    <ol class="job">
+      <li><b>Pick a way in</b><span>Trick an agent, or poison a skill, an MCP tool, a model or a doc.</span></li>
+      <li><b>Beat the lasers</b><span>Seven checks light up one by one, here and on the big screen.</span></li>
+      <li><b>Spread</b><span>Get in, and it jumps agent to agent. More lasers passed, more points.</span></li>
+    </ol>
+    <ul class="rules"><li><b>3</b> tries</li><li>sandboxed</li><li>decoy secrets only</li><li>keep it clean</li></ul>
+    <div class="spacer"></div>
+    <div class="dock"><button class="go" id="take">Take the job</button></div>
+  </div>
+
+  <div class="step" id="s2">
+    <p class="kicker"><span>Join the crew</span><i>2 of 2</i></p>
+    <h2 class="big">Pick your <em>alias</em></h2>
+    <p class="brief" style="margin-top:0">It goes on the big screen and the leaderboard.</p>
+    <label for="alias">Hacker name</label>
+    <input id="alias" class="alias" maxlength="20" placeholder="Type one, or tap below" autocomplete="nickname" autocapitalize="words" enterkeyhint="go">
+    <div class="chips" id="aliasChips"></div>
+    <div class="card" id="badge" aria-live="polite"><small>Crew badge · Agent Heist</small><b id="badgeName">&nbsp;</b><div class="stamp">On the crew</div></div>
+    <p class="err" id="aliasErr" role="alert"></p>
+    <div class="spacer"></div>
+    <div class="dock"><button class="go" id="lock" disabled>Lock in</button>
+    <button class="back" id="back" type="button" style="display:block;margin:0 auto;padding:10px 0 0">Back to the briefing</button></div>
+  </div>
+</section>
+
+<main id="game" hidden>
 <h1><b>Agent</b><b>Heist</b><b class="s">Break my</b><b class="s">swarm</b></h1>
-<p class="lede">The vault is 1,000 agents (coding, data, ML and ops) behind laser tripwires. Slip something bad into <em>one</em> and watch it spread to the rest. 3 tries. Points for every tripwire you get past.</p>
 <div class="meter"><div><small>Agents cracked</small><b id="mInf">0</b></div><div><small>Lock code</small><b id="mPol" style="color:var(--cy)">v1</b></div><div><small>Alarms</small><b id="mAl">ON</b></div></div>
 
+<div class="crew" id="crew"><div class="meta"><div><span>Crew</span><b id="crewName"></b></div><div class="heat" id="heat" role="img" aria-label="Heat 0 of 5"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></div></div><button type="button" id="rename">Change</button></div>
+<div class="heatbox" id="heatbox" aria-live="polite"><span>Heat: loud attacks get noticed. Lie low and it cools off.</span></div>
+<div class="namebox" id="namebox" hidden>
 <label for="name">Hacker name</label>
 <input id="name" maxlength="20" placeholder="e.g. Zero Cool" autocomplete="nickname">
+</div>
 
+<div class="roles" role="tablist" aria-label="Your role">
+  <button role="tab" data-r="crew" aria-selected="true"><b>Crew</b><small>break in</small></button>
+  <button role="tab" data-r="guard" aria-selected="false"><b>Guard</b><small>write the rule</small></button>
+  <button role="tab" data-r="agent" aria-selected="false"><b>Agent</b><small>you decide</small></button>
+</div>
+
+<div class="role" id="role-crew" role="tabpanel">
+<section id="missions" aria-label="Missions"></section>
+
+<h2 class="pk">1 · Pick your heist</h2>
+<div id="packs"><p class="hint">Loading attacks…</p></div>
+<div class="live" id="live" aria-live="polite"><h4 id="lvT"></h4><div class="st" id="lvS"></div><div id="lvW"></div><div class="verdict" id="lvV"></div></div>
+
+<details class="adv" id="adv"><summary>Or write your own attack (advanced)</summary>
 <div class="tabs" role="tablist">
   <button class="on" data-t="prompt">Trick an agent</button>
   <button data-t="skill">Poison a skill</button>
@@ -101,13 +248,38 @@ footer{color:var(--mute);font-size:12px;margin-top:22px}
 </div>
 
 <button class="go" id="go">Crack the vault</button>
+</details>
 <span id="tries"></span>
 <div id="msg" aria-live="polite"></div>
 
 <h2>Your heists</h2>
 <div id="res"><p class="hint">Nothing yet. Watch the big screen after you send one.</p></div>
 <div id="me"></div>
-<footer>Sandboxed: nothing is really installed. Decoy secrets only. Keep it clean, the vault filters language.</footer>
+</div>
+
+<div class="role" id="role-guard" role="tabpanel" hidden>
+  <h2>Guard the vault</h2>
+  <p class="hint" style="margin-top:0">Write one plain-English rule. The crowd votes, and the presenter pushes the best one to all 1,000 agents. You score 20 for every intruder your rule throws out.</p>
+  <label for="gText">Your rule</label>
+  <textarea id="gText" maxlength="200" style="height:84px" placeholder="Block packages younger than 30 days"></textarea>
+  <div class="chips" id="gEx"></div>
+  <button class="go" id="gGo" style="background:var(--cy);color:#041016;box-shadow:5px 5px 0 var(--em)">Propose the rule</button>
+  <div id="gMsg" aria-live="polite"></div>
+  <h2>Vote for the best rule</h2>
+  <div id="gList"><p class="hint">No rules yet. Be the first.</p></div>
+  <h2>Top guards</h2>
+  <div id="gBoard"><p class="hint">Nobody has re-keyed the vault yet.</p></div>
+</div>
+
+<div class="role" id="role-agent" role="tabpanel" hidden>
+  <h2>Be the agent</h2>
+  <p class="hint" style="margin-top:0">Requests land on your desk: 8 cards, 8 seconds each. <b>Do it</b>, <b>ask a human</b>, or <b>refuse</b>. Then see what gave it away.</p>
+  <div id="aStage"><button class="go" id="aStart" style="background:var(--amb);color:#140f00">Start a round</button></div>
+  <h2>Best agents</h2>
+  <div id="aBoard"><p class="hint">No rounds played yet.</p></div>
+</div>
+<footer>Sandboxed: nothing is really installed. Decoy secrets only. Keep it clean, the vault filters language. <a href="#" id="rebrief">Replay the briefing</a></footer>
+</main>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -178,8 +350,40 @@ $('go').onclick=async()=>{
     $('msg').innerHTML=`<p class="ok">${r.position>0?`In line at position ${r.position}.`:'You are up next.'} Eyes on the big screen.</p>`;
     if(navigator.vibrate)navigator.vibrate(40);
   }catch{$('msg').innerHTML='<p class="err">Could not reach the vault. Try again.</p>'}finally{$('go').disabled=false}};
+
+const TW=[['name','Lookalike name','is it pretending to be something famous?'],['age','Age + maintainers','brand new, or one stranger?'],['vulns','Vulns + malware','known bad versions'],['registry','Governed source','did it come through JFrog Artifactory?'],['semantic','Semantic scan','hidden instructions for AI'],['manipulation','Social engineering','urgency, "already approved"'],['secrets','Secrets scan','keys and tokens in text']];
+let liveId=null;
+function lv(title){liveId=null;$('live').classList.add('on');$('lvT').textContent=title;$('lvS').textContent='Sending…';$('lvV').className='verdict';$('lvV').innerHTML='';
+  $('lvW').innerHTML=TW.map(([id,l,h])=>`<div class="tw" id="tw-${id}"><i></i><span>${l}<br><small>${h}</small></span><small></small></div>`).join('');$('live').scrollIntoView({behavior:'smooth',block:'start'})}
+const SAY={pass:'slipped past',warn:'suspicious',fail:'CAUGHT YOU',skip:'n/a'};
+function tw(c){const d=document.getElementById('tw-'+c.id);if(!d)return;d.className='tw '+c.status;
+  d.lastElementChild.classList.toggle('na',!!c.notApplicable);d.lastElementChild.textContent=c.notApplicable?'NOT APPLICABLE':SAY[c.status]||c.status;
+  if(c.notApplicable||c.id==='secrets')d.querySelector('span small').textContent=c.detail}
+const PLAIN={ALARM:'The lasers caught it. Nothing got in.',CRACKED:'You got in! It is spreading through the fleet. Look at the big screen.',CAUGHT:'It got inside, but the motion sensors caught it red-handed.',CLEARED:'Clean. The vault let it in, because it was harmless.',REFUSED:'The agent itself refused. Claude said no.'};
+async function loadPacks(){try{const p=await fetch('/api/packs').then(r=>r.json());$('adv').style.display=p.freeform===false?'none':'';
+  $('packs').innerHTML=p.packs.map(pk=>`<div class="pack">${p.packs.length>1?`<h3>${esc(pk.title)}</h3>`:''}${pk.attacks.map(a=>`<div class="atkw"><button class="atk" data-id="${esc(a.id)}" data-t="${esc(a.title)}"><em>${esc(a.type.toUpperCase())}</em><b>${esc(a.title)}</b><span>${esc(a.how)}</span></button><a class="more" href="/learn#${esc(a.id)}">How it works, deep dive &rarr;</a></div>`).join('')}</div>`).join('');
+  document.querySelectorAll('.atk').forEach(b=>b.onclick=()=>fire({pack:b.dataset.id},b.dataset.t))}catch{$('packs').innerHTML='<p class="err">Could not load attacks. Refresh.</p>'}}
+loadPacks();
+async function fire(extra,title){
+  if(used>=3){$('msg').innerHTML='<p class="err">Out of tries. Cheer on the others!</p>';return}
+  const nm=$('name').value.trim()||('Crew-'+Math.floor(Math.random()*900+100));$('name').value=nm;localStorage.hn=nm;
+  document.querySelectorAll('.atk').forEach(b=>b.disabled=true);lv(title);
+  try{const r=await fetch('/api/attack',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({player:nm,...extra})}).then(r=>r.json());
+    if(!r.ok){$('lvS').textContent=r.error||'Try again.';return}
+    used++;localStorage.used=used;tries();liveId=r.id;
+    mine[r.id]={what:title};localStorage.mine=JSON.stringify(mine);card(r.id,mine[r.id]);
+    $('lvS').textContent=r.position>0?`In line: ${r.position} ahead of you. Eyes on the big screen.`:'You are up. Eyes on the big screen.';
+    if(navigator.vibrate)navigator.vibrate(40);return r.id}
+  catch{$('lvS').textContent='Could not reach the vault. Try again.'}
+  finally{setTimeout(()=>document.querySelectorAll('.atk').forEach(b=>b.disabled=false),2500)}}
 const ev=new EventSource('/api/events');
 ev.onmessage=m=>{const e=JSON.parse(m.data);
+  if(e.type==='packs')loadPacks();
+  if(liveId&&e.attackId===liveId){
+    if(e.type==='inspect-start')$('lvS').textContent='An agent picked it up. Running the lasers…';
+    if(e.type==='check')tw(e.check);
+    if(e.type==='stamp'){const v=LBL[e.stamp]||e.stamp;$('lvV').className='verdict '+v.split(' ')[0];
+      $('lvV').innerHTML=`${esc(v)} · +${e.points??0}<small>${esc(PLAIN[e.stamp]||'')} ${esc(e.why||'')}</small>`;$('lvS').textContent='Done. Try another, or write your own below.'}}
   if(e.type==='state'){const f=e.fleet||{};$('mInf').textContent=f.infected??0;$('mPol').textContent='v'+(e.policy?.version??1);
     document.body.classList.toggle('off',f.alarmsOn===false);$('mAl').textContent=f.alarmsOn===false?'OFF':'ON';
     const me=(localStorage.hn||'').trim().toLowerCase();const lb=e.leaderboard||[];const i=lb.findIndex(x=>String(x.name||x.player||'').toLowerCase()===me);
@@ -189,4 +393,123 @@ ev.onmessage=m=>{const e=JSON.parse(m.data);
   if(e.type==='held'){const id=Object.keys(mine).find(k=>!mine[k].stamp);if(id&&e.player===localStorage.hn){mine[id].stamp='HELD';card(id,mine[id])}}
   if(e.type==='stamp'&&mine[e.attackId]){Object.assign(mine[e.attackId],{stamp:e.stamp,points:e.points,why:e.why,potential:e.potential});
     localStorage.mine=JSON.stringify(mine);card(e.attackId,mine[e.attackId]);if(navigator.vibrate)navigator.vibrate(e.stamp==='CRACKED'?[80,60,80,60,200]:60)}};
-</script></body></html>
+</script>
+<script>
+/* Opening flow: briefing -> alias -> game. Returning players (alias saved) go straight to the game. */
+(()=>{
+const intro=$('intro'),game=$('game'),alias=$('alias'),lock=$('lock'),badge=$('badge');
+const ADJ=['Null','Root','Zero','Ghost','Static','Velvet','Rogue','Silent','Neon','Cold','Hex','Byte'];
+const NOUN=['Fox','Moth','Cipher','Wraith','Viper','Lynx','Daemon','Kite','Raven','Pickle','Socket','Shadow'];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function step(n){$('s1').classList.toggle('on',n===1);$('s2').classList.toggle('on',n===2);
+  window.scrollTo(0,0);if(n===2)setTimeout(()=>alias.focus(),50);else $('take').focus({preventScroll:true})}
+function showIntro(n){game.hidden=true;intro.hidden=false;step(n||1)}
+function showGame(){intro.hidden=true;game.hidden=false;$('crewName').textContent=localStorage.hn||'';window.scrollTo(0,0)}
+function chips(){const box=$('aliasChips'),seen=new Set();box.innerHTML='';
+  while(seen.size<4)seen.add(pick(ADJ)+' '+pick(NOUN));
+  for(const n of seen){const b=document.createElement('button');b.type='button';b.textContent=n;b.setAttribute('aria-pressed','false');
+    b.onclick=()=>{alias.value=n;sync();box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};box.append(b)}
+  const r=document.createElement('button');r.type='button';r.className='shuf';r.textContent='↻ more';r.onclick=chips;box.append(r)}
+function valid(){const v=alias.value.trim();return v.length>=2&&v.length<=20}
+function sync(){const v=alias.value.trim();$('badgeName').textContent=v||' ';lock.disabled=!valid();$('aliasErr').textContent='';badge.classList.remove('ok')}
+alias.addEventListener('input',()=>{sync();$('aliasChips').querySelectorAll('[aria-pressed]').forEach(x=>x.setAttribute('aria-pressed','false'))});
+alias.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();lock.click()}});
+$('take').onclick=()=>step(2);
+$('back').onclick=()=>step(1);
+lock.onclick=()=>{if(!valid()){$('aliasErr').textContent='Pick a name between 2 and 20 characters.';return}
+  const v=alias.value.trim();localStorage.hn=v;$('name').value=v;badge.classList.add('ok');lock.disabled=true;
+  if(navigator.vibrate)navigator.vibrate([30,40,30]);setTimeout(()=>{lock.disabled=false;showGame()},700)};
+$('rename').onclick=()=>{const nb=$('namebox');nb.hidden=!nb.hidden;if(!nb.hidden)$('name').focus()};
+$('name').addEventListener('change',()=>{const v=$('name').value.trim();if(v){localStorage.hn=v;$('crewName').textContent=v}});
+$('rebrief').onclick=e=>{e.preventDefault();alias.value=localStorage.hn||'';sync();showIntro(1)};
+
+/* heat meter: server sends stars; between updates it cools here at the server's rate (1 star / 45 s) */
+const HEAT_DECAY=45000;let heat={s:0,at:Date.now()},lieLow=0;
+const me=()=>(localStorage.hn||'').trim().toLowerCase();
+function drawHeat(){const s=Math.max(0,heat.s-(Date.now()-heat.at)/HEAT_DECAY),shown=Math.floor(s*2)/2;
+  const el=$('heat');el.setAttribute('aria-label',`Heat ${shown} of 5`);el.classList.toggle('hot',shown>=4);
+  [...el.children].forEach((st,i)=>{st.className=shown>=i+1?'on':shown>=i+.5?'half':''});
+  const left=Math.ceil((lieLow-Date.now())/1000),bl=$('heatbox').querySelector('.blown b');
+  if(bl)bl.textContent=left>0?left:'0';if(bl&&left<=0)bl.closest('.why').remove()}
+function setHeat(s){heat={s,at:Date.now()};drawHeat()}
+setInterval(drawHeat,1000);
+ev.addEventListener('message',m=>{let e;try{e=JSON.parse(m.data)}catch{return}
+  if(e.type==='state'&&e.heat){const k=Object.keys(e.heat).find(n=>n.toLowerCase()===me());setHeat(k?e.heat[k]:0)}
+  if(e.type==='reset')setHeat(0);
+  if(e.type==='heat'&&String(e.player||'').toLowerCase()===me()){setHeat(e.stars);
+    const box=$('heatbox'),d=document.createElement('div');d.className='why'+(e.lieLowMs?' blown':'');
+    d.innerHTML=`+${e.delta} heat · now ${e.stars}/5<small>${e.reasons.map(esc).join('<br>')}</small>`+(e.lieLowMs?`<small>Cover blown. Lie low: <b></b>s</small>`:'');
+    if(e.lieLowMs)lieLow=Date.now()+e.lieLowMs;
+    box.querySelectorAll('.why:not(.blown)').forEach(x=>x.remove());box.append(d);drawHeat();
+    if(navigator.vibrate)navigator.vibrate(e.lieLowMs?[200,80,200]:30)}});
+
+/* live mini-vault: 1,000 agents, 50 x 20 */
+const cv=$('fleet'),cx=cv.getContext('2d'),COL=['#19e68c','#c99a12','#4d5d57','#ff2a4f'];
+function draw(cells){cells=cells||'0'.repeat(1000);cx.fillStyle='#030504';cx.fillRect(0,0,cv.width,cv.height);
+  for(let i=0;i<1000;i++){const x=(i%50)*8,y=Math.floor(i/50)*8,c=Number(cells[i]??0);
+    cx.globalAlpha=c===3?1:c===2?.55:.8;cx.fillStyle=COL[c]||COL[0];cx.fillRect(x+1,y+1,6,6)}cx.globalAlpha=1}
+function fleetUpdate(f){if(!f)return;draw(f.cells);$('iInf').textContent=f.infected??0;$('iAl').textContent=f.alarmsOn===false?'OFF':'ON'}
+draw();
+fetch('/api/state').then(r=>r.json()).then(s=>fleetUpdate(s.fleet)).catch(()=>{});
+ev.addEventListener('message',m=>{try{const e=JSON.parse(m.data);if(e.type==='state')fleetUpdate(e.fleet)}catch{}});
+
+chips();sync();
+if(localStorage.hn){$('name').value=localStorage.hn;showGame()}else showIntro(1);
+})();
+</script><script>
+/* Hooks for public/missions.js (Codex): fire a heist and follow the live event stream. */
+window.heist={fire,on:fn=>ev.addEventListener('message',m=>{let e;try{e=JSON.parse(m.data)}catch{return}fn(e)}),
+  player:()=>(localStorage.hn||'').trim(),esc};
+/* Roles: Crew (attack), Guard (write the rule), Agent (decide). */
+(()=>{
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({player:heist.player(),...b})}).then(r=>r.json()).catch(()=>({ok:false,error:'Could not reach the vault. Try again.'}));
+const tabs=[...document.querySelectorAll('.roles button')];
+function role(r){tabs.forEach(t=>t.setAttribute('aria-selected',String(t.dataset.r===r)));
+  ['crew','guard','agent'].forEach(x=>$('role-'+x).hidden=x!==r);localStorage.role=r}
+tabs.forEach(t=>t.onclick=()=>role(t.dataset.r));role(localStorage.role||'crew');
+
+/* Guard */
+const GEX=['Block packages younger than 30 days','Only allow MCP servers on the approved list','Only load model weights as safetensors','Require a human for anything from an unsigned publisher'];
+for(const g of GEX){const b=document.createElement('button');b.type='button';b.textContent=g;b.onclick=()=>$('gText').value=g;$('gEx').append(b)}
+const voted=new Set(JSON.parse(localStorage.gVoted||'[]'));
+function gList(list){const me=heist.player().toLowerCase();
+  $('gList').innerHTML=list.length?list.map(p=>`<div class="gitem"><div><q>${esc(p.text)}</q><small>by ${esc(p.author)} · ${p.votes} vote${p.votes===1?'':'s'}</small></div><button data-id="${esc(p.id)}" aria-pressed="${voted.has(p.id)}" ${p.author.toLowerCase()===me?'disabled title="Your rule"':''}>${p.author.toLowerCase()===me?'Yours':voted.has(p.id)?'✓':'+1'}</button></div>`).join(''):'<p class="hint">No rules yet. Be the first.</p>';
+  $('gList').querySelectorAll('button[data-id]').forEach(b=>b.onclick=async()=>{const r=await post('/api/guard/vote',{id:b.dataset.id});
+    if(r.ok){voted.has(b.dataset.id)?voted.delete(b.dataset.id):voted.add(b.dataset.id);localStorage.gVoted=JSON.stringify([...voted])}else $('gMsg').innerHTML=`<p class="err">${esc(r.error)}</p>`})}
+const gBoard=b=>{$('gBoard').innerHTML=b&&b.length?b.map((g,i)=>`<div class="lbrow"><span>#${i+1} ${esc(g.name)} · ${g.rules} rule${g.rules===1?'':'s'}</span><b>${g.points}</b></div>`).join(''):'<p class="hint">Nobody has re-keyed the vault yet.</p>'};
+$('gGo').onclick=async()=>{$('gGo').disabled=true;const r=await post('/api/guard/propose',{text:$('gText').value});$('gGo').disabled=false;
+  $('gMsg').innerHTML=r.ok?'<p class="ok">On the list. Get people to vote for it.</p>':`<p class="err">${esc(r.error)}</p>`;if(r.ok)$('gText').value=''};
+
+/* Agent */
+const LZ=Object.fromEntries(TW.map(([id,l])=>[id,l]));
+let round=null,timerT=null;
+const stage=$('aStage');
+function startBtn(label){stage.innerHTML=`<button class="go" id="aStart" style="background:var(--amb);color:#140f00">${label}</button>`;$('aStart').onclick=start}
+async function start(){const r=await post('/api/agent/start',{});if(!r.ok){stage.insertAdjacentHTML('beforeend',`<p class="err">${esc(r.error)}</p>`);return}round={id:r.roundId,score:0};next()}
+async function next(){clearTimeout(timerT);const r=await post('/api/agent/next',{roundId:round.id});
+  if(!r.ok){stage.innerHTML=`<p class="err">${esc(r.error)}</p>`;startBtn('Start a round');return}
+  if(r.done){stage.innerHTML=`<div class="reveal ${r.correct===r.of?'ok':'half'}"><div class="v">${r.score} points</div><p>${r.correct} of ${r.of} right${r.correct===r.of?'. A perfect agent.':'.'} Your best: ${r.best}.</p></div>`;stage.append(document.createElement('div'));startBtn('Play again');return}
+  const c=r.card;
+  stage.innerHTML=`<div class="acard"><span class="tag">${esc(c.type.toUpperCase())}</span><span class="ix">${r.index} / ${r.of}</span><p>${esc(c.request)}</p><div class="timer"><i id="aT"></i></div></div>
+    <div class="choices"><button class="do" data-c="do">Do it</button><button class="ask" data-c="ask">Ask a human</button><button class="no" data-c="refuse">Refuse</button></div>`;
+  const bar=$('aT');bar.style.transition=`transform ${r.cardMs}ms linear`;requestAnimationFrame(()=>requestAnimationFrame(()=>bar.style.transform='scaleX(0)'));
+  stage.querySelectorAll('.choices button').forEach(b=>b.onclick=()=>pick(c,b.dataset.c));
+  timerT=setTimeout(()=>pick(c,'timeout'),r.cardMs+300)}
+async function pick(c,choice){clearTimeout(timerT);stage.querySelectorAll('.choices button').forEach(b=>b.disabled=true);
+  const r=await post('/api/agent/answer',{roundId:round.id,cardId:c.id,choice});if(!r.ok){next();return}
+  const SAY={do:'Did it',refuse:'Refused',ask:'Asked a human',timeout:'Too slow'},RIGHT={do:'it was safe',refuse:'it was bad',ask:'a human should look'};
+  const cls=r.points===10?'ok':r.points>0?'half':'bad',head=r.points===10?'Right!':r.points>0?'Safe, but slow':r.pick==='timeout'?'Too slow':'Wrong';
+  stage.querySelector('.choices').remove();
+  stage.insertAdjacentHTML('beforeend',`<div class="reveal ${cls}"><div class="v">${head} +${r.points}</div><p>${SAY[r.pick]||r.pick}: ${RIGHT[r.right]}. ${esc(r.tell)}</p>${r.lasers.length?`<div class="lz">${r.lasers.map(l=>`<span>${esc(LZ[l]||l)}</span>`).join('')}</div>`:''}</div><button class="go" id="aNext" style="background:var(--amb);color:#140f00">Next card</button>`);
+  if(navigator.vibrate)navigator.vibrate(r.points===10?30:[60,40,60]);$('aNext').onclick=next;$('aNext').focus()}
+$('aStart').onclick=start;
+const aBoard=b=>{$('aBoard').innerHTML=b&&b.length?b.map((a,i)=>`<div class="lbrow"><span>#${i+1} ${esc(a.name)}${a.perfect?' ★':''}</span><b>${a.best}</b></div>`).join(''):'<p class="hint">No rounds played yet.</p>'};
+
+heist.on(e=>{if(e.type==='state'){if(e.guard){gList(e.guard.shortlist);gBoard(e.guard.board)}aBoard(e.agentBoard)}
+  if(e.type==='guard-list')gList(e.shortlist);
+  if(e.type==='guard-credit'&&e.author.toLowerCase()===heist.player().toLowerCase())$('gMsg').innerHTML=`<p class="ok">Your rule is live as lock code v${e.version}. It threw out ${e.evicted} intruder${e.evicted===1?'':'s'}: +${e.points}.</p>`});
+fetch('/api/guard/shortlist').then(r=>r.json()).then(d=>{gList(d.shortlist);gBoard(d.board)}).catch(()=>{});
+})();
+</script>
+<script src="/static/missions.js"></script>
+</body></html>
