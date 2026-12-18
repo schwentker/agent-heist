@@ -9,7 +9,7 @@ RUN npm ci --include=dev --no-audit --no-fund
 
 COPY src/ src/
 COPY public/ public/
-COPY data/cards.json data/packs.json data/jingle.json data/
+COPY data/cards.json data/packs.json data/jingle.json data/missions.json data/agent-deck.json data/
 RUN chmod -R a+rX /app/src /app/public /app/data
 COPY --chmod=755 scripts/fly-entrypoint.sh /usr/local/bin/fly-entrypoint
 
