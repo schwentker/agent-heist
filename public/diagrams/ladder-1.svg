@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" role="img" aria-labelledby="title desc">
+<title id="title">Level 1 · Visible</title>
+<desc id="desc">Level one inventories releases, dependencies, agents and tools behind a single registry proxy.</desc>
+<style>
+text{font-family:"IBM Plex Mono",ui-monospace,monospace}
+@keyframes m1{0%,6%{opacity:0;transform:translate(-43px,43px)}40%{opacity:1;transform:translate(-24px,-6px)}74%{opacity:1;transform:translate(0px,0px)}91%{opacity:1;transform:translate(0,0)}100%{opacity:0}} .m1{animation:m1 5.4s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){g{animation:none!important}}
+</style>
+<rect width="640" height="240" fill="#0c1210"/>
+<g stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M29 221V179h64" stroke="#3ee6ff" fill="none"/><circle cx="29" cy="179" r="3" fill="#3ee6ff" stroke="none"/><circle cx="93" cy="179" r="3" fill="#3ee6ff" stroke="none"/><path d="M93 179V137h64" stroke="#31483c" fill="none"/><path d="M157 137V95h64" stroke="#31483c" fill="none"/><path d="M221 95V53h64" stroke="#31483c" fill="none"/><g class="m1"><circle cx="61" cy="167" r="8" fill="#ffc21a" stroke="none"/></g>
+<text x="325" y="39" fill="#3ee6ff" font-size="23" text-anchor="start">1 · Visible</text>
+<path d="M325 51Q470 47 610 51" stroke="#31483c" fill="none"/><circle cx="325" cy="79" r="3" fill="#3ee6ff" stroke="none"/><text x="342" y="85" fill="#eef3ee" font-size="20" text-anchor="start">SBOM per release</text>
+<circle cx="325" cy="118" r="3" fill="#3ee6ff" stroke="none"/><text x="342" y="124" fill="#eef3ee" font-size="20" text-anchor="start">Lockfiles everywhere</text>
+<circle cx="325" cy="157" r="3" fill="#3ee6ff" stroke="none"/><text x="342" y="163" fill="#eef3ee" font-size="20" text-anchor="start">One registry proxy</text>
+<circle cx="325" cy="196" r="3" fill="#3ee6ff" stroke="none"/><text x="342" y="202" fill="#eef3ee" font-size="20" text-anchor="start">Agent and tool lists</text>
+
+</g>
+</svg>

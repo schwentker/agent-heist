@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" role="img" aria-labelledby="title desc">
+<title id="title">Hijacked maintainer or handover</title>
+<desc id="desc">A new maintainer ships a compromised release and a known-bad version rule blocks it.</desc>
+<style>
+text{font-family:"IBM Plex Mono",ui-monospace,monospace}
+@keyframes m1{0%,2%{transform:translateX(-74px);opacity:0}8%{opacity:1}32%,91%{transform:translateX(0);opacity:1}100%{opacity:0}} .m1{animation:m1 5.4s ease-in-out infinite}
+@keyframes m2{0%,32%{transform:translateX(-105px);opacity:0}38%{opacity:1}64%,91%{transform:translateX(0);opacity:1}100%{opacity:0}} .m2{animation:m2 5.4s ease-in-out infinite}
+@keyframes m3{0%,58%{opacity:0}70%,91%{opacity:1}100%{opacity:0}} .m3{animation:m3 5.4s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){g{animation:none!important}}
+</style>
+<rect width="640" height="240" fill="#0c1210"/>
+<g stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<text x="85" y="41" fill="#eef3ee" font-size="20" text-anchor="middle">Handover</text>
+<text x="267" y="41" fill="#eef3ee" font-size="20" text-anchor="middle">Bad release</text>
+<text x="557" y="41" fill="#eef3ee" font-size="20" text-anchor="middle">Install</text>
+<path d="M130 100H225" stroke="#ff2a4f" fill="none"/><path d="M215 95l10 5 -10 5" stroke="#ff2a4f" fill="none"/><g class="m1"><circle cx="208" cy="100" r="6" fill="#ff2a4f" stroke="none"/></g>
+<path d="M304 100Q367 91 428 100" stroke="#ff2a4f" fill="none"/><g class="m2"><circle cx="414" cy="99" r="7" fill="#ff2a4f" stroke="none"/></g>
+<path d="M432 63V139" stroke="#3ee6ff" fill="none"/><circle cx="432" cy="63" r="3" fill="#3ee6ff" stroke="none"/><circle cx="432" cy="139" r="3" fill="#3ee6ff" stroke="none"/><path d="M432 139Q431 157 377 157H98Q61 157 60 169" stroke="#3ee6ff" fill="none"/><path d="M458 100H506" stroke="#31483c" fill="none" stroke-dasharray="4 6"/><g class="m3"><circle cx="468" cy="100" r="17" fill="#0c1210" stroke="#3ee6ff"/><g transform="translate(468 100) scale(1)"><path d="M-10 0q4 2 7 8Q4 -3 12 -10" stroke="#3ee6ff" fill="none"/></g>
+</g>
+<g transform="translate(85 100) scale(1)"><path d="M-12 -20V20M-12 8Q13 8 13 -6V-19" stroke="#eef3ee" fill="none"/><circle cx="-12" cy="-20" r="5" fill="#0c1210" stroke="#eef3ee"/><circle cx="-12" cy="20" r="5" fill="#0c1210" stroke="#eef3ee"/><circle cx="13" cy="-20" r="5" fill="#0c1210" stroke="#eef3ee"/></g>
+<g transform="translate(98 80) scale(0.55)"><path d="M-3 -21L2 -6 17 -13 8 -1 22 5 5 6 1 22 -4 7 -18 15 -10 1 -21 -5 -6 -6Z" stroke="none" fill="#ff2a4f"/></g>
+<g transform="translate(267 100) scale(1)"><path d="M-26 -14L0 -27 26 -14V14L0 28 -26 14ZM-26 -14L0 0 26 -14M0 0V28M-13 -20L13 -7V3" stroke="#eef3ee" fill="#0c1210"/><circle cx="13" cy="4" r="3" fill="#eef3ee" stroke="none"/></g>
+<g transform="translate(267 104) scale(0.6)"><path d="M-3 -21L2 -6 17 -13 8 -1 22 5 5 6 1 22 -4 7 -18 15 -10 1 -21 -5 -6 -6Z" stroke="none" fill="#ff2a4f"/></g>
+<g transform="translate(557 100) scale(1)"><circle cx="0" cy="0" r="20" fill="none" stroke="#3ee6ff"/><circle cx="0" cy="0" r="8" fill="none" stroke="#3ee6ff"/><path d="M0 -20V-29M0 20V29M20 0H29M-20 0H-29M14 14L21 21M-14 14L-21 21M14 -14L21 -21M-14 -14L-21 -21" stroke="#3ee6ff" fill="none"/></g>
+<g transform="translate(60 191) scale(1)"><path d="M-25 -16H7L25 0 7 16H-25Z" stroke="#3ee6ff" fill="#0c1210"/><circle cx="9" cy="0" r="3" fill="#3ee6ff" stroke="none"/></g>
+<path d="M46 182L62 200M62 182L46 200" stroke="#3ee6ff" fill="none"/><text x="102" y="193" fill="#3ee6ff" font-size="20" text-anchor="start">Block known-bad versions</text>
+<text x="614" y="222" fill="#8fa39a" font-size="18" text-anchor="end">Known vulns laser</text>
+
+</g>
+</svg>

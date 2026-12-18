@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" role="img" aria-labelledby="title desc">
+<title id="title">Level 2 · Governed</title>
+<desc id="desc">Level two adds curation, age rules, pinned actions, OIDC, approved MCP tools and human review for risky actions.</desc>
+<style>
+text{font-family:"IBM Plex Mono",ui-monospace,monospace}
+@keyframes m1{0%,6%{opacity:0;transform:translate(-107px,85px)}23%{opacity:1;transform:translate(-88px,36px)}40%{opacity:1;transform:translate(-64px,42px)}57%{opacity:1;transform:translate(-24px,-6px)}74%{opacity:1;transform:translate(0px,0px)}91%{opacity:1;transform:translate(0,0)}100%{opacity:0}} .m1{animation:m1 5.4s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){g{animation:none!important}}
+</style>
+<rect width="640" height="240" fill="#0c1210"/>
+<g stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M29 221V179h64" stroke="#31483c" fill="none"/><path d="M93 179V137h64" stroke="#3ee6ff" fill="none"/><circle cx="93" cy="137" r="3" fill="#3ee6ff" stroke="none"/><circle cx="157" cy="137" r="3" fill="#3ee6ff" stroke="none"/><path d="M157 137V95h64" stroke="#31483c" fill="none"/><path d="M221 95V53h64" stroke="#31483c" fill="none"/><g class="m1"><circle cx="125" cy="125" r="8" fill="#ffc21a" stroke="none"/></g>
+<text x="325" y="39" fill="#3ee6ff" font-size="23" text-anchor="start">2 · Governed</text>
+<path d="M325 51Q470 47 610 51" stroke="#31483c" fill="none"/><circle cx="325" cy="70" r="3" fill="#3ee6ff" stroke="none"/><text x="342" y="76" fill="#eef3ee" font-size="20" text-anchor="start">Curation and cool-off</text>
+<circle cx="325" cy="104" r="3" fill="#3ee6ff" stroke="none"/><text x="342" y="110" fill="#eef3ee" font-size="20" text-anchor="start">Pin actions by commit</text>
+<circle cx="325" cy="138" r="3" fill="#3ee6ff" stroke="none"/><text x="342" y="144" fill="#eef3ee" font-size="20" text-anchor="start">OIDC for CI jobs</text>
+<circle cx="325" cy="172" r="3" fill="#3ee6ff" stroke="none"/><text x="342" y="178" fill="#eef3ee" font-size="20" text-anchor="start">MCP allowlist</text>
+<circle cx="325" cy="206" r="3" fill="#3ee6ff" stroke="none"/><text x="342" y="212" fill="#eef3ee" font-size="20" text-anchor="start">Approve risky actions</text>
+
+</g>
+</svg>
