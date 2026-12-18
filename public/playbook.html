@@ -21,15 +21,14 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;v
 @media(max-width:560px){table,tr,td,th{display:block}tr:first-child{display:none}tr{border-bottom:1px solid var(--line);padding:6px 0}td{border:0;padding:1px 0}}
 .dg{margin:8px 0 4px}.dg img{display:block;width:100%;height:auto;border-top:1px solid var(--line)}
 
-.tabs{position:sticky;top:0;z-index:5;display:flex;gap:0;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:10px 16px 0;background:var(--bg);border-bottom:3px solid var(--em)}
-.tabs::-webkit-scrollbar{display:none}
-.tabs a{flex:0 0 auto;display:flex;align-items:baseline;gap:6px;margin-right:-8px;padding:10px 18px 8px;min-height:52px;text-decoration:none;color:var(--mute);background:#0a100e;border:2px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;position:relative;transform:translateY(4px);transition:transform .15s,background .15s}
-.tabs a:nth-child(odd){background:#0d1512}
-.tabs a b{font:34px/1 Anton,Impact,sans-serif;font-weight:400;color:var(--line)}
-.tabs a span{font:22px/1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
+.tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:0 -16px;padding:10px 16px 0;background:var(--bg);border-bottom:3px solid var(--em)}
+.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:64px;padding:8px 4px 6px;text-decoration:none;color:var(--mute);background:#0d1512;border:2px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;transform:translateY(4px);transition:transform .15s,background .15s}
+.tabs a b{font:30px/1 Anton,Impact,sans-serif;font-weight:400;color:#56685f}
+.tabs a span{font:16px/1.05 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em;text-align:center}
 .tabs a:hover{transform:translateY(1px);color:var(--ink)}
-.tabs a[aria-selected="true"]{z-index:2;transform:none;background:var(--em);border-color:var(--em);color:#04140c}
+.tabs a[aria-selected="true"]{transform:none;background:var(--em);border-color:var(--em);color:#04140c}
 .tabs a[aria-selected="true"] b{color:#04140c}
+@media (max-width:560px){.tabs{grid-template-columns:repeat(4,1fr)}.tabs a{min-height:56px}.tabs a b{font-size:26px}.tabs a span{font-size:13px}}
 .tabs a:focus-visible{outline:3px solid var(--amb);outline-offset:-3px}
 .js .panel{display:none}.js .panel.on{display:block;animation:pin .25s ease-out}
 @keyframes pin{from{opacity:0;transform:translateY(6px)}}
@@ -166,7 +165,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;v
 <script>
 (()=>{const tabs=[...document.querySelectorAll('.tabs [role=tab]')],ids=tabs.map(t=>t.getAttribute('aria-controls'));
 function show(id,focus){if(!ids.includes(id))id=ids[0];
-  tabs.forEach(t=>{const on=t.getAttribute('aria-controls')===id;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;if(on)t.scrollIntoView({inline:'nearest',block:'nearest'})});
+  tabs.forEach(t=>{const on=t.getAttribute('aria-controls')===id;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1});
   ids.forEach(k=>document.getElementById(k).classList.toggle('on',k===id));
   if(focus)document.querySelector('.tabs [aria-selected=true]').focus()}
 tabs.forEach((t,i)=>{t.onclick=e=>{e.preventDefault();history.replaceState(null,'','#'+ids[i]);show(ids[i]);scrollTo({top:0})};
