@@ -25,6 +25,7 @@ import { resetStore, storeSize } from './rag.js';
 import { ciDemo, ciState, pollOnce, startCiWatch } from './ci.js';
 import { activePacks, packAttack, publicPacks, resetPacks, setPacks } from './packs.js';
 import { listJourneys, resetJourneys } from './journey.js';
+import { act as arenaAct, board as arenaBoard, create as arenaCreate, join as arenaJoin, levels as arenaLevels, view as arenaView } from './arena.js';
 
 const PUB = new URL('../public/', import.meta.url);
 const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.mp3': 'audio/mpeg', '.json': 'application/json' };
@@ -95,7 +96,7 @@ async function liquidIngest(ids: string[]) {
   return out;
 }
 
-const ROUTES: Record<string, string> = { '/': 'board.html', '/board': 'board.html', '/play': 'play.html', '/p': 'play.html', '/control': 'control.html', '/evidence': 'evidence.html', '/map': 'map.html', '/learn': 'learn.html', '/playbook': 'playbook.html' };
+const ROUTES: Record<string, string> = { '/': 'board.html', '/board': 'board.html', '/play': 'play.html', '/arena': 'arena.html', '/p': 'play.html', '/control': 'control.html', '/evidence': 'evidence.html', '/map': 'map.html', '/learn': 'learn.html', '/playbook': 'playbook.html' };
 
 createServer(async (req, res) => {
   const u = new URL(req.url ?? '/', 'http://x');
@@ -184,6 +185,19 @@ createServer(async (req, res) => {
     if (req.method === 'GET' && p === '/api/evidence/verify') {
       const t = Number(u.searchParams.get('tamper') ?? 0) || undefined;
       return json(res, 200, { keyid, links: verifyChain(t) });
+    }
+
+    // Agent Arena: a person against an outside agent, over WebMCP tools. Tokens go in the body, never the URL.
+    if (req.method === 'GET' && p === '/api/arena/board') return json(res, 200, { board: arenaBoard(), levels: arenaLevels() });
+    if (req.method === 'POST' && p.startsWith('/api/arena/')) {
+      if (!crewOk(u, req)) return json(res, 401, { ok: false, needCode: true, error: 'Enter the crew code first.' });
+      if (!ipAllowed('arena:' + ip, 240)) return json(res, 429, { ok: false, error: 'Too many moves. Wait a few seconds.' });
+      const b = await readBody(req);
+      if (p === '/api/arena/new') { const r = arenaCreate(String(b.player ?? ''), String(b.level ?? ''), String(b.mode ?? '')); return json(res, r.ok ? 200 : 400, r); }
+      if (p === '/api/arena/join') { const r = arenaJoin(String(b.ticket ?? ''), String(b.agent ?? ''), String(b.model ?? '')); return json(res, r.ok ? 200 : 400, r); }
+      if (p === '/api/arena/view') { const r = arenaView(String(b.match ?? ''), String(b.token ?? '')); return json(res, r.ok ? 200 : 403, r); }
+      if (p === '/api/arena/act') { const r = arenaAct(String(b.match ?? ''), String(b.token ?? ''), String(b.action ?? ''), String(b.arg ?? '')); return json(res, r.ok ? 200 : 400, r); }
+      return json(res, 404, { error: 'not found' });
     }
 
     // Roles: Guard proposes and votes on rules; Agent plays a timed round. All of it is rate limited like attacks.
