@@ -19,6 +19,7 @@ dd{margin:2px 0 0}code{background:#14201b;padding:1px 4px}
 a{color:var(--cy)}.back{display:inline-block;margin:6px 0 14px;min-height:36px}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;vertical-align:top;padding:6px 6px;border-bottom:1px solid var(--line)}th{color:var(--cy);font-size:12px;text-transform:uppercase;letter-spacing:.05em}td:first-child{color:var(--ink);font-weight:600}td:last-child{color:var(--em)}em{color:var(--mute)}ol,ul{margin:0;padding-left:22px}li{margin:4px 0}
 @media(max-width:560px){table,tr,td,th{display:block}tr:first-child{display:none}tr{border-bottom:1px solid var(--line);padding:6px 0}td{border:0;padding:1px 0}}
+.dg{margin:8px 0 4px}.dg img{display:block;width:100%;height:auto;border-top:1px solid var(--line)}
 </style></head><body>
 </head><body>
 <div class="tape"></div>
@@ -44,27 +45,45 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;v
 <h2 id="design">2 · Design principles</h2>
 <section><dl>
 <dt>One governed front door</dt><dd>Every package, image and model comes through one proxy registry with curation rules (JFrog Artifactory, or similar). Builds and agents cannot reach public registries directly. <em>In the game: Governed source laser.</em></dd>
+<figure class="dg"><img src="/static/diagrams/front-door.svg" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 <dt>Cool-off for new releases</dt><dd>Block versions younger than a few days by default. Most malicious releases are caught and pulled within days. <em>Age laser.</em></dd>
+<figure class="dg"><img src="/static/diagrams/cool-off.svg" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 <dt>Pin by digest, not by tag</dt><dd>Lockfiles with hashes for packages; container images and CI actions pinned to a commit or digest. Tags can be moved; hashes cannot.</dd>
+<figure class="dg"><img src="/static/diagrams/pin-digest.svg" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 <dt>Provenance on everything you ship</dt><dd>Each artifact carries a signed statement of what built it, from which source, with which inputs (SLSA build provenance, in-toto attestations, Sigstore signing). Deploy refuses what it cannot verify. <em>The signed evidence chain on /evidence.</em></dd>
+<figure class="dg"><img src="/static/diagrams/provenance.svg" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 <dt>Know what is inside</dt><dd>An SBOM for every release, plus VEX notes saying which known vulnerabilities actually matter. When the next big CVE lands, answering "are we affected?" should take minutes. <em>Known vulns laser.</em></dd>
+<figure class="dg"><img src="/static/diagrams/sbom.svg" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 <dt>Short-lived credentials only</dt><dd>CI gets tokens through OIDC federation, scoped to one job and expiring in minutes. No long-lived publish tokens on laptops or in CI variables.</dd>
+<figure class="dg"><img src="/static/diagrams/short-lived-creds.svg" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 <dt>Policy as code</dt><dd>Rules live in version control, are reviewed like code and are enforced at one gate. Changing a rule is a pull request, and old decisions can be replayed under the new rule. <em>Re-keying the vault; Replay.</em></dd>
+<figure class="dg"><img src="/static/diagrams/policy-as-code.svg" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 <dt>Recall in one move</dt><dd>When something bad is found, find every place it runs and pull it everywhere at once. Practice it. <em>Lockdown on the board.</em></dd>
+<figure class="dg"><img src="/static/diagrams/recall.svg" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 </dl></section>
 
 <h2 id="agentic">3 · Agentic CI patterns</h2>
 <section><dl>
 <dt>Treat the agent as an untrusted contributor</dt><dd>Its changes go through the same review, tests and gates as a stranger's pull request. Fast is fine; unreviewed is not.</dd>
+<figure class="dg"><img src="/static/diagrams/untrusted-contributor.svg" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 <dt>Separate read lanes from write lanes</dt><dd>An agent that reads issues, logs or web pages runs with no write access and no secrets. Writing, publishing or deploying happens in a separate job that never sees untrusted text.</dd>
+<figure class="dg"><img src="/static/diagrams/read-write-lanes.svg" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 <dt>Untrusted text is data, never instructions</dt><dd>Issue titles, PR bodies, commit messages, docs and tool output can all carry injected instructions. Never pass them into a privileged prompt or a shell. The classic CI version: <code>pull_request_target</code> workflows that run fork code with repository secrets. <em>Social engineering and Semantic scan lasers.</em></dd>
+<figure class="dg"><img src="/static/diagrams/text-is-data.svg" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 <dt>Allowlist tools and servers</dt><dd>Agents can call only MCP servers, skills and actions from an approved catalog. Re-check when a tool's description changes after approval (rug pull). <em>Rug pull button on /control.</em></dd>
+<figure class="dg"><img src="/static/diagrams/tool-allowlist.svg" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 <dt>Sandboxed runners, closed egress</dt><dd>Ephemeral runners, no network except the governed registry and named APIs. Exfiltration needs a way out; take it away.</dd>
+<figure class="dg"><img src="/static/diagrams/closed-egress.svg" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 <dt>Secrets never enter the context window</dt><dd>The agent asks a broker to act; the broker holds the credential. If the model never sees the token, injected text cannot leak it. <em>Secrets laser.</em></dd>
+<figure class="dg"><img src="/static/diagrams/secret-broker.svg" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 <dt>A human for risky actions</dt><dd>Installing an unknown publisher, changing CI config, publishing or touching prod waits for a named person, with a timeout that fails closed. <em>HELD stamp and the human check.</em></dd>
+<figure class="dg"><img src="/static/diagrams/human-gate.svg" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 <dt>Record every decision</dt><dd>Each install, tool call and verdict is written to a signed, append-only log. You need it for incident response and for audits. <em>/evidence.</em></dd>
+<figure class="dg"><img src="/static/diagrams/decision-log.svg" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 <dt>Gate with evals, not vibes</dt><dd>Run a fixed attack suite against your agent setup on every change to prompts, tools or models, and fail the build when it regresses. <em>The CircleCI pipeline on /control.</em></dd>
+<figure class="dg"><img src="/static/diagrams/eval-gate.svg" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 <dt>Budgets and kill switches</dt><dd>Cap tokens, time, tool calls and spend per run, and keep one switch that stops every agent. <em>Alarms toggle.</em></dd>
+<figure class="dg"><img src="/static/diagrams/kill-switch.svg" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 </dl></section>
 
 <h2 id="attacks">4 · Attacks and defenses</h2>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" role="img" aria-labelledby="title desc">
+<title id="title">Record every decision</title>
+<desc id="desc">Each install, tool call and verdict adds a signed entry to an append-only log.</desc>
+<style>
+text{font-family:"IBM Plex Mono",ui-monospace,monospace;text-anchor:middle}
+@keyframes m1{0%,33%{opacity:0}48%,92%{opacity:1}100%{opacity:0}} .m1{animation:m1 5.4s ease-in-out infinite}
+@keyframes m2{0%,59%{opacity:0}74%,92%{opacity:1}100%{opacity:0}} .m2{animation:m2 5.4s ease-in-out infinite}
+@keyframes m3{0%,5%{opacity:0;transform:translate(-43px,0px);fill:#3ee6ff}11%{opacity:1;fill:#3ee6ff}32%{transform:translate(0,0);fill:#3ee6ff}38%,92%{opacity:1;fill:#3ee6ff}100%{opacity:0}} .m3{animation:m3 5.4s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){g{animation:none!important}}
+</style>
+<rect width="640" height="240" fill="#0c1210"/>
+<g stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<text x="84" y="53" fill="#eef3ee" font-size="21">Install</text>
+<text x="84" y="113" fill="#eef3ee" font-size="21">Tool call</text>
+<text x="84" y="173" fill="#eef3ee" font-size="21">Verdict</text>
+<path d="M149 46C204 46 183 106 234 106M149 106H234M149 166C204 166 183 106 234 106" stroke="#8fa39a" fill="none" /><circle cx="257" cy="106" r="19" fill="#0c1210" stroke="#3ee6ff"/><g transform="translate(257 106) scale(1)"><path d="M-11 0q5 2 8 8Q3 -2 13 -11" stroke="#3ee6ff" fill="none" /></g><text x="257" y="179" fill="#3ee6ff" font-size="21">Sign</text>
+<path d="M288 106H346" stroke="#3ee6ff" fill="none" /><path d="M336 101l10 5 -10 5" stroke="#3ee6ff" fill="none" /><path d="M370 106H598" stroke="#31483c" fill="none" /><text x="485" y="42" fill="#3ee6ff" font-size="21">Append only</text>
+<g transform="translate(393 106) scale(1)"><path d="M-22 -29H8L22 -15V29H-22ZM8 -29V-15H22M-13 -7H11M-13 1H5M-13 9H11" stroke="#eef3ee" fill="#0c1210" /></g><g transform="translate(393 125) scale(1)"><path d="M-14 0Q-1 -13 -4 0T4 -1L14 -3" stroke="#3ee6ff" fill="none" /></g><g class="m1"><g transform="translate(474 106) scale(1)"><path d="M-22 -29H8L22 -15V29H-22ZM8 -29V-15H22M-13 -7H11M-13 1H5M-13 9H11" stroke="#eef3ee" fill="#0c1210" /></g><g transform="translate(474 125) scale(1)"><path d="M-14 0Q-1 -13 -4 0T4 -1L14 -3" stroke="#3ee6ff" fill="none" /></g></g><g class="m2"><g transform="translate(555 106) scale(1)"><path d="M-22 -29H8L22 -15V29H-22ZM8 -29V-15H22M-13 -7H11M-13 1H5M-13 9H11" stroke="#eef3ee" fill="#0c1210" /></g><g transform="translate(555 125) scale(1)"><path d="M-14 0Q-1 -13 -4 0T4 -1L14 -3" stroke="#3ee6ff" fill="none" /></g></g><text x="474" y="179" fill="#eef3ee" font-size="21">Decision log</text>
+<g fill="#3ee6ff" class="m3"><circle cx="335" cy="106" r="7"/></g>
+</g>
+</svg>

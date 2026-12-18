@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" role="img" aria-labelledby="title desc">
+<title id="title">Cool-off for new releases</title>
+<desc id="desc">A new release waits until it meets the minimum age before it can move past the age gate.</desc>
+<style>
+text{font-family:"IBM Plex Mono",ui-monospace,monospace;text-anchor:middle}
+@keyframes m1{0%,5%{transform:translateX(-384px);fill:#ffc21a;opacity:0}12%{opacity:1}42%,58%{transform:translateX(-88px);fill:#ffc21a}78%,90%{transform:translateX(0);fill:#3ee6ff;opacity:1}100%{opacity:0}} .m1{animation:m1 5.4s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){g{animation:none!important}}
+</style>
+<rect width="640" height="240" fill="#0c1210"/>
+<g stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<text x="83" y="52" fill="#eef3ee" font-size="21">Release</text>
+<text x="265" y="52" fill="#ffc21a" font-size="21">Wait a few days</text>
+<text x="435" y="205" fill="#eef3ee" font-size="21">Age gate</text>
+<text x="561" y="52" fill="#3ee6ff" font-size="21">Eligible</text>
+<g transform="translate(83 115) scale(1)"><path d="M-26 -14L0 -27 26 -14V14L0 28 -26 14ZM-26 -14L0 0 26 -14M0 0V28M-13 -20L13 -7V3" stroke="#eef3ee" fill="#0c1210" /><circle cx="13" cy="4" r="3" fill="#eef3ee" stroke="none"/></g><path d="M119 115H428" stroke="#ffc21a" fill="none" /><path d="M154 128v10" stroke="#8fa39a" fill="none" /><path d="M197 128v10" stroke="#8fa39a" fill="none" /><path d="M240 128v10" stroke="#8fa39a" fill="none" /><path d="M283 128v10" stroke="#8fa39a" fill="none" /><path d="M326 128v10" stroke="#8fa39a" fill="none" /><path d="M369 128v10" stroke="#8fa39a" fill="none" /><path d="M412 128v10" stroke="#8fa39a" fill="none" /><path d="M158 86Q265 64 371 85" stroke="#31483c" fill="none" /><g transform="translate(265 83) scale(1)"><path d="M12 -22C-35 -26 -30 30 12 22C-6 16 -13 -8 12 -22" stroke="none" fill="#ffc21a" /></g><g transform="translate(435 115) scale(1)"><path d="M-25 32V-6C-25 -43 24 -44 25 -7V32M-34 32H-14M15 32H35" stroke="#3ee6ff" fill="none" /><path d="M-14 24V-6Q-13 -23 0 -23Q14 -23 14 -6V24" stroke="#31483c" fill="none" /></g><path d="M457 115H519" stroke="#3ee6ff" fill="none" /><path d="M509 110l10 5 -10 5" stroke="#3ee6ff" fill="none" /><g transform="translate(561 115) scale(1)"><path d="M-26 -14L0 -27 26 -14V14L0 28 -26 14ZM-26 -14L0 0 26 -14M0 0V28M-13 -20L13 -7V3" stroke="#3ee6ff" fill="#0c1210" /><circle cx="13" cy="4" r="3" fill="#3ee6ff" stroke="none"/></g><g fill="#3ee6ff" class="m1"><circle cx="503" cy="115" r="8"  stroke="none"/></g>
+</g>
+</svg>

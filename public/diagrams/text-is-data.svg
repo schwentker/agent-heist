@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" role="img" aria-labelledby="title desc">
+<title id="title">Untrusted text is data, never instructions</title>
+<desc id="desc">An issue containing a command is read as quoted data and cannot enter a privileged shell.</desc>
+<style>
+text{font-family:"IBM Plex Mono",ui-monospace,monospace;text-anchor:middle}
+@keyframes m1{0%,2%{opacity:0;transform:translate(-88px,0px);fill:#ffc21a}8%{opacity:1;fill:#ffc21a}28%{transform:translate(0,0);fill:#ffc21a}34%,92%{opacity:1;fill:#ffc21a}100%{opacity:0}} .m1{animation:m1 5.4s ease-in-out infinite}
+@keyframes m2{0%,36%{opacity:0;transform:translate(-41px,0px);fill:#ffc21a}42%{opacity:1;fill:#ffc21a}65%{transform:translate(0,0);fill:#ffc21a}71%,92%{opacity:1;fill:#ff2a4f}100%{opacity:0}} .m2{animation:m2 5.4s ease-in-out infinite}
+@keyframes m3{0%,37%{opacity:0;transform:translate(-53px,0px);fill:#3ee6ff}43%{opacity:1;fill:#3ee6ff}65%{transform:translate(0,0);fill:#3ee6ff}71%,92%{opacity:1;fill:#3ee6ff}100%{opacity:0}} .m3{animation:m3 5.4s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){g{animation:none!important}}
+</style>
+<rect width="640" height="240" fill="#0c1210"/>
+<g stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(80 111) scale(1)"><path d="M-22 -29H8L22 -15V29H-22ZM8 -29V-15H22M-13 -7H11M-13 1H5M-13 9H11" stroke="#eef3ee" fill="#0c1210" /></g><g transform="translate(96 123) scale(0.65)"><path d="M-3 -21L2 -6 17 -13 8 -1 22 5 5 6 1 22 -4 7 -18 15 -10 1 -21 -5 -6 -6Z" stroke="none" fill="#ff2a4f" /></g><text x="79" y="185" fill="#eef3ee" font-size="21">Issue</text>
+<path d="M117 111H229" stroke="#8fa39a" fill="none" /><path d="M219 106l10 5 -10 5" stroke="#8fa39a" fill="none" /><g transform="translate(281 111) scale(1)"><path d="M-26 -22H-37V22H-26M26 -22H37V22H26" stroke="#eef3ee" fill="none" /><path d="M-24 -11h16v16q0 10 -13 12l-2 -6q8 -2 8 -7h-9ZM4 -11h16v16q0 10 -13 12l-2 -6q8 -2 8 -7H4Z" stroke="none" fill="#ffc21a" /></g><text x="281" y="185" fill="#eef3ee" font-size="21">Quoted data</text>
+<path d="M320 110Q388 103 421 62H491" stroke="#3ee6ff" fill="none" /><path d="M481 57l10 5 -10 5" stroke="#3ee6ff" fill="none" /><g transform="translate(542 62) scale(0.78)"><circle cx="0" cy="0" r="35" fill="#8fa39a" stroke="none"/><path d="M-24 25Q-19 6 -8 5Q-23 0 -20 -10Q-18 -20 -1 -19Q19 -20 20 -8Q21 1 9 6Q22 10 25 25Q0 46 -24 25" stroke="none" fill="#000" /><path d="M0 -15Q1 -24 9 -26" stroke="#000" fill="none" /><circle cx="10" cy="-27" r="3" fill="#000" stroke="none"/><circle cx="-7" cy="-7" r="3" fill="#3ee6ff" stroke="none"/><circle cx="7" cy="-7" r="3" fill="#3ee6ff" stroke="none"/></g><text x="541" y="119" fill="#3ee6ff" font-size="21">Read</text>
+<path d="M320 111Q372 113 411 164H469" stroke="#8fa39a" fill="none" /><path d="M476 142v44" stroke="#ff2a4f" fill="none" /><circle cx="476" cy="142" r="3" fill="#ff2a4f" stroke="none"/><circle cx="476" cy="186" r="3" fill="#ff2a4f" stroke="none"/><g transform="translate(542 164) scale(1)"><path d="M-22 -13L-9 0 -22 13M-3 12H19" stroke="#eef3ee" fill="none" /></g><text x="541" y="218" fill="#eef3ee" font-size="21">Shell</text>
+<g fill="#ffc21a" class="m1"><circle cx="213" cy="111" r="7"/></g><g fill="#ff2a4f" class="m2"><circle cx="457" cy="164" r="7"/></g><g fill="#3ee6ff" class="m3"><circle cx="478" cy="62" r="7"/></g>
+</g>
+</svg>

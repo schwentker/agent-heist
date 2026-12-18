@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" role="img" aria-labelledby="title desc">
+<title id="title">Pin by digest, not by tag</title>
+<desc id="desc">A movable tag can point to a replacement image while a pinned digest keeps pointing to the original.</desc>
+<style>
+text{font-family:"IBM Plex Mono",ui-monospace,monospace;text-anchor:middle}
+@keyframes m1{0%,16%{transform:translate(-2px,85px)}48%,90%{transform:translate(0,0)}100%{transform:translate(-2px,85px)}} .m1{animation:m1 5.4s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){g{animation:none!important}}
+</style>
+<rect width="640" height="240" fill="#0c1210"/>
+<g stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<text x="72" y="75" fill="#ffc21a" font-size="21">Tag</text>
+<text x="72" y="183" fill="#3ee6ff" font-size="21">Digest</text>
+<text x="531" y="39" fill="#eef3ee" font-size="21">Replacement</text>
+<text x="531" y="226" fill="#eef3ee" font-size="21">Original</text>
+<path d="M163 69Q333 76 481 166" stroke="#31483c" fill="none" stroke-dasharray="5 7"/><path d="M163 69c108 -30 191 30 319 0" stroke="#ffc21a" fill="none" /><path d="M472 64l10 5 -10 5" stroke="#ffc21a" fill="none" /><path d="M163 177H482" stroke="#3ee6ff" fill="none" /><path d="M472 172l10 5 -10 5" stroke="#3ee6ff" fill="none" /><g transform="translate(139 69) scale(1)"><path d="M-12 -12H2L14 0 2 12H-12Z" stroke="#ffc21a" fill="none" /><circle cx="3" cy="0" r="3" fill="#ffc21a" stroke="none"/></g><g transform="translate(139 177) scale(1)"><path d="M-5 -13L-9 13M9 -13L5 13M-13 -5H14M-14 5H13" stroke="#3ee6ff" fill="none" /></g><g transform="translate(531 76) scale(0.86)"><path d="M-26 -14L0 -27 26 -14V14L0 28 -26 14ZM-26 -14L0 0 26 -14M0 0V28M-13 -20L13 -7V3" stroke="#ffc21a" fill="#0c1210" /><circle cx="13" cy="4" r="3" fill="#ffc21a" stroke="none"/></g><g transform="translate(531 173) scale(0.86)"><path d="M-26 -14L0 -27 26 -14V14L0 28 -26 14ZM-26 -14L0 0 26 -14M0 0V28M-13 -20L13 -7V3" stroke="#3ee6ff" fill="#0c1210" /><circle cx="13" cy="4" r="3" fill="#3ee6ff" stroke="none"/></g><g class="m1"><circle cx="460" cy="69" r="8" fill="#ffc21a" stroke="none"/></g><circle cx="460" cy="177" r="8" fill="#3ee6ff" stroke="none"/><text x="310" y="47" fill="#ffc21a" font-size="19">Can move</text>
+<text x="310" y="211" fill="#3ee6ff" font-size="19">Stays fixed</text>
+
+</g>
+</svg>

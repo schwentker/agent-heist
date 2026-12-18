@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" role="img" aria-labelledby="title desc">
+<title id="title">Gate with evals, not vibes</title>
+<desc id="desc">Every agent change faces a fixed attack suite and a regression stops the build.</desc>
+<style>
+text{font-family:"IBM Plex Mono",ui-monospace,monospace;text-anchor:middle}
+@keyframes m1{0%,47%{opacity:0}59%,92%{opacity:1}100%{opacity:0}} .m1{animation:m1 5.4s ease-in-out infinite}
+@keyframes m2{0%,2%{opacity:0;transform:translate(-78px,0px);fill:#3ee6ff}8%{opacity:1;fill:#3ee6ff}29%{transform:translate(0,0);fill:#3ee6ff}35%,92%{opacity:1;fill:#3ee6ff}100%{opacity:0}} .m2{animation:m2 5.4s ease-in-out infinite}
+@keyframes m3{0%,33%{opacity:0;transform:translate(-87px,0px);fill:#ffc21a}39%{opacity:1;fill:#ffc21a}60%{transform:translate(0,0);fill:#ffc21a}66%,92%{opacity:1;fill:#ff2a4f}100%{opacity:0}} .m3{animation:m3 5.4s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){g{animation:none!important}}
+</style>
+<rect width="640" height="240" fill="#0c1210"/>
+<g stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(73 110) scale(1)"><path d="M-12 -20V20M-12 8Q13 8 13 -6V-19" stroke="#eef3ee" fill="none" /><circle cx="-12" cy="-20" r="5" fill="#0c1210" stroke="#eef3ee"/><circle cx="-12" cy="20" r="5" fill="#0c1210" stroke="#eef3ee"/><circle cx="13" cy="-20" r="5" fill="#0c1210" stroke="#eef3ee"/></g><text x="73" y="179" fill="#eef3ee" font-size="21">Change</text>
+<path d="M109 110H208" stroke="#3ee6ff" fill="none" /><path d="M198 105l10 5 -10 5" stroke="#3ee6ff" fill="none" /><g transform="translate(263 110) scale(1)"><circle cx="0" cy="0" r="38" fill="none" stroke="#31483c"/><circle cx="0" cy="0" r="27" fill="none" stroke="#8fa39a"/><g transform="translate(0 0) scale(0.83)"><path d="M-3 -21L2 -6 17 -13 8 -1 22 5 5 6 1 22 -4 7 -18 15 -10 1 -21 -5 -6 -6Z" stroke="none" fill="#ff2a4f" /></g></g><text x="264" y="179" fill="#eef3ee" font-size="21">Fixed tests</text>
+<path d="M314 110c35 -14 62 14 103 0" stroke="#8fa39a" fill="none" /><path d="M407 105l10 5 -10 5" stroke="#8fa39a" fill="none" /><path d="M436 77H487" stroke="#31483c" fill="none" /><g transform="translate(462 77) scale(1)"><path d="M-11 0q5 2 8 8Q3 -2 13 -11" stroke="#3ee6ff" fill="none" /></g><path d="M436 110H487" stroke="#31483c" fill="none" /><g class="m1"><g transform="translate(462 110) scale(1)"><path d="M-9 -9L9 9M-9 9L9 -9" stroke="#ff2a4f" fill="none" /></g></g><path d="M436 143H487" stroke="#31483c" fill="none" /><g transform="translate(462 143) scale(1)"><path d="M-11 0q5 2 8 8Q3 -2 13 -11" stroke="#3ee6ff" fill="none" /></g><text x="462" y="42" fill="#ffc21a" font-size="19">Regression</text>
+<path d="M506 60v100" stroke="#ff2a4f" fill="none" /><circle cx="506" cy="60" r="3" fill="#ff2a4f" stroke="none"/><circle cx="506" cy="160" r="3" fill="#ff2a4f" stroke="none"/><text x="564" y="190" fill="#eef3ee" font-size="21">Build</text>
+<text x="564" y="217" fill="#ff2a4f" font-size="21">stopped</text>
+<g transform="translate(563 110) scale(1)"><circle cx="0" cy="0" r="26" fill="none" stroke="#ff2a4f"/><path d="M-10 -10H10V10H-10Z" stroke="none" fill="#ff2a4f" /></g><g fill="#3ee6ff" class="m2"><circle cx="194" cy="110" r="7"/></g><g fill="#ff2a4f" class="m3"><circle cx="406" cy="110" r="7"/></g>
+</g>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" role="img" aria-labelledby="title desc">
+<title id="title">One governed front door</title>
+<desc id="desc">Packages, images and models reach builds through a proxy registry while a direct route is blocked.</desc>
+<style>
+text{font-family:"IBM Plex Mono",ui-monospace,monospace;text-anchor:middle}
+@keyframes m1{0%,3%{opacity:0;transform:translate(-131px,0px);fill:#3ee6ff}9%{opacity:1;fill:#3ee6ff}36%{transform:translate(0,0);fill:#3ee6ff}42%,92%{opacity:1;fill:#3ee6ff}100%{opacity:0}} .m1{animation:m1 5.4s ease-in-out infinite}
+@keyframes m2{0%,45%{opacity:0;transform:translate(-133px,0px);fill:#3ee6ff}51%{opacity:1;fill:#3ee6ff}80%{transform:translate(0,0);fill:#3ee6ff}86%,92%{opacity:1;fill:#3ee6ff}100%{opacity:0}} .m2{animation:m2 5.4s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){g{animation:none!important}}
+</style>
+<rect width="640" height="240" fill="#0c1210"/>
+<g stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<text x="79" y="51" fill="#eef3ee" font-size="21">Packages</text>
+<path d="M147 44C214 44 212 105 289 105" stroke="#8fa39a" fill="none" /><text x="79" y="112" fill="#eef3ee" font-size="21">Images</text>
+<path d="M147 105C214 105 212 105 289 105" stroke="#3ee6ff" fill="none" /><text x="79" y="173" fill="#eef3ee" font-size="21">Models</text>
+<path d="M147 166C214 166 212 105 289 105" stroke="#8fa39a" fill="none" /><g transform="translate(320 105) scale(1)"><path d="M-25 32V-6C-25 -43 24 -44 25 -7V32M-34 32H-14M15 32H35" stroke="#3ee6ff" fill="none" /><path d="M-14 24V-6Q-13 -23 0 -23Q14 -23 14 -6V24" stroke="#31483c" fill="none" /></g><circle cx="320" cy="105" r="19" fill="#0c1210" stroke="#3ee6ff"/><g transform="translate(320 105) scale(1)"><path d="M-11 0q5 2 8 8Q3 -2 13 -11" stroke="#3ee6ff" fill="none" /></g><path d="M350 105H505" stroke="#3ee6ff" fill="none" /><path d="M495 100l10 5 -10 5" stroke="#3ee6ff" fill="none" /><g transform="translate(550 105) scale(1)"><path d="M-26 -14L0 -27 26 -14V14L0 28 -26 14ZM-26 -14L0 0 26 -14M0 0V28M-13 -20L13 -7V3" stroke="#3ee6ff" fill="#0c1210" /><circle cx="13" cy="4" r="3" fill="#3ee6ff" stroke="none"/></g><path d="M147 166Q210 213 292 201T456 197" stroke="#31483c" fill="none" stroke-dasharray="5 6"/><path d="M462 179v36" stroke="#ff2a4f" fill="none" /><circle cx="462" cy="179" r="3" fill="#ff2a4f" stroke="none"/><circle cx="462" cy="215" r="3" fill="#ff2a4f" stroke="none"/><g transform="translate(438 198) scale(0.65)"><path d="M-3 -21L2 -6 17 -13 8 -1 22 5 5 6 1 22 -4 7 -18 15 -10 1 -21 -5 -6 -6Z" stroke="none" fill="#ff2a4f" /></g><text x="320" y="39" fill="#3ee6ff" font-size="21">Proxy registry</text>
+<text x="549" y="159" fill="#eef3ee" font-size="21">Build</text>
+<text x="545" y="205" fill="#eef3ee" font-size="19">No bypass</text>
+<g fill="#3ee6ff" class="m1"><circle cx="278" cy="105" r="7"/></g><g fill="#3ee6ff" class="m2"><circle cx="489" cy="105" r="7"/></g>
+</g>
+</svg>

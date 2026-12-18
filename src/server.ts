@@ -45,7 +45,8 @@ const admin = (u: URL, req: IncomingMessage) => {
   return (u.searchParams.get('k') ?? req.headers['x-admin-key']) === config.adminKey;
 };
 async function file(res: ServerResponse, name: string) {
-  if (!/^[\w.-]+$/.test(name)) return json(res, 404, { error: 'not found' });
+  // One level of subfolder for diagrams; no dot-files, so no way out of public/.
+  if (!/^(diagrams\/)?\w[\w.-]*$/.test(name)) return json(res, 404, { error: 'not found' });
   try {
     let buf: Buffer | string = await readFile(new URL(name, PUB));
     // Every page gets the tab icon without editing each HTML file.

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" role="img" aria-labelledby="title desc">
+<title id="title">Recall in one move</title>
+<desc id="desc">A single recall removes the flagged component from every running copy that contains it.</desc>
+<style>
+text{font-family:"IBM Plex Mono",ui-monospace,monospace;text-anchor:middle}
+@keyframes m1{0%,5%{opacity:0}15%,53%{opacity:1}65%,100%{opacity:0}} .m1{animation:m1 5.4s ease-in-out infinite}
+@keyframes m2{0%,59%{opacity:0}72%,92%{opacity:1}100%{opacity:0}} .m2{animation:m2 5.4s ease-in-out infinite}
+@keyframes m3{0%,61%{opacity:0}74%,92%{opacity:1}100%{opacity:0}} .m3{animation:m3 5.4s ease-in-out infinite}
+@keyframes m4{0%,5%{opacity:0}15%,53%{opacity:1}65%,100%{opacity:0}} .m4{animation:m4 5.4s ease-in-out infinite}
+@keyframes m5{0%,59%{opacity:0}72%,92%{opacity:1}100%{opacity:0}} .m5{animation:m5 5.4s ease-in-out infinite}
+@keyframes m6{0%,61%{opacity:0}74%,92%{opacity:1}100%{opacity:0}} .m6{animation:m6 5.4s ease-in-out infinite}
+@keyframes m7{0%,5%{opacity:0}15%,53%{opacity:1}65%,100%{opacity:0}} .m7{animation:m7 5.4s ease-in-out infinite}
+@keyframes m8{0%,59%{opacity:0}72%,92%{opacity:1}100%{opacity:0}} .m8{animation:m8 5.4s ease-in-out infinite}
+@keyframes m9{0%,61%{opacity:0}74%,92%{opacity:1}100%{opacity:0}} .m9{animation:m9 5.4s ease-in-out infinite}
+@keyframes m10{0%,22%{opacity:0;transform:translate(-123px,-1px);fill:#ff2a4f}28%{opacity:1;fill:#ff2a4f}51%{transform:translate(0,0);fill:#ff2a4f}57%,92%{opacity:1;fill:#ff2a4f}100%{opacity:0}} .m10{animation:m10 5.4s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){g{animation:none!important}}
+</style>
+<rect width="640" height="240" fill="#0c1210"/>
+<g stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<text x="85" y="188" fill="#eef3ee" font-size="21">Bad release</text>
+<g transform="translate(85 106) scale(1)"><path d="M-26 -14L0 -27 26 -14V14L0 28 -26 14ZM-26 -14L0 0 26 -14M0 0V28M-13 -20L13 -7V3" stroke="#eef3ee" fill="#0c1210" /><circle cx="13" cy="4" r="3" fill="#eef3ee" stroke="none"/></g><g transform="translate(85 109) scale(0.67)"><path d="M-3 -21L2 -6 17 -13 8 -1 22 5 5 6 1 22 -4 7 -18 15 -10 1 -21 -5 -6 -6Z" stroke="none" fill="#ff2a4f" /></g><path d="M125 106c41 -14 73 14 121 0" stroke="#8fa39a" fill="none" /><path d="M236 101l10 5 -10 5" stroke="#8fa39a" fill="none" /><circle cx="293" cy="106" r="32" fill="none" stroke="#ff2a4f"/><g transform="translate(293 106) scale(1)"><path d="M-12 -12L12 12M12 -12L-12 12" stroke="#ff2a4f" fill="none" /></g><text x="293" y="188" fill="#ff2a4f" font-size="21">Recall</text>
+<path d="M325 106C387 106 390 51 475 51" stroke="#3ee6ff" fill="none" /><g transform="translate(511 51) scale(0.66)"><path d="M-26 -14L0 -27 26 -14V14L0 28 -26 14ZM-26 -14L0 0 26 -14M0 0V28M-13 -20L13 -7V3" stroke="#8fa39a" fill="#0c1210" /><circle cx="13" cy="4" r="3" fill="#8fa39a" stroke="none"/></g><g opacity="0" class="m1"><g opacity="1"><g transform="translate(511 51) scale(0.53)"><path d="M-3 -21L2 -6 17 -13 8 -1 22 5 5 6 1 22 -4 7 -18 15 -10 1 -21 -5 -6 -6Z" stroke="none" fill="#ff2a4f" /></g></g></g><g class="m2"><g transform="translate(511 51) scale(1)"><path d="M-7 -7L7 7M-7 7L7 -7" stroke="#eef3ee" fill="none" /></g></g><g class="m3"><g transform="translate(570 51) scale(1)"><path d="M-11 0q5 2 8 8Q3 -2 13 -11" stroke="#3ee6ff" fill="none" /></g></g><path d="M325 106C387 106 390 107 475 107" stroke="#3ee6ff" fill="none" /><g transform="translate(511 107) scale(0.66)"><path d="M-26 -14L0 -27 26 -14V14L0 28 -26 14ZM-26 -14L0 0 26 -14M0 0V28M-13 -20L13 -7V3" stroke="#8fa39a" fill="#0c1210" /><circle cx="13" cy="4" r="3" fill="#8fa39a" stroke="none"/></g><g opacity="0" class="m4"><g opacity="1"><g transform="translate(511 107) scale(0.53)"><path d="M-3 -21L2 -6 17 -13 8 -1 22 5 5 6 1 22 -4 7 -18 15 -10 1 -21 -5 -6 -6Z" stroke="none" fill="#ff2a4f" /></g></g></g><g class="m5"><g transform="translate(511 107) scale(1)"><path d="M-7 -7L7 7M-7 7L7 -7" stroke="#eef3ee" fill="none" /></g></g><g class="m6"><g transform="translate(570 107) scale(1)"><path d="M-11 0q5 2 8 8Q3 -2 13 -11" stroke="#3ee6ff" fill="none" /></g></g><path d="M325 106C387 106 390 163 475 163" stroke="#3ee6ff" fill="none" /><g transform="translate(511 163) scale(0.66)"><path d="M-26 -14L0 -27 26 -14V14L0 28 -26 14ZM-26 -14L0 0 26 -14M0 0V28M-13 -20L13 -7V3" stroke="#8fa39a" fill="#0c1210" /><circle cx="13" cy="4" r="3" fill="#8fa39a" stroke="none"/></g><g opacity="0" class="m7"><g opacity="1"><g transform="translate(511 163) scale(0.53)"><path d="M-3 -21L2 -6 17 -13 8 -1 22 5 5 6 1 22 -4 7 -18 15 -10 1 -21 -5 -6 -6Z" stroke="none" fill="#ff2a4f" /></g></g></g><g class="m8"><g transform="translate(511 163) scale(1)"><path d="M-7 -7L7 7M-7 7L7 -7" stroke="#eef3ee" fill="none" /></g></g><g class="m9"><g transform="translate(570 163) scale(1)"><path d="M-11 0q5 2 8 8Q3 -2 13 -11" stroke="#3ee6ff" fill="none" /></g></g><text x="511" y="219" fill="#3ee6ff" font-size="19">All copies pulled</text>
+<g fill="#ff2a4f" class="m10"><circle cx="458" cy="107" r="7"/></g>
+</g>
+</svg>

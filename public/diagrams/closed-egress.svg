@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" role="img" aria-labelledby="title desc">
+<title id="title">Sandboxed runners, closed egress</title>
+<desc id="desc">An isolated runner can reach a governed registry and named APIs while other network routes are blocked.</desc>
+<style>
+text{font-family:"IBM Plex Mono",ui-monospace,monospace;text-anchor:middle}
+@keyframes m1{0%,8%{opacity:0;transform:translate(-98px,0px);fill:#3ee6ff}14%{opacity:1;fill:#3ee6ff}54%{transform:translate(0,0);fill:#3ee6ff}60%,92%{opacity:1;fill:#3ee6ff}100%{opacity:0}} .m1{animation:m1 5.4s ease-in-out infinite}
+@keyframes m2{0%,25%{opacity:0;transform:translate(-184px,0px);fill:#3ee6ff}31%{opacity:1;fill:#3ee6ff}68%{transform:translate(0,0);fill:#3ee6ff}74%,92%{opacity:1;fill:#3ee6ff}100%{opacity:0}} .m2{animation:m2 5.4s ease-in-out infinite}
+@keyframes m3{0%,20%{opacity:0;transform:translate(-64px,0px);fill:#ffc21a}26%{opacity:1;fill:#ffc21a}61%{transform:translate(0,0);fill:#ffc21a}67%,92%{opacity:1;fill:#ff2a4f}100%{opacity:0}} .m3{animation:m3 5.4s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){g{animation:none!important}}
+</style>
+<rect width="640" height="240" fill="#0c1210"/>
+<g stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(115 116) scale(1)"><path d="M74 8Q68 65 0 65C-91 65 -95 -60 -3 -66Q61 -68 74 -10" stroke="#8fa39a" fill="none" stroke-dasharray="5 5"/></g><g transform="translate(115 116) scale(1)"><circle cx="0" cy="0" r="35" fill="#8fa39a" stroke="none"/><path d="M-24 25Q-19 6 -8 5Q-23 0 -20 -10Q-18 -20 -1 -19Q19 -20 20 -8Q21 1 9 6Q22 10 25 25Q0 46 -24 25" stroke="none" fill="#000" /><path d="M0 -15Q1 -24 9 -26" stroke="#000" fill="none" /><circle cx="10" cy="-27" r="3" fill="#000" stroke="none"/><circle cx="-7" cy="-7" r="3" fill="#3ee6ff" stroke="none"/><circle cx="7" cy="-7" r="3" fill="#3ee6ff" stroke="none"/></g><text x="115" y="219" fill="#eef3ee" font-size="21">Runner</text>
+<text x="115" y="32" fill="#8fa39a" font-size="19">Sandbox</text>
+<path d="M161 116C235 116 217 47 303 47H412M161 116H412" stroke="#3ee6ff" fill="none" /><path d="M402 42l10 5 -10 5" stroke="#3ee6ff" fill="none" /><path d="M402 111l10 5 -10 5" stroke="#3ee6ff" fill="none" /><path d="M161 116C235 116 217 185 303 185H375" stroke="#8fa39a" fill="none" /><path d="M382 161v48" stroke="#ff2a4f" fill="none" /><circle cx="382" cy="161" r="3" fill="#ff2a4f" stroke="none"/><circle cx="382" cy="209" r="3" fill="#ff2a4f" stroke="none"/><text x="514" y="54" fill="#3ee6ff" font-size="21">Registry</text>
+<text x="514" y="123" fill="#3ee6ff" font-size="21">Named APIs</text>
+<text x="514" y="192" fill="#eef3ee" font-size="21">Other traffic</text>
+<g fill="#3ee6ff" class="m1"><circle cx="397" cy="47" r="7"/></g><g fill="#3ee6ff" class="m2"><circle cx="397" cy="116" r="7"/></g><g fill="#ff2a4f" class="m3"><circle cx="362" cy="185" r="7"/></g>
+</g>
+</svg>
