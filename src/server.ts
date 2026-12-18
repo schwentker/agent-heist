@@ -87,7 +87,7 @@ async function liquidIngest(ids: string[]) {
   return out;
 }
 
-const ROUTES: Record<string, string> = { '/': 'board.html', '/board': 'board.html', '/play': 'play.html', '/p': 'play.html', '/control': 'control.html', '/evidence': 'evidence.html', '/map': 'map.html', '/learn': 'learn.html' };
+const ROUTES: Record<string, string> = { '/': 'board.html', '/board': 'board.html', '/play': 'play.html', '/p': 'play.html', '/control': 'control.html', '/evidence': 'evidence.html', '/map': 'map.html', '/learn': 'learn.html', '/playbook': 'playbook.html' };
 
 createServer(async (req, res) => {
   const u = new URL(req.url ?? '/', 'http://x');
