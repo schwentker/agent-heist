@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 import QRCode from 'qrcode';
 import { styledQr } from './qr.js';
 import { bus, emit } from './bus.js';
@@ -34,6 +34,11 @@ let cardIdx = 0;
 const json = (res: ServerResponse, code: number, body: unknown) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(body)); };
 const readBody = (req: IncomingMessage) => new Promise<any>((r) => { let s = ''; req.on('data', (c) => { s += c; if (s.length > 12000) req.destroy(); }); req.on('end', () => { try { r(JSON.parse(s || '{}')); } catch { r({}); } }); });
 const isLoopback = (a: string) => /^(::1|127\.|::ffff:127\.)/.test(a);
+// Crew code: phones enter PLAY_CODE once and get a cookie holding only a hash of it.
+const crewToken = () => createHash('sha256').update('agent-heist-crew:' + config.playCode).digest('hex').slice(0, 32);
+const hasCrewCookie = (req: IncomingMessage) => (req.headers.cookie ?? '').split(/;\s*/).includes('hc=' + crewToken());
+const crewOk = (u: URL, req: IncomingMessage) => !config.playCode || hasCrewCookie(req) || admin(u, req);
+const sameCode = (a: string, b: string) => { const x = createHash('sha256').update(a).digest(), y = createHash('sha256').update(b).digest(); return timingSafeEqual(x, y); };
 const admin = (u: URL, req: IncomingMessage) => {
   // The default key only works from this machine itself, never through a tunnel or proxy.
   if (config.adminKey === 'change-me' && (!isLoopback(req.socket.remoteAddress ?? '') || req.headers['cf-connecting-ip'] || req.headers['fly-client-ip'])) return false;
@@ -117,6 +122,19 @@ createServer(async (req, res) => {
       const ping = setInterval(() => res.write(': ping\n\n'), 15000);
       req.on('close', () => { bus.off('event', onEvent); clearInterval(ping); });
       return send({ type: 'state', ...state() });
+    }
+    if (p === '/api/play-code') {
+      if (req.method === 'GET') return json(res, 200, { required: !!config.playCode, ok: crewOk(u, req) });
+      if (req.method !== 'POST') return json(res, 405, { error: 'POST only' });
+      if (!ipAllowed('code:' + ip, 40)) return json(res, 429, { ok: false, error: 'Too many tries from your network. Wait a minute.' }); // own bucket: a venue's phones share one address
+      const code = String((await readBody(req)).code ?? '').trim().toLowerCase().slice(0, 40);
+      if (!config.playCode || !sameCode(code, config.playCode.toLowerCase())) return json(res, 403, { ok: false, error: 'That code does not open the vault. Check with the presenter.' });
+      const secure = (req.headers['x-forwarded-proto'] ?? '') === 'https' || !!req.headers['fly-client-ip'];
+      res.setHeader('Set-Cookie', `hc=${crewToken()}; Path=/; Max-Age=43200; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}`);
+      return json(res, 200, { ok: true });
+    }
+    if (req.method === 'POST' && (p === '/api/attack' || p.startsWith('/api/guard/') || p.startsWith('/api/agent/')) && !crewOk(u, req)) {
+      return json(res, 401, { ok: false, needCode: true, error: 'Enter the crew code first.' });
     }
     if (req.method === 'POST' && p === '/api/attack') {
       let b = await readBody(req);

@@ -1,6 +1,26 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "heist-mock", "runtimeExecutable": "npm", "runtimeArgs": ["run", "mock"], "port": 8788 }
+    {
+      "name": "heist-mock",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "mock"
+      ],
+      "port": 8788
+    },
+    {
+      "name": "heist-code",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "PLAY_CODE=jfrog-play",
+        "PORT=8789",
+        "npm",
+        "run",
+        "mock"
+      ],
+      "port": 8789
+    }
   ]
 }

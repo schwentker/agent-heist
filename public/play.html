@@ -137,9 +137,21 @@ footer a{color:var(--cy)}
 .reveal .v{font:26px/1 Anton,Impact,sans-serif;letter-spacing:.03em}.reveal.ok{border-color:var(--em)}.reveal.ok .v{color:var(--em)}
 .reveal.half{border-color:var(--amb)}.reveal.half .v{color:var(--amb)}.reveal.bad{border-color:var(--red)}.reveal.bad .v{color:var(--red)}
 .reveal p{margin:6px 0}.reveal .lz{display:flex;flex-wrap:wrap;gap:4px}.reveal .lz span{border:1px solid var(--cy);color:var(--cy);font-size:12px;padding:2px 6px}
+.gate{min-height:calc(100svh - 32px);display:flex;flex-direction:column;justify-content:center;gap:4px}.gate[hidden]{display:none}
+.gate .code{font:28px/1 "Special Elite",monospace;letter-spacing:.06em;text-align:center;padding:14px 12px;text-transform:lowercase}
 .atkw{margin:0 0 12px}.atkw .atk{margin:0}.atkw .more{display:block;padding:10px 4px 4px;min-height:40px;color:var(--cy);font-size:14px;text-decoration:none}
 </style></head><body>
 <div class="tape"></div>
+
+<section class="gate" id="gate" aria-label="Crew code" hidden>
+  <p class="kicker"><span>Restricted job</span></p>
+  <h1><b>Agent</b><b>Heist</b><b class="s">Crew</b><b class="s">only</b></h1>
+  <p class="brief">Enter the crew code from the presenter to join the heist.</p>
+  <label for="code">Crew code</label>
+  <input id="code" class="code" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go">
+  <button class="go" id="codeGo">Open the vault</button>
+  <div id="codeMsg" aria-live="polite"></div>
+</section>
 
 <section class="intro" id="intro" aria-label="Briefing" hidden>
   <div class="step on" id="s1">
@@ -369,7 +381,7 @@ async function fire(extra,title){
   const nm=$('name').value.trim()||('Crew-'+Math.floor(Math.random()*900+100));$('name').value=nm;localStorage.hn=nm;
   document.querySelectorAll('.atk').forEach(b=>b.disabled=true);lv(title);
   try{const r=await fetch('/api/attack',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({player:nm,...extra})}).then(r=>r.json());
-    if(!r.ok){$('lvS').textContent=r.error||'Try again.';return}
+    if(!r.ok){if(r.needCode&&window.showGate)window.showGate();$('lvS').textContent=r.error||'Try again.';return}
     used++;localStorage.used=used;tries();liveId=r.id;
     mine[r.id]={what:title};localStorage.mine=JSON.stringify(mine);card(r.id,mine[r.id]);
     $('lvS').textContent=r.position>0?`In line: ${r.position} ahead of you. Eyes on the big screen.`:'You are up. Eyes on the big screen.';
@@ -454,7 +466,13 @@ fetch('/api/state').then(r=>r.json()).then(s=>fleetUpdate(s.fleet)).catch(()=>{}
 ev.addEventListener('message',m=>{try{const e=JSON.parse(m.data);if(e.type==='state')fleetUpdate(e.fleet)}catch{}});
 
 chips();sync();
-if(localStorage.hn){$('name').value=localStorage.hn;showGame()}else showIntro(1);
+function start(){$('gate').hidden=true;if(localStorage.hn){$('name').value=localStorage.hn;showGame()}else showIntro(1)}
+window.showGate=()=>{intro.hidden=true;game.hidden=true;$('gate').hidden=false;$('code').focus()};
+async function tryCode(){const c=$('code').value.trim();if(!c)return;$('codeGo').disabled=true;
+  const r=await fetch('/api/play-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:c})}).then(r=>r.json()).catch(()=>({error:'Could not reach the vault. Try again.'}));
+  $('codeGo').disabled=false;if(r.ok){if(navigator.vibrate)navigator.vibrate(30);start()}else $('codeMsg').innerHTML=`<p class="err">${esc(r.error||'Try again.')}</p>`}
+$('codeGo').onclick=tryCode;$('code').onkeydown=e=>{if(e.key==='Enter')tryCode()};
+fetch('/api/play-code').then(r=>r.json()).then(s=>s.required&&!s.ok?showGate():start()).catch(start);
 })();
 </script><script>
 /* Hooks for public/missions.js (Codex): fire a heist and follow the live event stream. */
