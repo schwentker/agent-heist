@@ -18,7 +18,7 @@ import { missionAttack, publicMissions, resetMissions, startMission } from './mi
 import { agentBoard, answer as agentAnswer, credit as guardCredit, guardBoard, nextCard, propose, proposal, resetRoles, shortlist, startRound, vote } from './roles.js';
 import { fleet } from './fleet/fleet.js';
 import { getPolicy, resetPolicy, toRego } from './policy.js';
-import { oz, ozLines, sfx, speak } from './voice.js';
+import { oz, ozLine, sfx, speak } from './voice.js';
 import { gb, hfFacts, INGEST_SET, vetRepo } from './checks/hf.js';
 import { record } from './evidence.js';
 import { resetStore, storeSize } from './rag.js';
@@ -49,7 +49,9 @@ async function file(res: ServerResponse, name: string) {
   catch { json(res, 404, { error: 'not found' }); }
 }
 
+let ozAudio: 'clip' | 'captions' = 'captions';
 const state = () => ({
+  ozAudio,
   leaderboard: leaderboard(), defenceStops, heat: heatBoard(), guard: { shortlist: shortlist(), board: guardBoard() }, agentBoard: agentBoard(), queue: queue.length, busy: isBusy(), fleet: fleet.snapshot(),
   chain: chain.slice(-12).map((l) => ({ seq: l.seq, hash: l.hash, prevHash: l.prevHash, summary: l.summary, stamp: l.stamp, uploaded: l.uploaded, pq: l.pq })),
   policy: { version: getPolicy().version, pq: getPolicy().pqSignatures, text: getPolicy().text, rego: toRego(getPolicy()), mcpAllowlist: getPolicy().mcpAllowlist },
@@ -105,6 +107,7 @@ createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'image/svg+xml' });
       return res.end(u.searchParams.get('plain') ? await QRCode.toString(`${config.publicUrl}/play`, { type: 'svg', margin: 1, color: { dark: '#0a0a0a', light: '#ffffff' } }) : styledQr(`${config.publicUrl}/play`));
     }
+    if (req.method === 'GET' && p === '/api/presenter') return json(res, 200, { presenter: admin(u, req) });
     if (req.method === 'GET' && p === '/api/state') return json(res, 200, state());
     if (req.method === 'GET' && p === '/api/events') {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
@@ -142,13 +145,7 @@ createServer(async (req, res) => {
     if (req.method === 'GET' && p === '/api/packs') return json(res, 200, publicPacks());
     if (req.method === 'GET' && p === '/api/missions') return json(res, 200, { missions: publicMissions() });
     if (req.method === 'GET' && p === '/api/journeys') return json(res, 200, { journeys: listJourneys() });
-    if (req.method === 'GET' && p.startsWith('/api/voice/')) {
-      const text = ozLines.get(p.split('/').pop()!);
-      const buf = text ? await speak(text) : null;
-      if (!buf) return json(res, 404, { error: 'no voice' });
-      res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'max-age=86400' });
-      return res.end(buf);
-    }
+    // No public synthesis route: Oz audio comes only from the presenter preview or a static approved clip.
     if (req.method === 'GET' && p.startsWith('/api/sfx/')) {
       const buf = await sfx(p.split('/').pop()!.replace(/\.mp3$/, ''));
       if (!buf) return json(res, 404, { error: 'no sfx' });
@@ -195,6 +192,18 @@ createServer(async (req, res) => {
       if (!admin(u, req)) return json(res, 403, { error: 'admin only' });
       const b = await readBody(req);
       const cmd = p.slice(11);
+      // Optional presenter preflight. Never synthesize request text or trigger a game event.
+      if (cmd === 'voice-preview') {
+        const clip = await speak(ozLine('LEADER'));
+        if (!clip) return json(res, 503, { error: 'Use captions' });
+        res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'no-store' });
+        return res.end(clip);
+      }
+      if (cmd === 'oz-audio') {
+        ozAudio = b.status === 'clip' ? 'clip' : 'captions';
+        emit({ type: 'oz-audio', status: ozAudio });
+        return json(res, 200, { ozAudio });
+      }
       if (cmd === 'alarms') {
         fleet.alarmsOn = b.on ?? u.searchParams.get('on') !== '0';
         emit({ type: 'mode', alarmsOn: fleet.alarmsOn });
@@ -246,7 +255,7 @@ createServer(async (req, res) => {
         return json(res, 200, { ok: true });
       }
       if (cmd === 'fx') { emit({ type: 'fx', fx: String(b.fx ?? u.searchParams.get('fx') ?? '') }); return json(res, 200, { ok: true }); }
-      if (cmd === 'oz') { oz(String(b.kind ?? 'WELCOME'), b.ctx ?? {}); return json(res, 200, { ok: true }); }
+      if (cmd === 'oz') { oz(String(b.kind ?? 'WELCOME')); return json(res, 200, { ok: true }); }
       return json(res, 404, { error: 'unknown command' });
     }
     if (req.method === 'POST' && p === '/api/gate') {

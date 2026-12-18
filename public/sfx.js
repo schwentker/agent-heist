@@ -1,12 +1,12 @@
 // Sound + voice engine shared by the big screen and the presenter page.
-// ElevenLabs sounds and Oz's voice when the server has a key; WebAudio synth and browser speech otherwise.
+// Effects have a synth fallback. Oz plays only preloaded clips, never arbitrary text.
 window.FX = (() => {
   let ctx = null, enabled = false, master = null;
   const buffers = {};
   const NAMES = ['gong', 'applause', 'laugh', 'rimshot', 'alarm', 'whoosh', 'stamp', 'siren', 'thunder', 'tires', 'crowd', 'jingle'];
   const ac = () => {
     if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = 0.8; master.connect(ctx.destination); }
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
     return ctx;
   };
   async function load(name) {
@@ -49,33 +49,74 @@ window.FX = (() => {
     if (!enabled) return;
     try { if (buffers[name]) playBuf(buffers[name], gain); else synth[name]?.(); } catch {}
   }
-  // Oz: one line at a time; skip stale lines rather than pile them up.
-  const q = []; let speaking = false;
-  async function say(line) {
-    if (!enabled || window.__voiceOff) return;
-    q.push(line); if (q.length > 2) q.splice(0, q.length - 2);
-    if (!speaking) next();
+  const clips = new Map();
+  function setLeader(b) { clips.set('LEADER', b); window.dispatchEvent(new CustomEvent('oz-audio')); }
+  let active = null, muted = false, jingle = false;
+  function stopVoice() {
+    const old = active;
+    active = null;
+    if (!old) return;
+    old.onended = null;
+    try { old.stop(); } catch {}
+    window.dispatchEvent(new CustomEvent('oz-done'));
   }
-  async function next() {
-    const line = q.shift(); if (!line) { speaking = false; return; }
-    speaking = true;
-    window.dispatchEvent(new CustomEvent('oz-speaking', { detail: line }));
-    const done = () => { window.dispatchEvent(new CustomEvent('oz-done')); setTimeout(next, 250); };
-    if (line.voice) {
-      try {
-        const r = await fetch('/api/voice/' + line.id);
-        if (r.ok) { const b = await ac().decodeAudioData(await r.arrayBuffer()); const s = ac().createBufferSource(); s.buffer = b; s.connect(master); s.onended = done; s.start(); return; }
-      } catch {}
-    }
-    if ('speechSynthesis' in window) {
-      const u = new SpeechSynthesisUtterance(line.text); u.pitch = 0.55; u.rate = 0.98; u.onend = done; u.onerror = done;
-      const v = speechSynthesis.getVoices().find((v) => /Daniel|Google UK English Male|Fred|Alex/.test(v.name)); if (v) u.voice = v;
-      speechSynthesis.speak(u);
-    } else setTimeout(done, 2500);
+  function playVoice(buffer, due, finished) {
+    stopVoice();
+    if (!enabled || muted || window.__voiceOff || jingle || !buffer || ctx.state !== 'running') return false;
+    try {
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(master);
+      source.onended = () => {
+        if (source !== active) return;
+        active = null;
+        window.dispatchEvent(new CustomEvent('oz-done'));
+        finished?.();
+      };
+      if (performance.now() - due > 500) return false;
+      source.start();
+      active = source;
+      window.dispatchEvent(new CustomEvent('oz-speaking'));
+      return true;
+    } catch { return false; }
   }
-  async function enable() {
-    if (enabled) return; enabled = true; ac();
+  function say(kind, due = performance.now()) {
+    return playVoice(clips.get(kind), due);
+  }
+  function setJingle(on) {
+    jingle = on;
+    if (on) stopVoice();
+  }
+  window.addEventListener('jingle-start', () => setJingle(true));
+  window.addEventListener('jingle-end', () => setJingle(false));
+  function enable() {
+    if (enabled) return;
+    try { ac(); } catch { return; }
+    enabled = true;
+    master.gain.value = muted ? 0 : 0.8;
     for (const n of NAMES) load(n).then((b) => { if (b) buffers[n] = b; });
+    // Optional presenter-reviewed static recording. A late load can only serve a future turn.
+    fetch('/static/oz-leader.mp3').then(r => r.ok ? r.arrayBuffer() : null)
+      .then(bytes => bytes && ctx.decodeAudioData(bytes))
+      .then(b => { if (b && !clips.has('LEADER')) setLeader(b); })
+      .catch(() => {});
   }
-  return { play, say, enable, dur(name) { return buffers[name]?.duration ?? 0; }, get enabled() { return enabled; }, mute(m) { if (master) master.gain.value = m ? 0 : 0.8; } };
+  // The optional generated preview stays in this tab. No playback on network completion.
+  async function reviewLeader(bytes) {
+    const buffer = await ctx.decodeAudioData(bytes);
+    let heard = false;
+    return {
+      listen(done) {
+        return playVoice(buffer, performance.now(), () => { heard = true; done(); });
+      },
+      accept() { if (heard) setLeader(buffer); return heard; },
+    };
+  }
+  function mute(on) {
+    muted = on;
+    if (on) stopVoice();
+    if (master) master.gain.value = on ? 0 : 0.8;
+  }
+  return { play, say, stopVoice, reviewLeader, enable, mute, dur(name) { return buffers[name]?.duration ?? 0; },
+    get enabled() { return enabled; }, get ozReady() { return clips.has('LEADER'); }, get jingleActive() { return jingle; } };
 })();
