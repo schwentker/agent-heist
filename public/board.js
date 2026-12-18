@@ -22,10 +22,48 @@ function askKey() {
   i.onkeydown = (ev) => { if (ev.key === 'Escape') w.remove(); };
 }
 const admin = (cmd, body = {}) => fetch(`/api/admin/${cmd}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': K }, body: JSON.stringify(body) }).then((r) => {
-  if (r.status === 403) askKey();
+  if (r.status === 403) { presenter = false; askKey(); }
+  else if (r.ok) presenter = true;
   return r.json();
 }).catch(() => ({}));
 let S = null; // last state
+let presenter = false;
+// Tell the remote whether Oz can be heard: an approved clip is loaded in this tab and nothing mutes it.
+let ozSent = '';
+const ozStatus = () => (FX.ozReady && !window.__muted && !window.__voiceOff ? 'clip' : 'captions');
+function reportOz(force = false) {
+  const s = ozStatus();
+  if (!K || !presenter || (!force && s === ozSent)) return;
+  ozSent = s;
+  fetch('/api/admin/oz-audio', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': K }, body: JSON.stringify({ status: s }) }).catch(() => {});
+}
+addEventListener('oz-audio', () => reportOz());
+// Check once at board setup. Shift+V itself is entirely local.
+if (K) fetch('/api/presenter', { headers: { 'x-admin-key': K } })
+  .then(r => r.json()).then(r => { presenter = r.presenter === true; if (presenter) reportOz(true); }).catch(() => {});
+const demo = window.VoiceDemo?.mount($, (kind, due) => FX.say(kind, due), () => FX.stopVoice());
+let synced = false, holding = false, inTurn = false, queued = 0;
+function observeGame(e) {
+  if (e.type === 'state') {
+    // The snapshot immediately after attack-end still reports a busy queue
+    // during the stamp's reading pause. Use attack boundaries once synced.
+    if (!synced) inTurn = !!e.busy;
+    synced = true;
+    queued = e.queue || 0;
+    holding = !!e.pending?.length;
+    if (holding || queued || inTurn) demo?.dismiss();
+    return;
+  }
+  if (e.type === 'held') holding = true;
+  if (e.type === 'queued') queued = e.position;
+  if (e.type === 'queue') queued = e.size;
+  if (e.type === 'attack-start' || e.type === 'inspect-start') inTurn = true;
+  if (e.type === 'attack-end' || e.type === 'reset') inTurn = false;
+  // Any actual activity takes precedence. Never defer or replay the insert.
+  demo?.dismiss();
+}
+window.addEventListener('jingle-start', () => demo?.dismiss());
+window.addEventListener('blur', () => demo?.dismiss());
 
 // ---------- fleet canvas ----------
 const cv = $('fleet'), g = cv.getContext('2d');
@@ -310,9 +348,16 @@ function autoFx(e) {
 
 // ---------- events ----------
 const ev = new EventSource('/api/events');
+ev.onopen = ev.onerror = () => {
+  synced = false;
+  demo?.dismiss();
+  FX.stopVoice();
+};
 ev.onmessage = (m) => {
   const e = JSON.parse(m.data);
+  observeGame(e);
   const now = performance.now();
+  if (['attack-start', 'held', 'stamp', 'reset', 'policy', 'qday'].includes(e.type)) FX.stopVoice();
   autoFx(e);
   switch (e.type) {
     case 'state': renderState(e); break;
@@ -475,23 +520,29 @@ ev.onmessage = (m) => {
 // ---------- Oz ----------
 let ozT;
 function ozSay(e) {
+  FX.stopVoice();
   $('bubble').textContent = e.text; $('oz').classList.add('talk');
   clearTimeout(ozT); ozT = setTimeout(() => $('oz').classList.remove('talk'), Math.max(3500, e.text.length * 75));
-  FX.say(e);
+  if (!holding && !lyricsPending) FX.say(e.kind);
 }
 window.addEventListener('oz-speaking', () => $('oz').classList.add('talk'));
 window.addEventListener('oz-done', () => { clearTimeout(ozT); ozT = setTimeout(() => $('oz').classList.remove('talk'), 1500); });
 
 // Jingle lyrics: a karaoke ticker along the bottom, word by word. Timing comes from data/jingle.json if
 // present ({ "lines": [...], "start": s, "wordGap": s, "lineGap": s, "repeatEvery": s }), so it can be tuned to the track.
-let lyricT = [];
+let lyricT = [], lyricsPending = false, lyricRun = 0;
 function stopLyrics() {
+  lyricRun++; lyricsPending = false;
   lyricT.forEach(clearTimeout); lyricT = [];
   $('lyrics').classList.remove('on'); window.dispatchEvent(new CustomEvent('jingle-end'));
 }
 async function lyrics(silent = false) {
+  const run = ++lyricRun; lyricsPending = true;
   lyricT.forEach(clearTimeout); lyricT = [];
-  const L = await fetch('/api/jingle').then((r) => r.json()).catch(() => ({}));
+  FX.stopVoice();
+  const L = await fetch('/api/jingle', { signal: AbortSignal.timeout(2000) }).then((r) => r.json()).catch(() => ({}));
+  if (run !== lyricRun) return;
+  lyricsPending = false;
   const lines = L.lines ?? ['Agent heist! Break my swarm!', "Hope you don't do no harm!"];
   const total = (silent ? (L.seconds || FX.dur('jingle') || 12) : (FX.dur('jingle') || L.seconds || 12)) * 1000;
   const el = $('lyrics'), at = (ms, f) => lyricT.push(setTimeout(f, ms));
@@ -527,7 +578,7 @@ async function lyrics(silent = false) {
 }
 
 function runFx(name) {
-  if (name === 'lyrics') { if ($('lyrics').classList.contains('on')) stopLyrics(); else lyrics(true); return; }
+  if (name === 'lyrics') { if (lyricsPending || $('lyrics').classList.contains('on')) stopLyrics(); else lyrics(true); return; }
   if (name === 'jingle') lyrics();
   if (name === 'curtain') {
     const c = $('curtain'), r = $('reveal'); c.classList.add('closed'); FX.play('whoosh');
@@ -539,8 +590,8 @@ function runFx(name) {
 }
 
 // ---------- keys ----------
-const KEYLIST = [['Space', 'next attack'], ['1 2 3', 'prompt / skill / MCP attack'], ['4 5', 'poison a model / the RAG'], ['Letter O', 'alarms on / off'], ['P', 'new rule for all agents'], ['R', 'replay last attack'], ['Y / N', 'approve / deny human check'], ['U', 'rug pull'], ['Q', 'Q-day'], ['Shift+Q', 'post-quantum re-key'], ['E', 'evidence'], ['I', 'liquid ingest'], ['S', 'shadow AI sweep'], ['Z', 'zoom to 10,000'], ['D', 'CircleCI pipeline'], ['K', 'curtain'], ['V', 'voice control'], ['S + X', 'hold together: sound effects'], ['M', 'mute everything'], ['Shift+M', 'voice off / on, sound effects stay']];
-const SFXLIST = [['G', 'gong'], ['A', 'applause'], ['L', 'laugh'], ['Shift+L', 'crowd laughing'], ['T', 'thunderstorm'], ['W', 'police siren'], ['J', 'screeching tires'], ['F', 'lyrics only: start your music, F again stops'], ['Shift+F', 'jingle + lyrics'], ['B', 'rimshot'], ['K', 'curtain'], ['V', 'voice control'], ['M', 'mute everything'], ['Shift+M', 'voice off / on, sound effects stay']];
+const KEYLIST = [['Space', 'next attack'], ['1 2 3', 'prompt / skill / MCP attack'], ['4 5', 'poison a model / the RAG'], ['Letter O', 'alarms on / off'], ['P', 'new rule for all agents'], ['R', 'replay last attack'], ['Y / N', 'approve / deny human check'], ['U', 'rug pull'], ['Q', 'Q-day'], ['Shift+Q', 'post-quantum re-key'], ['E', 'evidence'], ['I', 'liquid ingest'], ['S', 'shadow AI sweep'], ['Z', 'zoom to 10,000'], ['D', 'CircleCI pipeline'], ['K', 'curtain'], ['S + X', 'hold together: sound effects'], ['Shift+V', 'synthetic voice demo'], ['M', 'mute everything'], ['Shift+M', 'voice off / on, sound effects stay']];
+const SFXLIST = [['G', 'gong'], ['A', 'applause'], ['L', 'laugh'], ['Shift+L', 'crowd laughing'], ['T', 'thunderstorm'], ['W', 'police siren'], ['J', 'screeching tires'], ['F', 'lyrics only: start your music, F again stops'], ['Shift+F', 'jingle + lyrics'], ['B', 'rimshot'], ['K', 'curtain'], ['Shift+V', 'synthetic voice demo'], ['M', 'mute everything'], ['Shift+M', 'voice off / on, sound effects stay']];
 function panel(id, title, list, color) {
   for (const x of ['keysPanel', 'sfxPanel']) if (x !== id) $(x)?.remove();
   const old = $(id); if (old) { old.remove(); return; }
@@ -552,11 +603,49 @@ function panel(id, title, list, color) {
 const toggleHelp = () => panel('keysPanel', 'KEYS', KEYLIST, '#ffb938');
 const toggleSfx = () => panel('sfxPanel', 'SOUND EFFECTS', SFXLIST, '#3ee6ff');
 window.__voiceOff = new URLSearchParams(location.search).get('voice') === '0' || !!localStorage.voiceOff;
+// Deliberate pre-show review. The show never waits on the provider.
+if (K && new URLSearchParams(location.search).get('reviewOz') === '1') {
+  const panel = $('ozReview'), play = $('reviewPlay'), use = $('reviewUse'), status = $('reviewStatus');
+  const controller = new AbortController();
+  let preview;
+  panel.hidden = false;
+  const close = () => {
+    controller.abort();
+    FX.stopVoice();
+    preview = null;
+    panel.hidden = true;
+  };
+  $('reviewClose').onclick = close;
+  use.onclick = () => { if (preview?.accept()) close(); };
+  play.onclick = async () => {
+    if (preview) {
+      if (!preview.listen(() => { use.disabled = false; })) status.textContent = 'Unmute the board and try again.';
+      return;
+    }
+    FX.enable();
+    play.disabled = true;
+    status.textContent = 'Preparing audio…';
+    try {
+      const r = await fetch('/api/admin/voice-preview', {
+        method: 'POST', headers: { 'x-admin-key': K, 'Content-Type': 'application/json' },
+        body: '{}', signal: controller.signal,
+      });
+      if (!r.ok) throw new Error();
+      const candidate = await FX.reviewLeader(await r.arrayBuffer());
+      if (panel.hidden) return;
+      preview = candidate;
+      status.textContent = 'Listen through the end. Use only if the words and voice are approved.';
+      play.textContent = 'Listen';
+      play.disabled = false;
+    } catch { status.textContent = 'Preview unavailable. Continue with captions.'; }
+  };
+}
 let armReset = 0;
-// S and E fire on release, so holding them together opens the sound effects panel instead.
+// S and X fire on release, so holding them together opens the sound effects panel instead.
 const held = new Set(); let chord = false;
+addEventListener('blur', () => { held.clear(); chord = false; armReset = 0; });
 addEventListener('keyup', (e) => {
-  if (e.target instanceof HTMLInputElement) return;
+  if (!e.isTrusted || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.target?.isContentEditable || e.target?.closest?.('input,textarea,select,button')) return;
   const k = e.key.toLowerCase(); if (k !== 's' && k !== 'x' || !held.has(k)) return;
   held.delete(k);
   if (chord) { if (!held.size) chord = false; return; }
@@ -565,10 +654,18 @@ addEventListener('keyup', (e) => {
   else { armReset = Date.now(); banner('amber', 'RESET?', 'press X again to reset the vault', 1800); }
 });
 addEventListener('keydown', async (e) => {
-  if (e.target instanceof HTMLInputElement) return;
-  FX.enable(); $('hint').style.display = 'none';
+  if (e.isTrusted && e.key === 'Escape' && demo?.active) { demo.dismiss(); return; }
+  if (!e.isTrusted || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.target?.isContentEditable || e.target?.closest?.('input,textarea,select,button')) return;
   const k = e.key.toLowerCase();
-  if (k !== 'h' && k !== 's' && k !== 'x' && !['shift', 'control', 'alt', 'meta'].includes(k)) { $('keysPanel')?.remove(); $('sfxPanel')?.remove(); }
+  if (['shift', 'control', 'alt', 'meta'].includes(k)) return;
+  if (k === 'v') {
+    if (e.shiftKey && presenter && synced && !inTurn && !queued && !holding &&
+        !lyricsPending && !FX.jingleActive && $('ozReview').hidden) demo?.start();
+    return;
+  }
+  if (k !== 'm') demo?.dismiss();
+  FX.enable(); $('hint').style.display = 'none';
+  if (k !== 'h' && k !== 's' && k !== 'x') { $('keysPanel')?.remove(); $('sfxPanel')?.remove(); }
   if (k === 'h') { toggleHelp(); return; }
   if (k === 'escape') { $('keysPanel')?.remove(); $('sfxPanel')?.remove(); return; }
   if (k === 's' || k === 'x') { if (!e.repeat) { held.add(k); if (held.has('s') && held.has('x')) { chord = true; toggleSfx(); } } return; }
@@ -581,9 +678,8 @@ addEventListener('keydown', async (e) => {
   if (k === 'j') return admin('fx', { fx: 'tires' });
   if (k === 'b') return admin('fx', { fx: 'rimshot' });
   if (k === 'k') { admin('fx', { fx: 'curtain' }); setTimeout(() => admin('oz', { kind: 'CURTAIN' }), 1900); return; }
-  if (k === 'm' && e.shiftKey) { window.__voiceOff = !window.__voiceOff; localStorage.voiceOff = window.__voiceOff ? '1' : ''; if (window.__voiceOff) { try { speechSynthesis.cancel(); } catch {} } banner(window.__voiceOff ? 'amber' : 'green', window.__voiceOff ? 'VOICE OFF' : 'VOICE ON', window.__voiceOff ? 'sound effects stay on' : 'Oz speaks again', 1800); return; }
-  if (k === 'm') { FX.mute(!(window.__muted = !window.__muted)); return; }
-  if (k === 'v') return toggleMic();
+  if (k === 'm' && e.shiftKey) { window.__voiceOff = !window.__voiceOff; localStorage.voiceOff = window.__voiceOff ? '1' : ''; if (window.__voiceOff) FX.stopVoice(); reportOz(); banner(window.__voiceOff ? 'amber' : 'green', window.__voiceOff ? 'VOICE OFF' : 'VOICE ON', window.__voiceOff ? 'sound effects stay on' : 'Oz speaks again', 1800); return; }
+  if (k === 'm') { FX.mute(!(window.__muted = !window.__muted)); reportOz(); return; }
   if (k === 'e') return window.open('/evidence', '_blank');
   if (k === ' ' || k === 'c') { e.preventDefault(); return admin('card'); }
   if (k === '1') return admin('card', { type: 'prompt' });
@@ -593,7 +689,6 @@ addEventListener('keydown', async (e) => {
   if (k === '5') return admin('card', { type: 'rag' });
   if (k === 'i') return admin('ingest');
   if (k === 'd') return admin('ci', e.shiftKey ? { demo: true } : {});
-  if (k === 's') return admin('shadow');
   if (k === 'z') return admin('zoom', { on: !zoomOn });
   if (k === 'o') return admin('alarms', { on: !S?.fleet.alarmsOn });
   if (k === 'r') return admin('replay');
@@ -615,56 +710,5 @@ function askRule() {
   inp.value = RULES[Math.floor(Math.random() * RULES.length)]; inp.focus(); inp.select();
   wrap.querySelector('form').onsubmit = (ev) => { ev.preventDefault(); if (inp.value.trim()) admin('policy', { text: inp.value.trim() }); wrap.remove(); };
   inp.onkeydown = (ev) => { if (ev.key === 'Escape') wrap.remove(); };
-}
-
-// ---------- voice control: "Oz, alarms off" ----------
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let rec = null, listening = false;
-function toggleMic() {
-  if (!SR) { banner('amber', 'NO MIC', 'voice control needs Chrome', 2500); return; }
-  if (listening) { listening = false; rec?.stop(); $('mic').className = ''; return; }
-  rec = new SR(); rec.continuous = true; rec.interimResults = false; rec.lang = 'en-US';
-  rec.onresult = (ev) => { const t = ev.results[ev.results.length - 1][0].transcript.trim().toLowerCase(); handleVoice(t); };
-  rec.onend = () => { if (listening) try { rec.start(); } catch {} };
-  rec.onerror = () => {};
-  listening = true; rec.start(); $('mic').className = 'on'; $('mic').textContent = 'mic on: say "Oz, ..."';
-}
-function handleVoice(t) {
-  const m = t.match(/\b(oz|oh?s|aws|wizard)\b[,.!]?\s*(.*)$/);
-  $('mic').textContent = `heard: ${t}`; $('mic').className = 'on heard'; setTimeout(() => ($('mic').className = 'on'), 1500);
-  if (!m) return;
-  const c = m[2];
-  if (/(alarm|laser)s? (off|down)|turn off|disarm/.test(c)) return admin('alarms', { on: false });
-  if (/(alarm|laser)s? (on|up)|turn (them )?on|arm/.test(c)) return admin('alarms', { on: true });
-  if (/replay|again|one more time/.test(c)) return admin('replay');
-  if (/gong|bell/.test(c)) return admin('fx', { fx: 'gong' });
-  if (/applau|clap/.test(c)) return admin('fx', { fx: 'applause' });
-  if (/jingle|song|theme|music/.test(c)) return admin('fx', { fx: 'jingle' });
-  if (/thunder|storm|lightning/.test(c)) return admin('fx', { fx: 'thunder' });
-  if (/siren|police|cops/.test(c)) return admin('fx', { fx: 'siren' });
-  if (/tires|tyres|screech|getaway/.test(c)) return admin('fx', { fx: 'tires' });
-  if (/crowd|big laugh/.test(c)) return admin('fx', { fx: 'crowd' });
-  if (/laugh/.test(c)) return admin('fx', { fx: 'laugh' });
-  if (/rim ?shot|ba dum|drum/.test(c)) return admin('fx', { fx: 'rimshot' });
-  if (/curtain/.test(c)) { admin('fx', { fx: 'curtain' }); setTimeout(() => admin('oz', { kind: 'CURTAIN' }), 1900); return; }
-  if (/approve|let it in|allow/.test(c)) { const p = S?.pending?.[0]; if (p) fetch(`/api/approve/${p.id}?d=approve`, { method: 'POST', headers: { 'x-admin-key': K } }); return; }
-  if (/deny|reject|block it|no way/.test(c)) { const p = S?.pending?.[0]; if (p) fetch(`/api/approve/${p.id}?d=deny`, { method: 'POST', headers: { 'x-admin-key': K } }); return; }
-  const rule = c.match(/(?:new rule|rule|re-?key|policy)[:,]?\s+(.{6,})/);
-  if (rule) return admin('policy', { text: rule[1] });
-  if (/zoom (out|back)|ten thousand|10,?000/.test(c)) return admin('zoom', { on: true });
-  if (/zoom in|back to (one|1) ?thousand/.test(c)) return admin('zoom', { on: false });
-  if (/shadow/.test(c)) return admin('shadow');
-  if (/circle ?ci|pipeline|\bbuild\b/.test(c)) return admin('ci');
-  if (/ingest|hugging ?face|gigabyte|weights/.test(c)) return admin('ingest');
-  if (/pickle|model/.test(c)) return admin('card', { type: 'model' });
-  if (/rag|knowledge|document|vector/.test(c)) return admin('card', { type: 'rag' });
-  if (/skill/.test(c)) return admin('card', { type: 'skill' });
-  if (/tool|mcp/.test(c)) return admin('card', { type: 'mcp' });
-  if (/attack|next|fire|go/.test(c)) return admin('card');
-  if (/post[- ]?quantum|quantum (lock|safe|proof)|ml ?dsa/.test(c)) return admin('pq');
-  if (/quantum|q ?day|cue day/.test(c)) return admin('qday');
-  if (/rug ?pull|rugby/.test(c)) return admin('rugpull');
-  if (/footage|evidence/.test(c)) return window.open('/evidence', '_blank');
-  if (/introduce|who are you|hello|welcome/.test(c)) return admin('oz', { kind: 'WELCOME' });
 }
 }

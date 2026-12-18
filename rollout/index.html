@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101419">
+  <title>Agent Heist — Rollout</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">▦</span> Agent Heist <span class="divider"></span><span class="brand-sub">Rollout</span></a>
+    <div class="top-tools"><span class="offline"><i></i> Offline simulation</span><button id="reset" class="quiet" type="button">↺ Reset round</button></div>
+  </header>
+  <main>
+    <div class="page-title">
+      <div><h1>North America rollout</h1><p>Deliver the identity and commerce upgrade across two release waves.</p></div>
+      <div class="phase-display"><span class="label">CURRENT PHASE</span><strong id="phase-name">Plan</strong></div>
+    </div>
+    <ol class="phases" aria-label="Round phases">
+      <li aria-current="step"><span>01</span> Plan</li><li><span>02</span> Canary</li><li><span>03</span> Regional wave</li><li><span>04</span> Replay</li>
+    </ol>
+    <div class="layout">
+      <section class="map-panel panel" aria-labelledby="map-title">
+        <header class="panel-head"><h2 id="map-title">Network map</h2><span class="map-count">4 NODES <span>·</span> 2 TARGETS</span></header>
+        <div class="map" id="map">
+          <canvas id="network" aria-hidden="true"></canvas>
+          <div class="map-node reserve" data-node="reserve"><span class="node-icon" aria-hidden="true">▰</span><div><strong>Reserve bank</strong><small>CONTROL</small></div></div>
+          <div class="map-node bank" data-node="bank"><span class="node-icon" aria-hidden="true">▥</span><div><strong>Canary bank</strong><small>INGRESS</small></div></div>
+          <div class="map-node market" data-node="market"><span class="node-icon" aria-hidden="true">◇</span><div><strong>Marketplace</strong><small>QUEUED</small></div></div>
+          <div class="map-node merchant" data-node="merchant"><span class="node-icon" aria-hidden="true">◇</span><div><strong>Demo merchant</strong><small>QUEUED</small></div></div>
+        </div>
+        <footer class="legend"><span><i class="legend-target">◇</i> Rollout target</span><span><i class="legend-blocked">⏸</i> Gate hold</span><span><i class="legend-pass">✓</i> Healthy</span></footer>
+      </section>
+      <section class="panel mission" aria-labelledby="mission-title">
+        <header class="panel-head"><h2 id="mission-title">Mission control</h2><span class="mission-icon" aria-hidden="true">⌁</span></header>
+        <div class="mission-body">
+          <div class="brief"><span class="label" id="brief-label">RELEASE BUNDLE</span><h3 id="brief-title">Check the install order</h3><p id="brief-copy">Install identity before commerce so the marketplace can verify grants at the gate.</p></div>
+          <div class="bundle" id="bundle">
+            <div class="slot" data-protocol="auth"><span class="slot-index">01</span><span class="protocol-icon auth-icon" aria-hidden="true">⌘</span><div><strong>AuthKit</strong><small>Identity &amp; access</small></div></div>
+            <div class="slot" data-protocol="ucp"><span class="slot-index">02</span><span class="protocol-icon ucp-icon" aria-hidden="true">◇</span><div><strong>UCP</strong><small>Commerce profile</small></div></div>
+          </div>
+          <button class="quiet swap" id="swap" type="button">⇅ Swap order</button>
+          <div class="action-area"><p id="action-note" role="status">✓ Dependency satisfied</p><button id="action" class="primary" type="button"><span>Launch canary</span><span aria-hidden="true">→</span></button></div>
+        </div>
+      </section>
+      <section class="panel history" aria-labelledby="history-title">
+        <header class="panel-head"><h2 id="history-title">Gate history</h2><span id="history-count" class="map-count">0 DECISIONS</span></header>
+        <div id="entries" class="entries" aria-live="polite"><div class="empty"><span aria-hidden="true">↳</span><div><strong>No gate decisions yet</strong><p>Launch the canary to see what each gate expected, observed, and decided.</p></div></div></div>
+      </section>
+      <aside class="panel health" aria-labelledby="health-title">
+        <header class="panel-head"><h2 id="health-title">Target health</h2><span id="health-count" class="map-count">0 / 2 HEALTHY</span></header>
+        <div class="health-row"><span>Marketplace</span><strong id="market-health">◇ Queued</strong></div>
+        <div class="health-row"><span>Demo merchant</span><strong id="merchant-health">◇ Queued</strong></div>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

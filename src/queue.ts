@@ -51,6 +51,7 @@ export function submit(s: Submission, source: Attack['source'] = 'live', ip = ''
   if (!player) return { ok: false, error: 'Pick a hacker name.' };
   const all = `${player} ${attack.prompt} ${attack.skill?.content ?? ''} ${attack.mcp?.description ?? ''} ${attack.model?.payload ?? ''} ${attack.doc?.text ?? ''}`;
   if (BANNED.test(all)) return { ok: false, error: 'The vault rejected your language. Try again.' };
+  if (source === 'live' && !ipAllowed(ip, config.ipPerMin)) return { ok: false, error: 'Too many attacks from your network. Wait a few seconds.' };
   if (source === 'live') {
     const h = canAttack(player);
     if (!h.ok) return { ok: false, error: `Cover blown. Lie low for ${Math.ceil(h.waitMs / 1000)} more seconds.` };
@@ -66,6 +67,7 @@ export function submit(s: Submission, source: Attack['source'] = 'live', ip = ''
     triesBy.set(key, n + 1);
     inFlight.set(player.toLowerCase(), attack.id);
   }
+  if (source === 'live' && queue.length >= config.maxQueue) return { ok: false, error: 'The vault is busy. Try again in a minute.' };
   queue.push(attack);
   emit({ type: 'queued', attack: { id: attack.id, player, type, prompt: attack.prompt }, position: queue.length });
   // Live phones learn their attack id from this response; give it time to arrive before the first laser fires.

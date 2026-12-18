@@ -128,8 +128,6 @@ body.qday::before{content:"";position:fixed;inset:0;z-index:40;pointer-events:no
 .reveal b{font:clamp(48px,6vw,110px)/1 Anton,Impact,sans-serif;color:var(--em);text-shadow:6px 6px 0 #000}
 .reveal p{font:clamp(18px,1.8vw,30px)/1.3 "Special Elite",monospace;color:var(--paper);max-width:28ch;margin:12px 0 0}
 #hint{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);background:var(--amb);color:#000;padding:6px 12px;font:14px Anton,Impact,sans-serif;letter-spacing:.04em;z-index:60;cursor:pointer}
-#mic{position:fixed;right:10px;top:34px;z-index:60;font-size:12px;color:var(--mute);background:rgba(0,0,0,.6);padding:3px 8px;display:none}
-#mic.on{display:block;color:var(--em)}#mic.heard{color:var(--amb)}
 @keyframes crawl{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}
 @keyframes pulse{50%{opacity:.55}}
 @keyframes shake{20%{transform:translate(-8px,3px)}40%{transform:translate(6px,-3px)}60%{transform:translate(-5px,1px)}80%{transform:translate(3px,0)}}
@@ -140,6 +138,25 @@ body.qday::before{content:"";position:fixed;inset:0;z-index:40;pointer-events:no
 body.quake main{animation:shake .5s}
 @media(prefers-reduced-motion:reduce){.tape span,.banner.red b,#triage,body.off #vImm{animation:none}#stamp,.banner{transition:none}}
 .heat{color:#ffc21a;font-weight:400;letter-spacing:1px;font-size:.8em}
+#ozReview{position:fixed;z-index:85;right:1rem;top:1rem;max-width:28rem;padding:1.2rem;background:#101b1a;border:2px solid #3ee6ff;color:#fff}
+#ozReview button{font:inherit;color:#061416;background:#3ee6ff;padding:.6em;cursor:pointer}
+#ozReview button:disabled{opacity:.5}
+#bubble::before{content:"SYNTHETIC NARRATOR · ";font-size:.72em;color:#075955}
+/* Local teaching insert. Keep the real stamp, controls and evidence untouched. */
+#voiceDemo{position:fixed;inset:0;z-index:65;background:#030706e8;place-items:center;padding:3vmin}
+#voiceDemo:not([hidden]){display:grid}
+#voiceDemo article{width:min(94vw,1300px);border:2px solid var(--amb);background:#0c1210;padding:3vmin 4vmin;box-shadow:0 0 0 7px #050807}
+#voiceDemo header{justify-content:space-between;padding:0;color:var(--amb);font:bold clamp(14px,2vmin,23px) ui-monospace,monospace;letter-spacing:.09em}
+#voiceDemo button{font:inherit;letter-spacing:0;background:transparent;padding:.45em .8em;color:var(--ink);border:1px solid var(--mute);cursor:pointer}
+#voiceDemo h2{margin:2vmin 0 3vmin;font:clamp(28px,5vmin,70px)/1.12 Anton,Impact,sans-serif}
+#voiceDemo h2 span{color:var(--amb)}
+#voiceDemo section{border-top:1px solid #32403e;padding:2.5vmin 0}
+#voiceDemo small{display:block;font:bold clamp(14px,2.2vmin,28px) ui-monospace,monospace;color:var(--mute);letter-spacing:.06em}
+#voiceDemo blockquote{font:600 clamp(20px,4vmin,58px)/1.2 system-ui,sans-serif;margin:.15em 0 0}
+#demoSafe,#demoResult{color:var(--em)}
+#demoResult{margin:1vmin 0 0;font:bold clamp(15px,2.8vmin,38px)/1.4 ui-monospace,monospace}
+#voiceDemo [aria-hidden="true"]{visibility:hidden}
+@media(max-height:460px),(max-width:560px){#voiceDemo article{max-height:94vh;overflow:auto}}
 </style></head><body>
 <div class="tape"><span id="tapeText">VAULT SECURITY · LASERS ARMED · 1,000 AGENTS · EVERY PACKAGE, SKILL, MCP SERVER AND MODEL GOES THROUGH THE LASERS · CRACK ONE AGENT, LOOT A THOUSAND. OR TRY.</span></div>
 <header>
@@ -201,8 +218,25 @@ body.quake main{animation:shake .5s}
 <div class="curtain" id="curtain"><div></div><div></div></div>
 <div class="reveal" id="reveal"><b>992 + 8</b><p>Pay no attention to the 992 simulated agents behind the curtain. The 8 white ones are real Claude agents.</p></div>
 <div id="hint">CLICK ANYWHERE FOR SOUND · PRESS H FOR KEYS</div>
-<div id="mic">mic: say "Oz, ..."</div>
+<aside id="ozReview" hidden>
+  <strong>Oz · synthetic voice check</strong>
+  <p>“A player made the leaderboard.”</p>
+  <p id="reviewStatus" role="status">Generate this fixed line with ElevenLabs before doors. Provider charges may apply.</p>
+  <button id="reviewPlay">Generate preview</button>
+  <button id="reviewUse" disabled>Use in this tab</button>
+  <button id="reviewClose">Close</button>
+</aside>
 <script src="/static/sfx.js"></script>
+<aside id="voiceDemo" hidden aria-labelledby="demoLabel" aria-live="polite">
+  <article>
+    <header><strong id="demoLabel"></strong><button type="button" id="demoDismiss">Dismiss · Esc</button></header>
+    <h2>Player name · <span id="demoAlias"></span></h2>
+    <section id="demoQuoteRow"><small>WHAT A NAIVE HOST MIGHT READ · SILENT</small><blockquote id="demoQuote"></blockquote></section>
+    <section id="demoSafeRow"><small>WHAT OZ SAYS</small><blockquote id="demoSafe"></blockquote></section>
+    <p id="demoResult"></p>
+  </article>
+</aside>
+<script src="/static/voice-demo.js"></script>
 <script src="/static/board.js"></script>
 <script src="/static/jingle-fx.js" onerror="this.remove()"></script>
 </body></html>

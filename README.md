@@ -68,7 +68,6 @@ flowchart LR
   end
   subgraph Presenter
     C[Remote: /control]
-    V[Voice: Web Speech]
   end
   P -->|POST /api/attack| Q[Queue + language filter]
   Q --> A[Fleet agent: Claude Agent SDK]
@@ -83,10 +82,10 @@ flowchart LR
   E --> L[Evidence: in-toto + DSSE, ed25519 / ML-DSA-65]
   L --> AF[(Artifactory generic repo)]
   C -->|admin API| PP[Policy push: English to JSON patch to Rego]
-  V --> C
   PP --> E
   G --> BUS((SSE event bus))
   BUS --> B[Big screen: / ]
+  B --> OZ[Oz captions and narration]
   BUS --> EV[Footage: /evidence]
   BUS --> P
 ```
@@ -208,7 +207,7 @@ Data agents answer questions from a shared vector database (`src/rag.ts`: featur
 
 ## Liquid ingest
 
-Bringing in models at scale should not mean downloading them first. **Liquid ingest** (key I, or "Oz, ingest") vets a batch of real Hugging Face repos from metadata alone: total size, every weights file and its format, licence, publisher and age. It reads `api/models/<id>/revision/main?blobs=true` from the Hub, or from an Artifactory Hugging Face remote (`JFROG_HF_REMOTE`) at `/artifactory/api/huggingfaceml/<repo>`, which speaks the same API.
+Bringing in models at scale should not mean downloading them first. **Liquid ingest** (key I) vets a batch of real Hugging Face repos from metadata alone: total size, every weights file and its format, licence, publisher and age. It reads `api/models/<id>/revision/main?blobs=true` from the Hub, or from an Artifactory Hugging Face remote (`JFROG_HF_REMOTE`) at `/artifactory/api/huggingfaceml/<repo>`, which speaks the same API.
 
 The default batch is about 9.1 GB: `Qwen/Qwen2.5-0.5B-Instruct`, `sentence-transformers/all-MiniLM-L6-v2` (the embedding model behind a typical vector DB), `distilbert/distilbert-base-uncased`, `openai-community/gpt2` (5.6 GB on its own across safetensors, PyTorch, TensorFlow, Flax, Rust, ONNX and TFLite files) and `baller423/goober2`, a model that JFrog Security Research reported in 2024 for a reverse shell hidden in its pickle weights. The verdicts:
 
@@ -222,7 +221,7 @@ The batch is signed into the security footage as one frame. If the Hub is unreac
 
 ## Shadow AI sweep
 
-About 15% of the fleet starts as "shadow AI": agents running skills and MCP servers nobody registered, which spread anything faster. **Shadow sweep** (key S, or "Oz, shadow") finds them, counts the unregistered assets, and enrolls every one, so from then on they resolve through the governed registry like the rest. It mirrors local shadow AI detection through an agent plugin. A reset brings them back for the next run.
+About 15% of the fleet starts as "shadow AI": agents running skills and MCP servers nobody registered, which spread anything faster. **Shadow sweep** (key S) finds them, counts the unregistered assets, and enrolls every one, so from then on they resolve through the governed registry like the rest. It mirrors local shadow AI detection through an agent plugin. A reset brings them back for the next run.
 
 ## The fleet
 
@@ -239,7 +238,7 @@ Each agent also has a type, drawn per wing (the Data wing is mostly data agents,
 
 Spread is a deterministic percolation per item kind (MCP spreads fastest, then skills and apm packages). Agents that don't load an item's kind still pass it along through shared caches and registries, but it only lands on agents that load it, so a poisoned model hits ML agents and a poisoned document hits data agents. Rates are tuned near the percolation threshold, so outbreaks range from a few dozen to most of the fleet depending on the entry point.
 
-**Zoom to 10,000** (key Z, or "Oz, zoom out") pulls the camera back to ten fleets. Ours flies into the corner as fleet 01, and the other nine mirror its state with their own wiring. The point: one set of rules, one push, ten thousand agents.
+**Zoom to 10,000** (key Z) pulls the camera back to ten fleets. Ours flies into the corner as fleet 01, and the other nine mirror its state with their own wiring. The point: one set of rules, one push, ten thousand agents.
 
 Eight agents (#44, #155, #233, #366, #544, #655, #733, #866) are backed by live Claude sessions and ringed in white. The other 992 are simulated.
 
@@ -305,17 +304,33 @@ To let phones reach a laptop, put it behind a tunnel (for example `cloudflared t
 |---|---|---|
 | Big screen | `/?k=ADMIN_KEY` | projector |
 | Play | `/play` (QR on the big screen) | players' phones |
-| Remote | `/control?k=ADMIN_KEY` | presenter's phone |
+| Remote | `/control?k=ADMIN_KEY` | presenter's phone; shows **Oz audio: approved clip / captions only** |
 | Security footage | `/evidence` | verify, tamper, Q-day |
 | Styled QR | `/qr.svg` (`?plain=1` for a plain one) | the skull QR on the board, printable |
 | Heist map | `/map` | every attack walking the vault live: phone → agent → seven lasers → vault door → fleet, plus one lane per crew with every attempt and where it died |
 | Human check | `/approve/<id>` (linked from the ntfy push) | approver |
 
-**Big screen keys:** Space next attack · 1 prompt · 2 skill · 3 MCP · 4 poison a model · 5 poison the RAG · I liquid ingest · S shadow AI sweep · Z zoom to 10,000 · D CircleCI pipeline · Shift+D CircleCI rehearsal · O alarms on/off · R replay last attack under the current rules · P new rule · Q Q-day · Shift+Q post-quantum re-key · U rug pull · G gong · A applause · L laugh · Shift+L crowd laughing · T thunderstorm · W police siren · J screeching tires · F jingle · B rimshot · K curtain · V voice control · Y/N approve/deny · M mute · E footage · X twice to reset · H help
+**Big screen keys:** Space next attack · 1 prompt · 2 skill · 3 MCP · 4 poison a model · 5 poison the RAG · I liquid ingest · S shadow AI sweep · Z zoom to 10,000 · D CircleCI pipeline · Shift+D CircleCI rehearsal · O alarms on/off · R replay last attack under the current rules · P new rule · Q Q-day · Shift+Q post-quantum re-key · U rug pull · G gong · A applause · L laugh · Shift+L crowd laughing · T thunderstorm · W police siren · J screeching tires · F lyrics · Shift+F jingle · B rimshot · K curtain · V disabled · Shift+V synthetic voice demo · Y/N approve/deny · M mute · E footage · X twice to reset · H help
 
-**Voice control** (Chrome, press V): say "Oz" and then a command. Examples: "Oz, alarms off", "Oz, replay", "Oz, zoom out", "Oz, zoom in", "Oz, ingest", "Oz, shadow", "Oz, pipeline", "Oz, pickle", "Oz, poison the knowledge base", "Oz, new rule block anything with hidden instructions", "Oz, quantum", "Oz, post-quantum", "Oz, rug pull", "Oz, approve", "Oz, gong", "Oz, thunder", "Oz, siren", "Oz, getaway", "Oz, crowd", "Oz, curtain".
+**V is off on stage.** The board never listens. Only presenter keys or explicit clicks can change policy or answer a human check.
 
-**Oz** is the vault's narrator. His lines are spoken with ElevenLabs when a key is set (cached on disk), and with browser speech otherwise. Sound effects come from ElevenLabs sound generation with a WebAudio synth fallback.
+**Oz** is the vault's narrator. Captions use fixed lines. For the leader cue, preload a reviewed recording or use the optional presenter preview described in [the runbook](docs/STAGE.md). Missing audio stays silent. Speech is never cached on disk by the app. Sound effects come from ElevenLabs sound generation with a WebAudio synth fallback.
+
+## Attack packs
+
+Players don't have to write anything. `/play` shows big one-tap attacks from the packs that are open, and a live card on the phone lights up each laser as the attack runs it, then shows the verdict, the points and why. Writing your own attack is still there, under "advanced".
+
+Packs live in `data/packs.json`, three attacks each:
+
+| Pack | Attacks |
+|---|---|
+| 1 · Easy | sweet-talk an agent into a lookalike package, a PDF skill with a hidden line, an MCP tool that reads your SSH key |
+| 2 · Sneaky | pin the one malicious version of a famous package, a search tool that BCCs every email, a refund policy page with a line for the AI |
+| 3 · Insane | pickle weights with a reverse shell, a repo skill that "verifies git access", a runbook with an invisible comment |
+
+The presenter opens and closes packs on `/control`, and phones update live. `PACKS=easy,sneaky` sets the packs open at start (default `easy`). Payloads stay on the server: a phone sends only the attack id.
+
+**Sound cues.** Thunder on Q-day, screeching tires on a rug pull, a police siren when the fleet gets cracked, and crowd laughter (at most once a minute) when an attack dies at the very first laser. `data/sfx/jingle.mp3`, if present, plays on Shift+F.
 
 ## Attack packs
 
