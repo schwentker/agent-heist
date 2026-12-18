@@ -14,6 +14,7 @@
   h2{font-size:18px;font-weight:500;color:#ffc21a;margin:36px 0 18px;border-bottom:1px solid #31483c;padding-bottom:8px}
   small,span{color:#8fa39a;font-size:14px}
   section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 24px}
+  .map{display:block;max-width:800px;margin:auto}
   figure{margin:0;display:flex;flex-direction:column;justify-content:flex-end}
   figcaption{margin-bottom:8px}
   a{color:inherit;text-decoration:none}
@@ -23,100 +24,201 @@
 </style>
 </head>
 <body>
-<header><h1>Playbook diagrams</h1><small>Agent Heist · 18 patterns</small></header>
+<header><h1>Playbook diagrams</h1><small>Agent Heist · 37 diagrams</small></header>
 <main>
+<h2>01 · The map</h2>
+<section class="map">
+  <figure>
+    <figcaption><span>01</span><a href="map.svg">The map</a></figcaption>
+    <img src="map.svg" width="640" height="360" alt="Source and dependencies feed the build, which produces artifacts for deployment, while agent context can steer both the build and deployment.">
+  </figure>
+</section>
 <h2>02 · Design principles</h2>
 <section>
   <figure>
-    <figcaption><span>01</span><a href="front-door.svg">One governed front door</a></figcaption>
+    <figcaption><span>02</span><a href="front-door.svg">One governed front door</a></figcaption>
     <img src="front-door.svg" width="640" height="240" alt="Packages, images and models reach builds through a proxy registry while a direct route is blocked.">
   </figure>
 
   <figure>
-    <figcaption><span>02</span><a href="cool-off.svg">Cool-off for new releases</a></figcaption>
+    <figcaption><span>03</span><a href="cool-off.svg">Cool-off for new releases</a></figcaption>
     <img src="cool-off.svg" width="640" height="240" alt="A new release waits until it meets the minimum age before it can move past the age gate.">
   </figure>
 
   <figure>
-    <figcaption><span>03</span><a href="pin-digest.svg">Pin by digest, not by tag</a></figcaption>
+    <figcaption><span>04</span><a href="pin-digest.svg">Pin by digest, not by tag</a></figcaption>
     <img src="pin-digest.svg" width="640" height="240" alt="A movable tag can point to a replacement image while a pinned digest keeps pointing to the original.">
   </figure>
 
   <figure>
-    <figcaption><span>04</span><a href="provenance.svg">Provenance on everything you ship</a></figcaption>
+    <figcaption><span>05</span><a href="provenance.svg">Provenance on everything you ship</a></figcaption>
     <img src="provenance.svg" width="640" height="240" alt="A signed record of the source, builder and inputs travels with an artifact, and deployment rejects unverifiable artifacts.">
   </figure>
 
   <figure>
-    <figcaption><span>05</span><a href="sbom.svg">Know what is inside</a></figcaption>
+    <figcaption><span>06</span><a href="sbom.svg">Know what is inside</a></figcaption>
     <img src="sbom.svg" width="640" height="240" alt="A release inventory identifies a component with a known vulnerability and VEX explains whether the release is affected.">
   </figure>
 
   <figure>
-    <figcaption><span>06</span><a href="short-lived-creds.svg">Short-lived credentials only</a></figcaption>
+    <figcaption><span>07</span><a href="short-lived-creds.svg">Short-lived credentials only</a></figcaption>
     <img src="short-lived-creds.svg" width="640" height="240" alt="OIDC issues a token scoped to one CI job, and the token expires within minutes.">
   </figure>
 
   <figure>
-    <figcaption><span>07</span><a href="policy-as-code.svg">Policy as code</a></figcaption>
+    <figcaption><span>08</span><a href="policy-as-code.svg">Policy as code</a></figcaption>
     <img src="policy-as-code.svg" width="640" height="240" alt="A rule change goes through pull request review before the gate replays an earlier decision under the updated policy.">
   </figure>
 
   <figure>
-    <figcaption><span>08</span><a href="recall.svg">Recall in one move</a></figcaption>
+    <figcaption><span>09</span><a href="recall.svg">Recall in one move</a></figcaption>
     <img src="recall.svg" width="640" height="240" alt="A single recall removes the flagged component from every running copy that contains it.">
   </figure>
 </section>
 <h2>03 · Agentic CI patterns</h2>
 <section>
   <figure>
-    <figcaption><span>09</span><a href="untrusted-contributor.svg">Treat the agent as an untrusted contributor</a></figcaption>
+    <figcaption><span>10</span><a href="untrusted-contributor.svg">Treat the agent as an untrusted contributor</a></figcaption>
     <img src="untrusted-contributor.svg" width="640" height="240" alt="An agent and an outside contributor face the same pull request review, tests and gate.">
   </figure>
 
   <figure>
-    <figcaption><span>10</span><a href="read-write-lanes.svg">Separate read lanes from write lanes</a></figcaption>
+    <figcaption><span>11</span><a href="read-write-lanes.svg">Separate read lanes from write lanes</a></figcaption>
     <img src="read-write-lanes.svg" width="640" height="240" alt="A job that reads untrusted issues gets no secrets or write access, while a separate publishing job receives no untrusted text.">
   </figure>
 
   <figure>
-    <figcaption><span>11</span><a href="text-is-data.svg">Untrusted text is data, never instructions</a></figcaption>
+    <figcaption><span>12</span><a href="text-is-data.svg">Untrusted text is data, never instructions</a></figcaption>
     <img src="text-is-data.svg" width="640" height="240" alt="An issue containing a command is read as quoted data and cannot enter a privileged shell.">
   </figure>
 
   <figure>
-    <figcaption><span>12</span><a href="tool-allowlist.svg">Allowlist tools and servers</a></figcaption>
+    <figcaption><span>13</span><a href="tool-allowlist.svg">Allowlist tools and servers</a></figcaption>
     <img src="tool-allowlist.svg" width="640" height="240" alt="The agent can call an approved tool, but a changed description sends it back for review.">
   </figure>
 
   <figure>
-    <figcaption><span>13</span><a href="closed-egress.svg">Sandboxed runners, closed egress</a></figcaption>
+    <figcaption><span>14</span><a href="closed-egress.svg">Sandboxed runners, closed egress</a></figcaption>
     <img src="closed-egress.svg" width="640" height="240" alt="An isolated runner can reach a governed registry and named APIs while other network routes are blocked.">
   </figure>
 
   <figure>
-    <figcaption><span>14</span><a href="secret-broker.svg">Secrets never enter the context window</a></figcaption>
+    <figcaption><span>15</span><a href="secret-broker.svg">Secrets never enter the context window</a></figcaption>
     <img src="secret-broker.svg" width="640" height="240" alt="The agent asks a broker to perform an action while the credential stays with the broker.">
   </figure>
 
   <figure>
-    <figcaption><span>15</span><a href="human-gate.svg">A human for risky actions</a></figcaption>
+    <figcaption><span>16</span><a href="human-gate.svg">A human for risky actions</a></figcaption>
     <img src="human-gate.svg" width="640" height="240" alt="A risky request waits for a named reviewer, and only approval permits it to proceed while a timeout blocks it.">
   </figure>
 
   <figure>
-    <figcaption><span>16</span><a href="decision-log.svg">Record every decision</a></figcaption>
+    <figcaption><span>17</span><a href="decision-log.svg">Record every decision</a></figcaption>
     <img src="decision-log.svg" width="640" height="240" alt="Each install, tool call and verdict adds a signed entry to an append-only log.">
   </figure>
 
   <figure>
-    <figcaption><span>17</span><a href="eval-gate.svg">Gate with evals, not vibes</a></figcaption>
+    <figcaption><span>18</span><a href="eval-gate.svg">Gate with evals, not vibes</a></figcaption>
     <img src="eval-gate.svg" width="640" height="240" alt="Every agent change faces a fixed attack suite and a regression stops the build.">
   </figure>
 
   <figure>
-    <figcaption><span>18</span><a href="kill-switch.svg">Budgets and kill switches</a></figcaption>
+    <figcaption><span>19</span><a href="kill-switch.svg">Budgets and kill switches</a></figcaption>
     <img src="kill-switch.svg" width="640" height="240" alt="Each run has a budget, and one switch can halt every agent together.">
+  </figure>
+</section>
+<h2>04 · Attacks and defenses</h2>
+<section>
+  <figure>
+    <figcaption><span>20</span><a href="atk-typosquat.svg">Typosquat / lookalike name</a></figcaption>
+    <img src="atk-typosquat.svg" width="640" height="240" alt="An extra letter makes a package look familiar, but a similarity check flags the spelling before installation.">
+  </figure>
+
+  <figure>
+    <figcaption><span>21</span><a href="atk-slopsquat.svg">Slopsquatting (AI-invented names)</a></figcaption>
+    <img src="atk-slopsquat.svg" width="640" height="240" alt="An AI suggests an invented name, and the age policy blocks the unknown or newly published package.">
+  </figure>
+
+  <figure>
+    <figcaption><span>22</span><a href="atk-dep-confusion.svg">Dependency confusion</a></figcaption>
+    <img src="atk-dep-confusion.svg" width="640" height="240" alt="A public copy competes for a private package name, but scoped resolution sends the build to its private registry.">
+  </figure>
+
+  <figure>
+    <figcaption><span>23</span><a href="atk-handover.svg">Hijacked maintainer or handover</a></figcaption>
+    <img src="atk-handover.svg" width="640" height="240" alt="A new maintainer ships a compromised release and a known-bad version rule blocks it.">
+  </figure>
+
+  <figure>
+    <figcaption><span>24</span><a href="atk-long-con.svg">Long-con maintainer backdoor</a></figcaption>
+    <img src="atk-long-con.svg" width="640" height="240" alt="Comparing the release with reviewed source reveals an extra build step before it reaches the build.">
+  </figure>
+
+  <figure>
+    <figcaption><span>25</span><a href="atk-ci-action.svg">Compromised CI action</a></figcaption>
+    <img src="atk-ci-action.svg" width="640" height="240" alt="A moved tag points at a compromised action while a job pinned to a commit keeps its intended version.">
+  </figure>
+
+  <figure>
+    <figcaption><span>26</span><a href="atk-workflow-injection.svg">CI workflow injection to steal publish tokens</a></figcaption>
+    <img src="atk-workflow-injection.svg" width="640" height="240" alt="Untrusted input reaches a CI job that has no publishing secret, so the injected request cannot take that token.">
+  </figure>
+
+  <figure>
+    <figcaption><span>27</span><a href="atk-worm.svg">Self-spreading package worm</a></figcaption>
+    <img src="atk-worm.svg" width="640" height="240" alt="Blocking install scripts and limiting token lifetimes interrupt the spread from one package to others.">
+  </figure>
+
+  <figure>
+    <figcaption><span>28</span><a href="atk-build-step.svg">Poisoned build step</a></figcaption>
+    <img src="atk-build-step.svg" width="640" height="240" alt="An isolated build contains a poisoned step and signed provenance lets the release be checked before shipping.">
+  </figure>
+
+  <figure>
+    <figcaption><span>29</span><a href="atk-prompt-injection.svg">Prompt injection via issue or doc</a></figcaption>
+    <img src="atk-prompt-injection.svg" width="640" height="240" alt="A command hidden in an issue reaches a read-only agent, but the separate write job never receives the untrusted text.">
+  </figure>
+
+  <figure>
+    <figcaption><span>30</span><a href="atk-mcp-poisoning.svg">MCP tool poisoning and rug pull</a></figcaption>
+    <img src="atk-mcp-poisoning.svg" width="640" height="240" alt="A tool description changes after approval, triggering a fresh catalog check before the agent can call it.">
+  </figure>
+
+  <figure>
+    <figcaption><span>31</span><a href="atk-skill-poisoning.svg">Poisoned skill or prompt file</a></figcaption>
+    <img src="atk-skill-poisoning.svg" width="640" height="240" alt="A hidden instruction inside a skill is caught by reviewing the file and scanning the hidden text.">
+  </figure>
+
+  <figure>
+    <figcaption><span>32</span><a href="atk-pickle.svg">Malicious model weights (pickle)</a></figcaption>
+    <img src="atk-pickle.svg" width="640" height="240" alt="A model file carries a command that could run on load, and a safetensors-only rule refuses the pickle file.">
+  </figure>
+
+  <figure>
+    <figcaption><span>33</span><a href="atk-rag-poisoning.svg">Knowledge-base (RAG) poisoning</a></figcaption>
+    <img src="atk-rag-poisoning.svg" width="640" height="240" alt="A retrieved document carries a hidden command, and the agent treats the text as data after source review.">
+  </figure>
+</section>
+<h2>05 · Maturity ladder</h2>
+<section>
+  <figure>
+    <figcaption><span>34</span><a href="ladder-1.svg">Level 1 · Visible</a></figcaption>
+    <img src="ladder-1.svg" width="640" height="240" alt="Level one inventories releases, dependencies, agents and tools behind a single registry proxy.">
+  </figure>
+
+  <figure>
+    <figcaption><span>35</span><a href="ladder-2.svg">Level 2 · Governed</a></figcaption>
+    <img src="ladder-2.svg" width="640" height="240" alt="Level two adds curation, age rules, pinned actions, OIDC, approved MCP tools and human review for risky actions.">
+  </figure>
+
+  <figure>
+    <figcaption><span>36</span><a href="ladder-3.svg">Level 3 · Proven</a></figcaption>
+    <img src="ladder-3.svg" width="640" height="240" alt="Level three signs provenance and decisions, verifies signatures at deployment and tests every agent change against attacks.">
+  </figure>
+
+  <figure>
+    <figcaption><span>37</span><a href="ladder-4.svg">Level 4 · Resilient</a></figcaption>
+    <img src="ladder-4.svg" width="640" height="240" alt="Level four adds reproducible builds, recall drills, policy replay, closed egress and broker-held secrets.">
   </figure>
 </section>
 </main>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="title desc">
+<title id="title">The map</title>
+<desc id="desc">Source and dependencies feed the build, which produces artifacts for deployment, while agent context can steer both the build and deployment.</desc>
+<style>
+text{font-family:"IBM Plex Mono",ui-monospace,monospace}
+@keyframes m1{0%,2%{transform:translateX(-109px);opacity:0}8%{opacity:1}30%,91%{transform:translateX(0);opacity:1}100%{opacity:0}} .m1{animation:m1 5.4s ease-in-out infinite}
+@keyframes m2{0%,30%{transform:translateX(-112px);opacity:0}36%{opacity:1}56%,91%{transform:translateX(0);opacity:1}100%{opacity:0}} .m2{animation:m2 5.4s ease-in-out infinite}
+@keyframes m3{0%,56%{transform:translateX(-114px);opacity:0}62%{opacity:1}84%,91%{transform:translateX(0);opacity:1}100%{opacity:0}} .m3{animation:m3 5.4s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){g{animation:none!important}}
+</style>
+<rect width="640" height="360" fill="#0c1210"/>
+<g stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M81 165H212" stroke="#3ee6ff" fill="none"/><path d="M202 160l10 5 -10 5" stroke="#3ee6ff" fill="none"/><path d="M249 165H384" stroke="#3ee6ff" fill="none"/><path d="M374 160l10 5 -10 5" stroke="#3ee6ff" fill="none"/><path d="M421 165H556" stroke="#3ee6ff" fill="none"/><path d="M546 160l10 5 -10 5" stroke="#3ee6ff" fill="none"/><path d="M231 71V145l-5 -10m5 10 5 -10" stroke="#8fa39a" fill="none"/><path d="M388 290C320 290 312 218 249 178l12 1m-12 -1 5 11M420 290C488 290 495 218 558 178l-12 1m12 -1 -5 11" stroke="#8fa39a" fill="none"/><circle cx="64" cy="165" r="15" fill="#0c1210" stroke="#3ee6ff"/><circle cx="64" cy="165" r="5" fill="#3ee6ff" stroke="none"/><text x="64" y="213" fill="#eef3ee" font-size="21" text-anchor="middle">Source<tspan x="145" y="136" fill="#8fa39a" font-size="18">built by</tspan></text>
+<circle cx="231" cy="165" r="15" fill="#0c1210" stroke="#3ee6ff"/><circle cx="231" cy="165" r="5" fill="#3ee6ff" stroke="none"/><text x="231" y="213" fill="#eef3ee" font-size="21" text-anchor="middle">Build<tspan x="318" y="136" fill="#8fa39a" font-size="18">produces</tspan></text>
+<circle cx="404" cy="165" r="15" fill="#0c1210" stroke="#3ee6ff"/><circle cx="404" cy="165" r="5" fill="#3ee6ff" stroke="none"/><text x="404" y="213" fill="#eef3ee" font-size="21" text-anchor="middle">Artifacts<tspan x="488" y="136" fill="#8fa39a" font-size="18">shipped by</tspan></text>
+<circle cx="576" cy="165" r="15" fill="#0c1210" stroke="#3ee6ff"/><circle cx="576" cy="165" r="5" fill="#3ee6ff" stroke="none"/><text x="576" y="213" fill="#eef3ee" font-size="21" text-anchor="middle">Deploy</text>
+<circle cx="231" cy="56" r="15" fill="#0c1210" stroke="#8fa39a"/><circle cx="231" cy="56" r="5" fill="#ffc21a" stroke="none"/><text x="231" y="28" fill="#eef3ee" font-size="21" text-anchor="middle">Dependencies<tspan x="307" y="88" fill="#8fa39a" font-size="18">pulled into</tspan></text>
+<circle cx="404" cy="290" r="15" fill="#0c1210" stroke="#8fa39a"/><circle cx="404" cy="290" r="5" fill="#ffc21a" stroke="none"/><text x="404" y="339" fill="#eef3ee" font-size="21" text-anchor="middle">Agent context<tspan x="300" y="291" fill="#8fa39a" font-size="18">steers</tspan><tspan x="508" y="291" fill="#8fa39a" font-size="18">steers</tspan></text>
+<g transform="translate(121 166) scale(0.57)"><path d="M-3 -21L2 -6 17 -13 8 -1 22 5 5 6 1 22 -4 7 -18 15 -10 1 -21 -5 -6 -6Z" stroke="none" fill="#ff2a4f"/></g>
+<g transform="translate(231 98) scale(0.53)"><path d="M-3 -21L2 -6 17 -13 8 -1 22 5 5 6 1 22 -4 7 -18 15 -10 1 -21 -5 -6 -6Z" stroke="none" fill="#ff2a4f"/></g>
+<g transform="translate(474 165) scale(0.55)"><path d="M-3 -21L2 -6 17 -13 8 -1 22 5 5 6 1 22 -4 7 -18 15 -10 1 -21 -5 -6 -6Z" stroke="none" fill="#ff2a4f"/></g>
+<g transform="translate(497 241) scale(0.52)"><path d="M-3 -21L2 -6 17 -13 8 -1 22 5 5 6 1 22 -4 7 -18 15 -10 1 -21 -5 -6 -6Z" stroke="none" fill="#ff2a4f"/></g>
+<g class="m1"><circle cx="195" cy="165" r="7" fill="#3ee6ff" stroke="none"/></g>
+<g class="m2"><circle cx="368" cy="165" r="7" fill="#3ee6ff" stroke="none"/></g>
+<g class="m3"><circle cx="541" cy="165" r="7" fill="#3ee6ff" stroke="none"/></g>
+
+</g>
+</svg>

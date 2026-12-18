@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" role="img" aria-labelledby="title desc">
+<title id="title">Typosquat / lookalike name</title>
+<desc id="desc">An extra letter makes a package look familiar, but a similarity check flags the spelling before installation.</desc>
+<style>
+text{font-family:"IBM Plex Mono",ui-monospace,monospace}
+@keyframes m1{0%,2%{transform:translateX(-40px);opacity:0}8%{opacity:1}32%,91%{transform:translateX(0);opacity:1}100%{opacity:0}} .m1{animation:m1 5.4s ease-in-out infinite}
+@keyframes m2{0%,32%{transform:translateX(-81px);opacity:0}38%{opacity:1}64%,91%{transform:translateX(0);opacity:1}100%{opacity:0}} .m2{animation:m2 5.4s ease-in-out infinite}
+@keyframes m3{0%,58%{opacity:0}70%,91%{opacity:1}100%{opacity:0}} .m3{animation:m3 5.4s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){g{animation:none!important}}
+</style>
+<rect width="640" height="240" fill="#0c1210"/>
+<g stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<text x="175" y="41" fill="#eef3ee" font-size="20" text-anchor="middle">One extra letter</text>
+<text x="557" y="41" fill="#eef3ee" font-size="20" text-anchor="middle">Install</text>
+<path d="M142 100H203" stroke="#ff2a4f" fill="none"/><path d="M193 95l10 5 -10 5" stroke="#ff2a4f" fill="none"/><g class="m1"><circle cx="186" cy="100" r="6" fill="#ff2a4f" stroke="none"/></g>
+<path d="M328 100Q379 91 428 100" stroke="#ff2a4f" fill="none"/><g class="m2"><circle cx="414" cy="99" r="7" fill="#ff2a4f" stroke="none"/></g>
+<path d="M432 63V139" stroke="#3ee6ff" fill="none"/><circle cx="432" cy="63" r="3" fill="#3ee6ff" stroke="none"/><circle cx="432" cy="139" r="3" fill="#3ee6ff" stroke="none"/><path d="M432 139Q431 157 377 157H98Q61 157 60 169" stroke="#3ee6ff" fill="none"/><path d="M458 100H506" stroke="#31483c" fill="none" stroke-dasharray="4 6"/><g class="m3"><circle cx="468" cy="100" r="17" fill="#0c1210" stroke="#3ee6ff"/><g transform="translate(468 100) scale(1)"><path d="M-10 0q4 2 7 8Q4 -3 12 -10" stroke="#3ee6ff" fill="none"/></g>
+</g>
+<text x="85" y="107" fill="#eef3ee" font-size="21" text-anchor="middle">express</text>
+<text x="267" y="107" fill="#eef3ee" font-size="21" text-anchor="middle">express<tspan fill="#ff2a4f">s</tspan></text>
+<path d="M302 116q9 4 17 -2" stroke="#ff2a4f" fill="none"/><g transform="translate(557 100) scale(1)"><path d="M-26 -14L0 -27 26 -14V14L0 28 -26 14ZM-26 -14L0 0 26 -14M0 0V28M-13 -20L13 -7V3" stroke="#3ee6ff" fill="#0c1210"/><circle cx="13" cy="4" r="3" fill="#3ee6ff" stroke="none"/></g>
+<circle cx="57" cy="187" r="13" fill="none" stroke="#3ee6ff"/><path d="M67 197L81 211" stroke="#3ee6ff" fill="none"/><text x="102" y="193" fill="#3ee6ff" font-size="20" text-anchor="start">Compare spellings</text>
+<text x="614" y="222" fill="#8fa39a" font-size="18" text-anchor="end">Name laser</text>
+
+</g>
+</svg>

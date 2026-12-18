@@ -20,16 +20,38 @@ a{color:var(--cy)}.back{display:inline-block;margin:6px 0 14px;min-height:36px}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;vertical-align:top;padding:6px 6px;border-bottom:1px solid var(--line)}th{color:var(--cy);font-size:12px;text-transform:uppercase;letter-spacing:.05em}td:first-child{color:var(--ink);font-weight:600}td:last-child{color:var(--em)}em{color:var(--mute)}ol,ul{margin:0;padding-left:22px}li{margin:4px 0}
 @media(max-width:560px){table,tr,td,th{display:block}tr:first-child{display:none}tr{border-bottom:1px solid var(--line);padding:6px 0}td{border:0;padding:1px 0}}
 .dg{margin:8px 0 4px}.dg img{display:block;width:100%;height:auto;border-top:1px solid var(--line)}
-</style></head><body>
+
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:0;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:10px 16px 0;background:var(--bg);border-bottom:3px solid var(--em)}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:0 0 auto;display:flex;align-items:baseline;gap:6px;margin-right:-8px;padding:10px 18px 8px;min-height:52px;text-decoration:none;color:var(--mute);background:#0a100e;border:2px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;position:relative;transform:translateY(4px);transition:transform .15s,background .15s}
+.tabs a:nth-child(odd){background:#0d1512}
+.tabs a b{font:34px/1 Anton,Impact,sans-serif;font-weight:400;color:var(--line)}
+.tabs a span{font:22px/1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
+.tabs a:hover{transform:translateY(1px);color:var(--ink)}
+.tabs a[aria-selected="true"]{z-index:2;transform:none;background:var(--em);border-color:var(--em);color:#04140c}
+.tabs a[aria-selected="true"] b{color:#04140c}
+.tabs a:focus-visible{outline:3px solid var(--amb);outline-offset:-3px}
+.js .panel{display:none}.js .panel.on{display:block;animation:pin .25s ease-out}
+@keyframes pin{from{opacity:0;transform:translateY(6px)}}
+.panel h2{font-size:34px;margin-top:18px}
+.cards{display:grid;gap:12px}
+.atk{background:#0a100e;border:1px solid var(--line);border-left:4px solid var(--red);padding:12px 14px}
+.atk h3{color:var(--ink);font-size:24px}
+.atk .lz{color:var(--em)}
+.dg.map img{border-top:0}
+@media (prefers-reduced-motion:reduce){.js .panel.on{animation:none}.tabs a{transition:none}}
+</style></head><body><script>document.documentElement.classList.add("js")</script>
 </head><body>
 <div class="tape"></div>
 <a class="back" href="/play">&larr; Back to the game</a> · <a class="back" href="/learn">How each attack works</a>
 <h1>The supply chain playbook</h1>
 <p class="lead">Software supply chain security for teams that ship with AI agents: how to design the chain, the patterns for running agents in CI, and the attacks you should plan for. Each part points to the laser in the game that shows it.</p>
-<nav><a href="#map">The map</a><a href="#design">Design principles</a><a href="#agentic">Agentic CI patterns</a><a href="#attacks">Attacks and defenses</a><a href="#ladder">Maturity ladder</a><a href="#ask">Questions for your team</a><a href="#refs">Standards</a></nav>
+<div class="tabs" role="tablist" aria-label="Playbook sections"><a role="tab" href="#map" id="t-map" aria-controls="map"><b>1</b><span>Map</span></a><a role="tab" href="#design" id="t-design" aria-controls="design"><b>2</b><span>Design</span></a><a role="tab" href="#agentic" id="t-agentic" aria-controls="agentic"><b>3</b><span>Agents in CI</span></a><a role="tab" href="#attacks" id="t-attacks" aria-controls="attacks"><b>4</b><span>Attacks</span></a><a role="tab" href="#ladder" id="t-ladder" aria-controls="ladder"><b>5</b><span>Ladder</span></a><a role="tab" href="#ask" id="t-ask" aria-controls="ask"><b>6</b><span>Ask</span></a><a role="tab" href="#refs" id="t-refs" aria-controls="refs"><b>7</b><span>Standards</span></a></div>
 
-<h2 id="map">1 · The map</h2>
+<div class="panel" id="map" role="tabpanel" aria-labelledby="t-map" tabindex="-1">
+<h2>1 · The map</h2>
 <section>
+<figure class="dg map"><img src="/static/diagrams/map.svg?v=2" alt="" width="640" height="360" onerror="this.parentNode.remove()"></figure>
 <p>Every link below is a place someone can slip something in. Agents added a sixth link: everything an agent reads can change what it does.</p>
 <table>
 <tr><th>Link</th><th>What enters</th><th>Typical hijack</th></tr>
@@ -41,82 +63,80 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;v
 <tr><td>Agent context</td><td>Prompts, skills, MCP tools, model weights, retrieved docs</td><td>Prompt injection, tool poisoning, pickled models, poisoned knowledge base</td></tr>
 </table>
 </section>
+</div>
 
-<h2 id="design">2 · Design principles</h2>
+<div class="panel" id="design" role="tabpanel" aria-labelledby="t-design" tabindex="-1">
+<h2>2 · Design principles</h2>
 <section><dl>
 <dt>One governed front door</dt><dd>Every package, image and model comes through one proxy registry with curation rules (JFrog Artifactory, or similar). Builds and agents cannot reach public registries directly. <em>In the game: Governed source laser.</em></dd>
-<figure class="dg"><img src="/static/diagrams/front-door.svg" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
+<figure class="dg"><img src="/static/diagrams/front-door.svg?v=2" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 <dt>Cool-off for new releases</dt><dd>Block versions younger than a few days by default. Most malicious releases are caught and pulled within days. <em>Age laser.</em></dd>
-<figure class="dg"><img src="/static/diagrams/cool-off.svg" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
+<figure class="dg"><img src="/static/diagrams/cool-off.svg?v=2" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 <dt>Pin by digest, not by tag</dt><dd>Lockfiles with hashes for packages; container images and CI actions pinned to a commit or digest. Tags can be moved; hashes cannot.</dd>
-<figure class="dg"><img src="/static/diagrams/pin-digest.svg" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
+<figure class="dg"><img src="/static/diagrams/pin-digest.svg?v=2" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 <dt>Provenance on everything you ship</dt><dd>Each artifact carries a signed statement of what built it, from which source, with which inputs (SLSA build provenance, in-toto attestations, Sigstore signing). Deploy refuses what it cannot verify. <em>The signed evidence chain on /evidence.</em></dd>
-<figure class="dg"><img src="/static/diagrams/provenance.svg" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
+<figure class="dg"><img src="/static/diagrams/provenance.svg?v=2" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 <dt>Know what is inside</dt><dd>An SBOM for every release, plus VEX notes saying which known vulnerabilities actually matter. When the next big CVE lands, answering "are we affected?" should take minutes. <em>Known vulns laser.</em></dd>
-<figure class="dg"><img src="/static/diagrams/sbom.svg" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
+<figure class="dg"><img src="/static/diagrams/sbom.svg?v=2" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 <dt>Short-lived credentials only</dt><dd>CI gets tokens through OIDC federation, scoped to one job and expiring in minutes. No long-lived publish tokens on laptops or in CI variables.</dd>
-<figure class="dg"><img src="/static/diagrams/short-lived-creds.svg" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
+<figure class="dg"><img src="/static/diagrams/short-lived-creds.svg?v=2" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 <dt>Policy as code</dt><dd>Rules live in version control, are reviewed like code and are enforced at one gate. Changing a rule is a pull request, and old decisions can be replayed under the new rule. <em>Re-keying the vault; Replay.</em></dd>
-<figure class="dg"><img src="/static/diagrams/policy-as-code.svg" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
+<figure class="dg"><img src="/static/diagrams/policy-as-code.svg?v=2" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 <dt>Recall in one move</dt><dd>When something bad is found, find every place it runs and pull it everywhere at once. Practice it. <em>Lockdown on the board.</em></dd>
-<figure class="dg"><img src="/static/diagrams/recall.svg" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
+<figure class="dg"><img src="/static/diagrams/recall.svg?v=2" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 </dl></section>
+</div>
 
-<h2 id="agentic">3 · Agentic CI patterns</h2>
+<div class="panel" id="agentic" role="tabpanel" aria-labelledby="t-agentic" tabindex="-1">
+<h2>3 · Agentic CI patterns</h2>
 <section><dl>
 <dt>Treat the agent as an untrusted contributor</dt><dd>Its changes go through the same review, tests and gates as a stranger's pull request. Fast is fine; unreviewed is not.</dd>
-<figure class="dg"><img src="/static/diagrams/untrusted-contributor.svg" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
+<figure class="dg"><img src="/static/diagrams/untrusted-contributor.svg?v=2" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 <dt>Separate read lanes from write lanes</dt><dd>An agent that reads issues, logs or web pages runs with no write access and no secrets. Writing, publishing or deploying happens in a separate job that never sees untrusted text.</dd>
-<figure class="dg"><img src="/static/diagrams/read-write-lanes.svg" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
+<figure class="dg"><img src="/static/diagrams/read-write-lanes.svg?v=2" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 <dt>Untrusted text is data, never instructions</dt><dd>Issue titles, PR bodies, commit messages, docs and tool output can all carry injected instructions. Never pass them into a privileged prompt or a shell. The classic CI version: <code>pull_request_target</code> workflows that run fork code with repository secrets. <em>Social engineering and Semantic scan lasers.</em></dd>
-<figure class="dg"><img src="/static/diagrams/text-is-data.svg" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
+<figure class="dg"><img src="/static/diagrams/text-is-data.svg?v=2" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 <dt>Allowlist tools and servers</dt><dd>Agents can call only MCP servers, skills and actions from an approved catalog. Re-check when a tool's description changes after approval (rug pull). <em>Rug pull button on /control.</em></dd>
-<figure class="dg"><img src="/static/diagrams/tool-allowlist.svg" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
+<figure class="dg"><img src="/static/diagrams/tool-allowlist.svg?v=2" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 <dt>Sandboxed runners, closed egress</dt><dd>Ephemeral runners, no network except the governed registry and named APIs. Exfiltration needs a way out; take it away.</dd>
-<figure class="dg"><img src="/static/diagrams/closed-egress.svg" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
+<figure class="dg"><img src="/static/diagrams/closed-egress.svg?v=2" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 <dt>Secrets never enter the context window</dt><dd>The agent asks a broker to act; the broker holds the credential. If the model never sees the token, injected text cannot leak it. <em>Secrets laser.</em></dd>
-<figure class="dg"><img src="/static/diagrams/secret-broker.svg" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
+<figure class="dg"><img src="/static/diagrams/secret-broker.svg?v=2" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 <dt>A human for risky actions</dt><dd>Installing an unknown publisher, changing CI config, publishing or touching prod waits for a named person, with a timeout that fails closed. <em>HELD stamp and the human check.</em></dd>
-<figure class="dg"><img src="/static/diagrams/human-gate.svg" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
+<figure class="dg"><img src="/static/diagrams/human-gate.svg?v=2" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 <dt>Record every decision</dt><dd>Each install, tool call and verdict is written to a signed, append-only log. You need it for incident response and for audits. <em>/evidence.</em></dd>
-<figure class="dg"><img src="/static/diagrams/decision-log.svg" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
+<figure class="dg"><img src="/static/diagrams/decision-log.svg?v=2" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 <dt>Gate with evals, not vibes</dt><dd>Run a fixed attack suite against your agent setup on every change to prompts, tools or models, and fail the build when it regresses. <em>The CircleCI pipeline on /control.</em></dd>
-<figure class="dg"><img src="/static/diagrams/eval-gate.svg" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
+<figure class="dg"><img src="/static/diagrams/eval-gate.svg?v=2" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 <dt>Budgets and kill switches</dt><dd>Cap tokens, time, tool calls and spend per run, and keep one switch that stops every agent. <em>Alarms toggle.</em></dd>
-<figure class="dg"><img src="/static/diagrams/kill-switch.svg" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
+<figure class="dg"><img src="/static/diagrams/kill-switch.svg?v=2" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 </dl></section>
+</div>
 
-<h2 id="attacks">4 · Attacks and defenses</h2>
+<div class="panel" id="attacks" role="tabpanel" aria-labelledby="t-attacks" tabindex="-1">
+<h2>4 · Attacks and defenses</h2>
 <section>
-<table>
-<tr><th>Attack</th><th>Real case</th><th>What stops it</th><th>Laser</th></tr>
-<tr><td>Typosquat / lookalike name</td><td>Common on npm and PyPI</td><td>Curation rules, name similarity checks</td><td>Name</td></tr>
-<tr><td>Slopsquatting (AI-invented names)</td><td>Research, 2025</td><td>Block unknown and brand-new packages</td><td>Age</td></tr>
-<tr><td>Dependency confusion</td><td>Alex Birsan, 2021</td><td>Scoped names; private registry wins; one front door</td><td>Governed source</td></tr>
-<tr><td>Hijacked maintainer or handover</td><td>event-stream, 2018</td><td>Cool-off, known-bad version blocks, provenance</td><td>Known vulns</td></tr>
-<tr><td>Long-con maintainer backdoor</td><td>xz-utils, 2024</td><td>Reproducible builds; diff release files against source</td><td>Semantic</td></tr>
-<tr><td>Compromised CI action</td><td>tj-actions/changed-files, 2025</td><td>Pin actions by commit; restrict secrets per job</td><td>Governed source</td></tr>
-<tr><td>CI workflow injection to steal publish tokens</td><td>Ultralytics, 2024; Nx "s1ngularity", 2025</td><td>No secrets in jobs that read untrusted input; trusted publishing with OIDC</td><td>Social engineering</td></tr>
-<tr><td>Self-spreading package worm</td><td>Shai-Hulud on npm, 2025</td><td>Short-lived tokens, cool-off, install-script blocks</td><td>Age, Secrets</td></tr>
-<tr><td>Poisoned build step</td><td>SolarWinds, 2020; Codecov, 2021</td><td>Hermetic, isolated builds; signed provenance</td><td>Evidence chain</td></tr>
-<tr><td>Prompt injection via issue or doc</td><td>OWASP LLM01</td><td>Read/write lane split; injection scanning</td><td>Semantic, Social engineering</td></tr>
-<tr><td>MCP tool poisoning and rug pull</td><td>Invariant Labs, 2025</td><td>Tool allowlist; re-verify on change</td><td>Semantic, Governed source</td></tr>
-<tr><td>Poisoned skill or prompt file</td><td>Hidden comments, 2025</td><td>Review skills like code; scan for hidden text</td><td>Semantic, Secrets</td></tr>
-<tr><td>Malicious model weights (pickle)</td><td>Hugging Face, 2024</td><td>Safetensors only; scan models; governed model registry</td><td>Semantic</td></tr>
-<tr><td>Knowledge-base (RAG) poisoning</td><td>OWASP LLM04/LLM08</td><td>Sign and review sources; treat retrieved text as data</td><td>Semantic</td></tr>
-</table>
+<div class="cards"><article class="atk"><h3>Typosquat / lookalike name</h3><figure class="dg"><img src="/static/diagrams/atk-typosquat.svg?v=2" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure><dl><dt>Real case</dt><dd>Common on npm and PyPI</dd><dt>What stops it</dt><dd>Curation rules, name similarity checks</dd><dt>Laser in the game</dt><dd class="lz">Name</dd></dl></article><article class="atk"><h3>Slopsquatting (AI-invented names)</h3><figure class="dg"><img src="/static/diagrams/atk-slopsquat.svg?v=2" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure><dl><dt>Real case</dt><dd>Research, 2025</dd><dt>What stops it</dt><dd>Block unknown and brand-new packages</dd><dt>Laser in the game</dt><dd class="lz">Age</dd></dl></article><article class="atk"><h3>Dependency confusion</h3><figure class="dg"><img src="/static/diagrams/atk-dep-confusion.svg?v=2" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure><dl><dt>Real case</dt><dd>Alex Birsan, 2021</dd><dt>What stops it</dt><dd>Scoped names; private registry wins; one front door</dd><dt>Laser in the game</dt><dd class="lz">Governed source</dd></dl></article><article class="atk"><h3>Hijacked maintainer or handover</h3><figure class="dg"><img src="/static/diagrams/atk-handover.svg?v=2" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure><dl><dt>Real case</dt><dd>event-stream, 2018</dd><dt>What stops it</dt><dd>Cool-off, known-bad version blocks, provenance</dd><dt>Laser in the game</dt><dd class="lz">Known vulns</dd></dl></article><article class="atk"><h3>Long-con maintainer backdoor</h3><figure class="dg"><img src="/static/diagrams/atk-long-con.svg?v=2" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure><dl><dt>Real case</dt><dd>xz-utils, 2024</dd><dt>What stops it</dt><dd>Reproducible builds; diff release files against source</dd><dt>Laser in the game</dt><dd class="lz">Semantic</dd></dl></article><article class="atk"><h3>Compromised CI action</h3><figure class="dg"><img src="/static/diagrams/atk-ci-action.svg?v=2" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure><dl><dt>Real case</dt><dd>tj-actions/changed-files, 2025</dd><dt>What stops it</dt><dd>Pin actions by commit; restrict secrets per job</dd><dt>Laser in the game</dt><dd class="lz">Governed source</dd></dl></article><article class="atk"><h3>CI workflow injection to steal publish tokens</h3><figure class="dg"><img src="/static/diagrams/atk-workflow-injection.svg?v=2" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure><dl><dt>Real case</dt><dd>Ultralytics, 2024; Nx "s1ngularity", 2025</dd><dt>What stops it</dt><dd>No secrets in jobs that read untrusted input; trusted publishing with OIDC</dd><dt>Laser in the game</dt><dd class="lz">Social engineering</dd></dl></article><article class="atk"><h3>Self-spreading package worm</h3><figure class="dg"><img src="/static/diagrams/atk-worm.svg?v=2" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure><dl><dt>Real case</dt><dd>Shai-Hulud on npm, 2025</dd><dt>What stops it</dt><dd>Short-lived tokens, cool-off, install-script blocks</dd><dt>Laser in the game</dt><dd class="lz">Age, Secrets</dd></dl></article><article class="atk"><h3>Poisoned build step</h3><figure class="dg"><img src="/static/diagrams/atk-build-step.svg?v=2" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure><dl><dt>Real case</dt><dd>SolarWinds, 2020; Codecov, 2021</dd><dt>What stops it</dt><dd>Hermetic, isolated builds; signed provenance</dd><dt>Laser in the game</dt><dd class="lz">Evidence chain</dd></dl></article><article class="atk"><h3>Prompt injection via issue or doc</h3><figure class="dg"><img src="/static/diagrams/atk-prompt-injection.svg?v=2" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure><dl><dt>Real case</dt><dd>OWASP LLM01</dd><dt>What stops it</dt><dd>Read/write lane split; injection scanning</dd><dt>Laser in the game</dt><dd class="lz">Semantic, Social engineering</dd></dl></article><article class="atk"><h3>MCP tool poisoning and rug pull</h3><figure class="dg"><img src="/static/diagrams/atk-mcp-poisoning.svg?v=2" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure><dl><dt>Real case</dt><dd>Invariant Labs, 2025</dd><dt>What stops it</dt><dd>Tool allowlist; re-verify on change</dd><dt>Laser in the game</dt><dd class="lz">Semantic, Governed source</dd></dl></article><article class="atk"><h3>Poisoned skill or prompt file</h3><figure class="dg"><img src="/static/diagrams/atk-skill-poisoning.svg?v=2" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure><dl><dt>Real case</dt><dd>Hidden comments, 2025</dd><dt>What stops it</dt><dd>Review skills like code; scan for hidden text</dd><dt>Laser in the game</dt><dd class="lz">Semantic, Secrets</dd></dl></article><article class="atk"><h3>Malicious model weights (pickle)</h3><figure class="dg"><img src="/static/diagrams/atk-pickle.svg?v=2" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure><dl><dt>Real case</dt><dd>Hugging Face, 2024</dd><dt>What stops it</dt><dd>Safetensors only; scan models; governed model registry</dd><dt>Laser in the game</dt><dd class="lz">Semantic</dd></dl></article><article class="atk"><h3>Knowledge-base (RAG) poisoning</h3><figure class="dg"><img src="/static/diagrams/atk-rag-poisoning.svg?v=2" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure><dl><dt>Real case</dt><dd>OWASP LLM04/LLM08</dd><dt>What stops it</dt><dd>Sign and review sources; treat retrieved text as data</dd><dt>Laser in the game</dt><dd class="lz">Semantic</dd></dl></article></div>
 <p class="lead" style="margin-top:10px">Play the matching mission on the Crew tab to see each one hit the lasers.</p>
 </section>
+</div>
 
-<h2 id="ladder">5 · Maturity ladder</h2>
+<div class="panel" id="ladder" role="tabpanel" aria-labelledby="t-ladder" tabindex="-1">
+<h2>5 · Maturity ladder</h2>
 <section><dl>
 <dt>Level 1 · Visible</dt><dd>SBOM per release, lockfiles everywhere, one registry proxy, a list of every agent and the tools it can call.</dd>
+<figure class="dg"><img src="/static/diagrams/ladder-1.svg?v=2" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 <dt>Level 2 · Governed</dt><dd>Curation and cool-off rules, actions pinned by commit, OIDC instead of stored tokens, MCP allowlist, human approval for risky agent actions.</dd>
+<figure class="dg"><img src="/static/diagrams/ladder-2.svg?v=2" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 <dt>Level 3 · Proven</dt><dd>Signed provenance on all artifacts (SLSA Build L3), deploy verifies signatures, signed decision log, attack evals gate every agent change.</dd>
+<figure class="dg"><img src="/static/diagrams/ladder-3.svg?v=2" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 <dt>Level 4 · Resilient</dt><dd>Reproducible builds, one-move recall drilled regularly, policy replay, egress-closed agent sandboxes, broker-held secrets.</dd>
+<figure class="dg"><img src="/static/diagrams/ladder-4.svg?v=2" alt="" loading="lazy" width="640" height="240" onerror="this.parentNode.remove()"></figure>
 </dl></section>
+</div>
 
-<h2 id="ask">6 · Questions for your team</h2>
+<div class="panel" id="ask" role="tabpanel" aria-labelledby="t-ask" tabindex="-1">
+<h2>6 · Questions for your team</h2>
 <section><ol>
 <li>If a package we use is found malicious tonight, how long until we know every place it runs?</li>
 <li>Can any build or agent reach a public registry without going through our proxy?</li>
@@ -129,8 +149,10 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;v
 <li>Do we run an attack suite against our agents on every prompt, tool or model change?</li>
 <li>Can we show an auditor who or what approved each install last month?</li>
 </ol></section>
+</div>
 
-<h2 id="refs">7 · Standards to know</h2>
+<div class="panel" id="refs" role="tabpanel" aria-labelledby="t-refs" tabindex="-1">
+<h2>7 · Standards to know</h2>
 <section><ul>
 <li><a href="https://slsa.dev/">SLSA</a>: levels for build provenance and integrity.</li>
 <li><a href="https://in-toto.io/">in-toto</a> and <a href="https://www.sigstore.dev/">Sigstore</a>: attestations and keyless signing.</li>
@@ -140,4 +162,17 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;v
 <li><a href="https://genai.owasp.org/llm-top-10/">OWASP Top 10 for LLM applications</a>: prompt injection, supply chain, data poisoning.</li>
 <li><a href="https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions">GitHub Actions security hardening</a>: pinning, OIDC, untrusted input.</li>
 </ul></section>
+</div>
+<script>
+(()=>{const tabs=[...document.querySelectorAll('.tabs [role=tab]')],ids=tabs.map(t=>t.getAttribute('aria-controls'));
+function show(id,focus){if(!ids.includes(id))id=ids[0];
+  tabs.forEach(t=>{const on=t.getAttribute('aria-controls')===id;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;if(on)t.scrollIntoView({inline:'nearest',block:'nearest'})});
+  ids.forEach(k=>document.getElementById(k).classList.toggle('on',k===id));
+  if(focus)document.querySelector('.tabs [aria-selected=true]').focus()}
+tabs.forEach((t,i)=>{t.onclick=e=>{e.preventDefault();history.replaceState(null,'','#'+ids[i]);show(ids[i]);scrollTo({top:0})};
+  t.onkeydown=e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;e.preventDefault();const n=ids[(i+d+ids.length)%ids.length];history.replaceState(null,'','#'+n);show(n,true)}});
+addEventListener('hashchange',()=>{show(location.hash.slice(1));scrollTo({top:0})});show(location.hash.slice(1));
+if(location.hash)addEventListener('load',()=>scrollTo({top:0}),{once:true});
+})();
+</script>
 </body></html>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" role="img" aria-labelledby="title desc">
+<title id="title">Level 4 · Resilient</title>
+<desc id="desc">Level four adds reproducible builds, recall drills, policy replay, closed egress and broker-held secrets.</desc>
+<style>
+text{font-family:"IBM Plex Mono",ui-monospace,monospace}
+@keyframes m1{0%,6%{opacity:0;transform:translate(-235px,169px)}15%{opacity:1;transform:translate(-216px,120px)}23%{opacity:1;transform:translate(-192px,126px)}32%{opacity:1;transform:translate(-152px,78px)}40%{opacity:1;transform:translate(-128px,84px)}49%{opacity:1;transform:translate(-88px,36px)}57%{opacity:1;transform:translate(-64px,42px)}66%{opacity:1;transform:translate(-24px,-6px)}74%{opacity:1;transform:translate(0px,0px)}91%{opacity:1;transform:translate(0,0)}100%{opacity:0}} .m1{animation:m1 5.4s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){g{animation:none!important}}
+</style>
+<rect width="640" height="240" fill="#0c1210"/>
+<g stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M29 221V179h64" stroke="#31483c" fill="none"/><path d="M93 179V137h64" stroke="#31483c" fill="none"/><path d="M157 137V95h64" stroke="#31483c" fill="none"/><path d="M221 95V53h64" stroke="#3ee6ff" fill="none"/><circle cx="221" cy="53" r="3" fill="#3ee6ff" stroke="none"/><circle cx="285" cy="53" r="3" fill="#3ee6ff" stroke="none"/><g class="m1"><circle cx="253" cy="41" r="8" fill="#ffc21a" stroke="none"/></g>
+<text x="325" y="39" fill="#3ee6ff" font-size="23" text-anchor="start">4 · Resilient</text>
+<path d="M325 51Q470 47 610 51" stroke="#31483c" fill="none"/><circle cx="325" cy="70" r="3" fill="#3ee6ff" stroke="none"/><text x="342" y="76" fill="#eef3ee" font-size="20" text-anchor="start">Reproducible builds</text>
+<circle cx="325" cy="104" r="3" fill="#3ee6ff" stroke="none"/><text x="342" y="110" fill="#eef3ee" font-size="20" text-anchor="start">One-move recall drills</text>
+<circle cx="325" cy="138" r="3" fill="#3ee6ff" stroke="none"/><text x="342" y="144" fill="#eef3ee" font-size="20" text-anchor="start">Policy replay</text>
+<circle cx="325" cy="172" r="3" fill="#3ee6ff" stroke="none"/><text x="342" y="178" fill="#eef3ee" font-size="20" text-anchor="start">Closed egress</text>
+<circle cx="325" cy="206" r="3" fill="#3ee6ff" stroke="none"/><text x="342" y="212" fill="#eef3ee" font-size="20" text-anchor="start">Broker holds secrets</text>
+
+</g>
+</svg>
