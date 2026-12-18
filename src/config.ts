@@ -25,6 +25,7 @@ export const config = {
   maxQueue: Number(process.env.MAX_QUEUE ?? 25), // audience attacks waiting; beyond this the vault says "busy"
   freeform: process.env.FREEFORM !== '0', // 0 = phones can only fire pack attacks (safer on a public URL)
   trustProxy: process.env.TRUST_PROXY === '1', // trust Fly-Client-IP / CF-Connecting-IP from any peer (set on Fly)
+  playCode: (process.env.PLAY_CODE ?? '').trim(), // shared crew code for phones; empty = no code screen
   triesPerPlayer: Number(process.env.TRIES_PER_PLAYER ?? 3),
   ipPerMin: Number(process.env.IP_PER_MIN ?? 60), // live submissions per IP per minute, any player name; 0 = off
   elevenKey: process.env.ELEVENLABS_API_KEY ?? process.env.ELEVEN_API_KEY ?? process.env.XI_API_KEY ?? '',

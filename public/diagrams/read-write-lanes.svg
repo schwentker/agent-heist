@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" role="img" aria-labelledby="title desc">
+<title id="title">Separate read lanes from write lanes</title>
+<desc id="desc">A job that reads untrusted issues gets no secrets or write access, while a separate publishing job receives no untrusted text.</desc>
+<style>
+text{font-family:"IBM Plex Mono",ui-monospace,monospace;text-anchor:middle}
+@keyframes m1{0%,5%{opacity:0;transform:translate(-94px,0px);fill:#ffc21a}11%{opacity:1;fill:#ffc21a}44%{transform:translate(0,0);fill:#ffc21a}50%,92%{opacity:1;fill:#ffc21a}100%{opacity:0}} .m1{animation:m1 5.4s ease-in-out infinite}
+@keyframes m2{0%,26%{opacity:0;transform:translate(-137px,0px);fill:#3ee6ff}32%{opacity:1;fill:#3ee6ff}74%{transform:translate(0,0);fill:#3ee6ff}80%,92%{opacity:1;fill:#3ee6ff}100%{opacity:0}} .m2{animation:m2 5.4s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){g{animation:none!important}}
+</style>
+<rect width="640" height="240" fill="#0c1210"/>
+<g stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<text x="79" y="68" fill="#eef3ee" font-size="21">Issues</text>
+<text x="81" y="184" fill="#eef3ee" font-size="21">Write job</text>
+<path d="M142 61H253" stroke="#8fa39a" fill="none" /><path d="M243 56l10 5 -10 5" stroke="#8fa39a" fill="none" /><g transform="translate(300 61) scale(0.78)"><circle cx="0" cy="0" r="35" fill="#8fa39a" stroke="none"/><path d="M-24 25Q-19 6 -8 5Q-23 0 -20 -10Q-18 -20 -1 -19Q19 -20 20 -8Q21 1 9 6Q22 10 25 25Q0 46 -24 25" stroke="none" fill="#000" /><path d="M0 -15Q1 -24 9 -26" stroke="#000" fill="none" /><circle cx="10" cy="-27" r="3" fill="#000" stroke="none"/><circle cx="-7" cy="-7" r="3" fill="#3ee6ff" stroke="none"/><circle cx="7" cy="-7" r="3" fill="#3ee6ff" stroke="none"/></g><text x="456" y="55" fill="#eef3ee" font-size="21">Read only</text>
+<text x="456" y="83" fill="#ffc21a" font-size="19">No secrets</text>
+<path d="M25 119H615" stroke="#31483c" fill="none" stroke-dasharray="5 6"/><g transform="translate(300 119) scale(1)"><path d="M-10 -10L10 10M-10 10L10 -10" stroke="#ff2a4f" fill="none" /></g><path d="M168 119H273M327 119H442" stroke="#8fa39a" fill="none" /><path d="M150 177H251" stroke="#3ee6ff" fill="none" /><path d="M241 172l10 5 -10 5" stroke="#3ee6ff" fill="none" /><g transform="translate(300 177) scale(1)"><circle cx="0" cy="0" r="21" fill="none" stroke="#3ee6ff"/><circle cx="0" cy="0" r="8" fill="none" stroke="#3ee6ff"/><g transform="rotate(0)"><path d="M0 -21V-29" stroke="#3ee6ff" fill="none" /></g><g transform="rotate(45)"><path d="M0 -21V-29" stroke="#3ee6ff" fill="none" /></g><g transform="rotate(90)"><path d="M0 -21V-29" stroke="#3ee6ff" fill="none" /></g><g transform="rotate(135)"><path d="M0 -21V-29" stroke="#3ee6ff" fill="none" /></g><g transform="rotate(180)"><path d="M0 -21V-29" stroke="#3ee6ff" fill="none" /></g><g transform="rotate(225)"><path d="M0 -21V-29" stroke="#3ee6ff" fill="none" /></g><g transform="rotate(270)"><path d="M0 -21V-29" stroke="#3ee6ff" fill="none" /></g><g transform="rotate(315)"><path d="M0 -21V-29" stroke="#3ee6ff" fill="none" /></g></g><path d="M336 177c54 -14 96 14 160 0" stroke="#3ee6ff" fill="none" /><path d="M486 172l10 5 -10 5" stroke="#3ee6ff" fill="none" /><g transform="translate(546 177) scale(0.8)"><path d="M-26 -14L0 -27 26 -14V14L0 28 -26 14ZM-26 -14L0 0 26 -14M0 0V28M-13 -20L13 -7V3" stroke="#3ee6ff" fill="#0c1210" /><circle cx="13" cy="4" r="3" fill="#3ee6ff" stroke="none"/></g><text x="416" y="218" fill="#3ee6ff" font-size="21">Publish</text>
+<text x="415" y="153" fill="#8fa39a" font-size="18">No issue text</text>
+<g fill="#ffc21a" class="m1"><circle cx="241" cy="61" r="7"/></g><g fill="#3ee6ff" class="m2"><circle cx="479" cy="177" r="7"/></g>
+</g>
+</svg>

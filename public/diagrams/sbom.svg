@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" role="img" aria-labelledby="title desc">
+<title id="title">Know what is inside</title>
+<desc id="desc">A release inventory identifies a component with a known vulnerability and VEX explains whether the release is affected.</desc>
+<style>
+text{font-family:"IBM Plex Mono",ui-monospace,monospace;text-anchor:middle}
+@keyframes m1{0%,1%{opacity:0;transform:translate(-63px,0px);fill:#3ee6ff}7%{opacity:1;fill:#3ee6ff}29%{transform:translate(0,0);fill:#3ee6ff}35%,92%{opacity:1;fill:#3ee6ff}100%{opacity:0}} .m1{animation:m1 5.4s ease-in-out infinite}
+@keyframes m2{0%,48%{opacity:0;transform:translate(-63px,0px);fill:#ffc21a}54%{opacity:1;fill:#ffc21a}78%{transform:translate(0,0);fill:#ffc21a}84%,92%{opacity:1;fill:#ffc21a}100%{opacity:0}} .m2{animation:m2 5.4s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){g{animation:none!important}}
+</style>
+<rect width="640" height="240" fill="#0c1210"/>
+<g stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(77 110) scale(1)"><path d="M-26 -14L0 -27 26 -14V14L0 28 -26 14ZM-26 -14L0 0 26 -14M0 0V28M-13 -20L13 -7V3" stroke="#eef3ee" fill="#0c1210" /><circle cx="13" cy="4" r="3" fill="#eef3ee" stroke="none"/></g><text x="77" y="187" fill="#eef3ee" font-size="21">Release</text>
+<path d="M116 110c30 -14 52 14 87 0" stroke="#3ee6ff" fill="none" /><path d="M193 105l10 5 -10 5" stroke="#3ee6ff" fill="none" /><text x="272" y="41" fill="#eef3ee" font-size="21">SBOM</text>
+<circle cx="231" cy="70" r="6" fill="#8fa39a" stroke="none"/><path d="M247 70h75" stroke="#8fa39a" fill="none" /><circle cx="231" cy="110" r="6" fill="#ff2a4f" stroke="none"/><path d="M247 110h94" stroke="#ff2a4f" fill="none" /><circle cx="231" cy="150" r="6" fill="#8fa39a" stroke="none"/><path d="M247 150h64" stroke="#8fa39a" fill="none" /><text x="282" y="203" fill="#8fa39a" font-size="19">Components</text>
+<g transform="translate(381 110) scale(0.8)"><path d="M-3 -21L2 -6 17 -13 8 -1 22 5 5 6 1 22 -4 7 -18 15 -10 1 -21 -5 -6 -6Z" stroke="none" fill="#ff2a4f" /></g><text x="381" y="70" fill="#ff2a4f" font-size="21">CVE</text>
+<path d="M409 110H489" stroke="#3ee6ff" fill="none" /><path d="M479 105l10 5 -10 5" stroke="#3ee6ff" fill="none" /><g transform="translate(532 110) scale(1)"><path d="M-22 -29H8L22 -15V29H-22ZM8 -29V-15H22M-13 -7H11M-13 1H5M-13 9H11" stroke="#eef3ee" fill="#0c1210" /></g><g transform="translate(555 122) scale(1)"><path d="M12 -22C-35 -26 -30 30 12 22C-6 16 -13 -8 12 -22" stroke="none" fill="#ffc21a" /></g><text x="532" y="52" fill="#ffc21a" font-size="21">VEX</text>
+<text x="525" y="187" fill="#eef3ee" font-size="21">Affected?</text>
+<g fill="#3ee6ff" class="m1"><circle cx="189" cy="110" r="7"/></g><g fill="#ffc21a" class="m2"><circle cx="475" cy="110" r="7"/></g>
+</g>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" role="img" aria-labelledby="title desc">
+<title id="title">Short-lived credentials only</title>
+<desc id="desc">OIDC issues a token scoped to one CI job, and the token expires within minutes.</desc>
+<style>
+text{font-family:"IBM Plex Mono",ui-monospace,monospace;text-anchor:middle}
+@keyframes m1{0%,2%{opacity:0;transform:translate(-103px,0px);fill:#ffc21a}8%{opacity:1;fill:#ffc21a}31%{transform:translate(0,0);fill:#ffc21a}37%,92%{opacity:1;fill:#ffc21a}100%{opacity:0}} .m1{animation:m1 5.4s ease-in-out infinite}
+@keyframes m2{0%,35%{transform:translateX(-177px)}70%,100%{transform:translateX(0)}} .m2{animation:m2 5.4s ease-in-out infinite}
+@keyframes m3{0%,5%{opacity:0}15%,58%{opacity:1}76%,100%{opacity:0}} .m3{animation:m3 5.4s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){g{animation:none!important}}
+</style>
+<rect width="640" height="240" fill="#0c1210"/>
+<g stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<text x="80" y="187" fill="#eef3ee" font-size="21">OIDC</text>
+<text x="302" y="187" fill="#eef3ee" font-size="21">One CI job</text>
+<text x="539" y="187" fill="#8fa39a" font-size="21">Expired</text>
+<circle cx="80" cy="107" r="32" fill="none" stroke="#3ee6ff"/><g transform="translate(80 107) scale(0.81)"><circle cx="-15" cy="0" r="12" fill="none" stroke="#3ee6ff"/><circle cx="-16" cy="0" r="4" fill="#3ee6ff" stroke="none"/><path d="M-3 0H28V10H21V4H13V9H7V0" stroke="#3ee6ff" fill="none" /></g><path d="M124 107H252" stroke="#3ee6ff" fill="none" /><path d="M242 102l10 5 -10 5" stroke="#3ee6ff" fill="none" /><g transform="translate(302 107) scale(1)"><path d="M-26 27V-25H26V27ZM-14 -10L-4 0 -14 10M2 10H13" stroke="#eef3ee" fill="none" /></g><path d="M343 107c47 -18 83 18 138 0" stroke="#8fa39a" fill="none" /><path d="M471 102l10 5 -10 5" stroke="#8fa39a" fill="none" /><text x="412" y="65" fill="#ffc21a" font-size="21">Minutes</text>
+<path d="M366 126v11" stroke="#31483c" fill="none" /><path d="M388 126v6" stroke="#31483c" fill="none" /><path d="M410 126v11" stroke="#31483c" fill="none" /><path d="M432 126v6" stroke="#31483c" fill="none" /><path d="M454 126v11" stroke="#31483c" fill="none" /><circle cx="539" cy="107" r="33" fill="none" stroke="#8fa39a"/><g transform="translate(539 107) scale(0.81)"><circle cx="-15" cy="0" r="12" fill="none" stroke="#8fa39a"/><circle cx="-16" cy="0" r="4" fill="#8fa39a" stroke="none"/><path d="M-3 0H28V10H21V4H13V9H7V0" stroke="#8fa39a" fill="none" /></g><path d="M513 134L565 80" stroke="#eef3ee" fill="none" /><g fill="#ffc21a" class="m1"><circle cx="236" cy="107" r="7"/></g><g opacity="0" class="m3"><g opacity="1"><g class="m2"><g transform="translate(536 107) scale(0.8)"><circle cx="-15" cy="0" r="12" fill="none" stroke="#ffc21a"/><circle cx="-16" cy="0" r="4" fill="#ffc21a" stroke="none"/><path d="M-3 0H28V10H21V4H13V9H7V0" stroke="#ffc21a" fill="none" /></g></g></g></g>
+</g>
+</svg>

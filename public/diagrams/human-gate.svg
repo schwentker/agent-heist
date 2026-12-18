@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" role="img" aria-labelledby="title desc">
+<title id="title">A human for risky actions</title>
+<desc id="desc">A risky request waits for a named reviewer, and only approval permits it to proceed while a timeout blocks it.</desc>
+<style>
+text{font-family:"IBM Plex Mono",ui-monospace,monospace;text-anchor:middle}
+@keyframes m1{0%,3%{opacity:0;transform:translate(-103px,0px);fill:#ffc21a}9%{opacity:1;fill:#ffc21a}26%{transform:translate(0,0);fill:#ffc21a}32%,92%{opacity:1;fill:#ffc21a}100%{opacity:0}} .m1{animation:m1 5.4s ease-in-out infinite}
+@keyframes m2{0%,46%{opacity:0;transform:translate(-71px,0px);fill:#3ee6ff}52%{opacity:1;fill:#3ee6ff}74%{transform:translate(0,0);fill:#3ee6ff}80%,92%{opacity:1;fill:#3ee6ff}100%{opacity:0}} .m2{animation:m2 5.4s ease-in-out infinite}
+@keyframes m3{0%,46%{opacity:0;transform:translate(-87px,0px);fill:#ffc21a}52%{opacity:1;fill:#ffc21a}74%{transform:translate(0,0);fill:#ffc21a}80%,92%{opacity:1;fill:#ff2a4f}100%{opacity:0}} .m3{animation:m3 5.4s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){g{animation:none!important}}
+</style>
+<rect width="640" height="240" fill="#0c1210"/>
+<g stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(84 109) scale(1)"><path d="M-26 -14L0 -27 26 -14V14L0 28 -26 14ZM-26 -14L0 0 26 -14M0 0V28M-13 -20L13 -7V3" stroke="#eef3ee" fill="#0c1210" /><circle cx="13" cy="4" r="3" fill="#eef3ee" stroke="none"/></g><text x="84" y="182" fill="#eef3ee" font-size="21">Publish</text>
+<path d="M124 109H254" stroke="#ffc21a" fill="none" /><path d="M244 104l10 5 -10 5" stroke="#ffc21a" fill="none" /><g transform="translate(304 109) scale(1)"><path d="M-25 25Q-18 1 1 2Q19 2 24 25Z" stroke="none" fill="#ffc21a" /><circle cx="0" cy="-14" r="12" fill="#ffc21a" stroke="none"/><path d="M-5 -15q4 6 10 -1" stroke="#000" fill="none" /></g><text x="304" y="180" fill="#ffc21a" font-size="21">Reviewer</text>
+<text x="187" y="77" fill="#ffc21a" font-size="19">Held</text>
+<path d="M343 109C395 109 386 59 429 59H518" stroke="#3ee6ff" fill="none" /><path d="M508 54l10 5 -10 5" stroke="#3ee6ff" fill="none" /><text x="456" y="36" fill="#3ee6ff" font-size="19">Approved</text>
+<circle cx="563" cy="59" r="19" fill="#0c1210" stroke="#3ee6ff"/><g transform="translate(563 59) scale(1)"><path d="M-11 0q5 2 8 8Q3 -2 13 -11" stroke="#3ee6ff" fill="none" /></g><text x="563" y="112" fill="#eef3ee" font-size="21">Go</text>
+<path d="M343 109Q385 114 412 173H516" stroke="#8fa39a" fill="none" /><path d="M523 151v44" stroke="#ff2a4f" fill="none" /><circle cx="523" cy="151" r="3" fill="#ff2a4f" stroke="none"/><circle cx="523" cy="195" r="3" fill="#ff2a4f" stroke="none"/><text x="458" y="214" fill="#ffc21a" font-size="19">Timeout</text>
+<g transform="translate(564 173) scale(1)"><path d="M-12 -12L12 12M-12 12L12 -12" stroke="#ff2a4f" fill="none" /></g><g fill="#ffc21a" class="m1"><circle cx="240" cy="109" r="7"/></g><g fill="#3ee6ff" class="m2"><circle cx="500" cy="59" r="7"/></g><g fill="#ff2a4f" class="m3"><circle cx="503" cy="173" r="7"/></g>
+</g>
+</svg>
