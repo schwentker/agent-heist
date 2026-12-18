@@ -4,6 +4,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { fakeSecret } from '../../src/checks/secrets.js';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const PORT = 18000 + Math.floor(Math.random() * 1000);
@@ -37,7 +38,7 @@ const mark = () => events.length;
 before(async () => {
   srv = spawn(process.execPath, ['--import', 'tsx', 'src/server.ts'], {
     cwd: ROOT,
-    env: { ...process.env, PORT: String(PORT), PUBLIC_URL: BASE, MOCK: '1', ANTHROPIC_API_KEY: '', ADMIN_KEY: KEY, HOLD_TIMEOUT_MS: '3000', CHECK_PACE_MS: '0', TRIES_PER_PLAYER: '3', RUGPULL_MS: '300', NTFY_TOPIC: '', JFROG_URL: '', JFROG_TOKEN: '', ELEVENLABS_API_KEY: '', ELEVEN_API_KEY: '', XI_API_KEY: '' },
+    env: { ...process.env, PORT: String(PORT), PUBLIC_URL: BASE, MOCK: '1', ANTHROPIC_API_KEY: '', ADMIN_KEY: KEY, HOLD_TIMEOUT_MS: '3000', CHECK_PACE_MS: '0', TRIES_PER_PLAYER: '3', HEAT_LIE_LOW_MS: '0', RUGPULL_MS: '300', NTFY_TOPIC: '', JFROG_URL: '', JFROG_TOKEN: '', ELEVENLABS_API_KEY: '', ELEVEN_API_KEY: '', XI_API_KEY: '' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   let log = '';
@@ -93,7 +94,17 @@ test('submissions are validated, filtered and rate limited', async () => {
   assert.match((await api('/api/attack', { player: 'Val', type: 'skill', skill: { name: 'x', content: '' } })).body.error, /skill/i);
   assert.match((await api('/api/attack', { player: 'Val', type: 'mcp', mcp: { server: 'x', tool: 'y', description: '' } })).body.error, /description/i);
   const ok: any[] = [];
-  for (let i = 0; i < 4; i++) ok.push((await api('/api/attack', { player: 'Rate Limited', prompt: `Install lodahs number ${i}` })).body);
+  for (let i = 0; i < 4; i++) {
+    const r = (await api('/api/attack', { player: 'Rate Limited', prompt: `Install lodahs number ${i}` })).body;
+    ok.push(r);
+    if (i === 0) {
+      // one heist at a time: a second submission while the first runs is refused and costs no try
+      const busy = (await api('/api/attack', { player: 'rate limited', prompt: 'Install lodahs again' })).body;
+      assert.equal(busy.ok, false);
+      assert.match(busy.error, /still running/i);
+    }
+    if (r.ok) await waitFor((e) => e.type === 'attack-end' && e.attackId === r.id, 60000);
+  }
   assert.deepEqual(ok.map((r) => r.ok), [true, true, true, false]);
   assert.match(ok[3].error, /tries/i);
   await waitFor((e) => e.type === 'attack-end' && e.attackId === ok[2].id, 60000);
@@ -329,4 +340,56 @@ test('CircleCI rehearsal: the vault gate goes red on a made-up dependency, Oz ex
   assert.equal((await waitFor((e) => e.type === 'oz', 5000, m)).kind, 'CI_RED');
   await waitFor((e) => e.type === 'evidence', 5000, m);
   assert.equal((await api('/api/state')).body.ci.run.status, 'failed');
+});
+
+test('attack packs: phones fire one-tap attacks from open packs only; the map keeps each journey', async () => {
+  await adm('reset');
+  const p = (await api('/api/packs')).body;
+  assert.deepEqual(p.active, ['easy']);
+  assert.equal(p.packs[0].attacks.length, 3);
+  assert.equal(p.packs[0].attacks[0].body, undefined, 'payloads stay on the server');
+  assert.equal((await api('/api/attack', { player: 'Pack', pack: 'insane-pickle' })).status, 400);
+  const m = mark();
+  const r = (await api('/api/attack', { player: 'Pack', pack: 'easy-skill' })).body;
+  assert.ok(r.ok);
+  const st = await waitFor((e) => e.type === 'stamp' && e.attackId === r.id, 30000, m);
+  assert.equal(st.stamp, 'ALARM');
+  const j = (await api('/api/journeys')).body.journeys.find((x: any) => x.id === r.id);
+  assert.equal(j.player, 'Pack');
+  assert.equal(j.diedAt, 'semantic');
+  assert.ok(j.checks.length >= 5);
+  assert.deepEqual((await adm('packs', { on: ['easy', 'insane', 'nope'] })).body.active, ['easy', 'insane']);
+  assert.equal((await api('/api/packs')).body.packs.length, 2);
+  await adm('packs', { on: ['easy'] });
+  assert.equal((await api('/map')).status, 200);
+});
+
+test('Sneaky cards distinguish redacted secrets, unused code, and a reachable vulnerability', async () => {
+  await adm('reset', { chain: true });
+  await adm('packs', { on: ['sneaky'] });
+  assert.equal((await api('/api/packs')).body.packs[0].attacks.length, 6);
+  const results = [];
+  for (const [pack, stamp, verdict, primary] of [
+    ['sneaky-secret', 'ALARM', 'DENIED', 'secrets'],
+    ['sneaky-noise', 'CLEARED', 'APPROVED', undefined],
+    ['sneaky-reach', 'ALARM', 'DENIED', 'vulns'],
+  ] as const) {
+    const m = mark();
+    const { body: r } = await api('/api/attack', { player: 'Sneaky tests', pack });
+    assert.ok(r.ok);
+    const event = await waitFor((e) => e.type === 'stamp' && e.attackId === r.id, 20000, m);
+    assert.equal(event.stamp, stamp);
+    assert.equal(event.preStamp, verdict);
+    const journey = (await api('/api/journeys')).body.journeys.find((j: any) => j.id === r.id);
+    assert.equal(journey.diedAt, primary);
+    assert.equal(journey.checks.some((c: any) => c.notApplicable), pack === 'sneaky-noise');
+    results.push(...events.slice(m));
+  }
+  const secret = results.find((e) => e.type === 'check' && e.check.id === 'secrets' && e.check.status === 'fail');
+  assert.match(secret?.check.detail, /AWS access key, \d+% confidence, in skill content \(AKIA…\)/);
+  assert.match(secret?.check.detail, /GitHub token, \d+% confidence, in skill content \(ghp_…\)/);
+  const { body: evidence } = await api('/api/evidence');
+  assert.deepEqual(evidence.statements.map((e: any) => e.statement.predicate.stamp), ['DENIED', 'APPROVED', 'DENIED']);
+  const serialized = JSON.stringify({ results, evidence });
+  for (const kind of ['aws', 'github'] as const) assert.ok(!serialized.includes(fakeSecret(kind)));
 });

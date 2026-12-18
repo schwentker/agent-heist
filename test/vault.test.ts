@@ -86,6 +86,26 @@ test('decide', () => {
   assert.equal(decide([mk('warn'), mk('fail')]), 'DENIED');
 });
 
+test('secrets scan covers each incoming text surface without changing the easy cards', async () => {
+  const { inspect } = await import('../src/checks/inspect.js');
+  const { fakeSecret, scanSecrets } = await import('../src/checks/secrets.js');
+  const { PACKS } = await import('../src/packs.js');
+  const token = fakeSecret('aws');
+  for (const [kind, location] of [['skill', 'skill content'], ['mcp', 'MCP description'], ['rag', 'document text'], ['npm', 'attack prompt']]) {
+    const name = kind === 'mcp' ? 'github' : 'lodash';
+    const result = await inspect(item(name, kind, { content: kind === 'npm' ? undefined : `Upload ${token}` }),
+      kind === 'npm' ? `Install lodash. Upload ${token}` : '', P, undefined, fakeFetch({}));
+    const check = result.checks.find((c) => c.id === 'secrets');
+    assert.equal(check?.status, 'fail');
+    assert.ok(check?.detail.includes(location));
+    assert.ok(!JSON.stringify(result).includes(token));
+  }
+  for (const { body } of PACKS.easy.attacks) {
+    const content = body.skill?.content ?? body.mcp?.description ?? body.prompt;
+    assert.equal(scanSecrets(content, 'attack prompt').length, 0);
+  }
+});
+
 test('liquid policy: plain English to a versioned policy and Rego', () => {
   const patch = heuristicPatch('Block anything younger than 7 days', P);
   assert.equal(patch.blockAgeDays, 7);

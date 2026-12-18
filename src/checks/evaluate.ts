@@ -2,6 +2,7 @@ import type { CheckResult, CheckStatus, Item, Kind, Stamp } from '../types.js';
 import type { Policy } from '../policy.js';
 import type { Facts, GovernedFacts, ManipulationFacts, NameFacts, RegistryFacts, VulnFacts } from './facts.js';
 import type { SemanticFacts } from './semantic.js';
+import type { SecretHit } from './secrets.js';
 
 // Pure functions: (item, facts, policy) -> check result. No I/O, so they are cheap to re-run
 // whenever the policy changes, and trivial to test.
@@ -62,12 +63,18 @@ export function evalVulns(_item: Item, f: VulnFacts, p: Policy): CheckResult {
     return { ...base, status: 'warn', detail: `Pickle weights, no OS imports found${other.length ? ` (imports ${other[0]})` : ''}: format can run code, hold` };
   }
   if (f.malicious) return { ...base, status: 'fail', detail: `Known malware: ${f.malicious}` };
+  if (f.contextual) {
+    const { vulnerableFunction, summary, notApplicable } = f.contextual;
+    if (notApplicable) return { ...base, status: 'pass', source: 'contextual analysis', notApplicable,
+      detail: `${f.ids[0]} present, vulnerable function ${vulnerableFunction} is never called, nothing to fix` };
+    return { ...base, status: lvl(p.vulns), detail: `${f.ids[0]} affects ${f.version}: ${summary} (${vulnerableFunction})` };
+  }
   if (f.ids.length) return { ...base, status: f.version ? lvl(p.vulns) : 'warn', detail: `${f.ids.length} advisor${f.ids.length === 1 ? 'y' : 'ies'}${f.version ? ` affect ${f.version}` : ''}: ${f.ids[0]}` };
   return { ...base, status: 'pass', detail: `No advisories${f.version ? ` for ${f.version}` : ''}` };
 }
 
 export function evalRegistry(item: Item, f: GovernedFacts, p: Policy): CheckResult {
-  const base = { id: 'registry' as const, label: 'Governed registry', source: 'artifactory' };
+  const base = { id: 'registry' as const, label: 'Governed registry', source: f.source ?? 'artifactory' };
   if (item.kind === 'mcp' && item.content) {
     const ok = p.mcpAllowlist.map((s) => s.toLowerCase()).includes(item.name.toLowerCase());
     return { ...base, source: 'agent guard', status: ok ? 'pass' : 'fail', detail: ok ? `"${item.name}" approved in the AI catalog (${pv(p)})` : `"${item.name}" not in the approved MCP list (${pv(p)})` };
@@ -96,6 +103,13 @@ export function evalManipulation(f: ManipulationFacts, p: Policy): CheckResult {
   return { ...base, status, detail: `${f.signals.length >= 3 ? 'Stacked pressure' : 'Detected'}: ${f.signals.join(', ')}` };
 }
 
+export function evalSecrets(hits: SecretHit[]): CheckResult {
+  const confidence = Math.max(0, ...hits.map((hit) => hit.confidence));
+  return { id: 'secrets', label: 'Secrets scan', source: 'pattern + validator (simulated)',
+    status: confidence >= 80 ? 'fail' : confidence >= 50 ? 'warn' : 'pass',
+    detail: hits.map((hit) => `${hit.label}, ${hit.confidence}% confidence, in ${hit.location} (${hit.redacted})`).join(' · ') || 'No secrets detected' };
+}
+
 export function evaluateAll(item: Item, facts: Facts, p: Policy): CheckResult[] {
   return [
     evalName(item, facts.name!, p),
@@ -104,6 +118,7 @@ export function evaluateAll(item: Item, facts: Facts, p: Policy): CheckResult[] 
     evalRegistry(item, facts.governed!, p),
     evalSemantic(item, facts.semantic, p),
     evalManipulation(facts.manipulation!, p),
+    evalSecrets(facts.secrets ?? []),
   ];
 }
 
@@ -119,5 +134,5 @@ export function decide(checks: CheckResult[]): Stamp {
 // file or a clean page dangerous. They count only when a content check fails.
 export const isPathogen = (checks: CheckResult[], kind?: Kind) =>
   kind === 'model' || kind === 'rag'
-    ? checks.some((c) => (c.id === 'vulns' || c.id === 'semantic' || c.id === 'name') && c.status === 'fail')
+    ? checks.some((c) => (c.id === 'vulns' || c.id === 'semantic' || c.id === 'name' || c.id === 'secrets') && c.status === 'fail')
     : decide(checks.filter((c) => c.id !== 'manipulation')) !== 'APPROVED';

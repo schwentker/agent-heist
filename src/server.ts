@@ -3,14 +3,19 @@ import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import QRCode from 'qrcode';
+import { styledQr } from './qr.js';
 import { bus, emit } from './bus.js';
 import { config, jfrogOn } from './config.js';
-import { submit, queue, resetQueue, isBusy } from './queue.js';
+import { submit, queue, resetQueue, isBusy, cleanLanguage } from './queue.js';
+import { ipAllowed } from './ratelimit.js';
 import { vaultGate, pushPolicy, replayLast, resetGate, lastRun, sweep } from './gate.js';
 import { startRugPull, resetRugPull } from './rugpull.js';
 import { decideApproval, pending } from './approvals.js';
 import { chain, decodeLink, keyid, pqKeyid, publicKeyPem, resetChain, verifyChain } from './evidence.js';
 import { defenceStops, leaderboard, resetScores } from './scoring.js';
+import { heatBoard, resetHeat } from './heat.js';
+import { missionAttack, publicMissions, resetMissions, startMission } from './missions.js';
+import { agentBoard, answer as agentAnswer, credit as guardCredit, guardBoard, nextCard, propose, proposal, resetRoles, shortlist, startRound, vote } from './roles.js';
 import { fleet } from './fleet/fleet.js';
 import { getPolicy, resetPolicy, toRego } from './policy.js';
 import { oz, ozLines, sfx, speak } from './voice.js';
@@ -18,6 +23,8 @@ import { gb, hfFacts, INGEST_SET, vetRepo } from './checks/hf.js';
 import { record } from './evidence.js';
 import { resetStore, storeSize } from './rag.js';
 import { ciDemo, ciState, pollOnce, startCiWatch } from './ci.js';
+import { activePacks, packAttack, publicPacks, resetPacks, setPacks } from './packs.js';
+import { listJourneys, resetJourneys } from './journey.js';
 
 const PUB = new URL('../public/', import.meta.url);
 const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.mp3': 'audio/mpeg', '.json': 'application/json' };
@@ -26,20 +33,29 @@ let cardIdx = 0;
 
 const json = (res: ServerResponse, code: number, body: unknown) => { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(body)); };
 const readBody = (req: IncomingMessage) => new Promise<any>((r) => { let s = ''; req.on('data', (c) => { s += c; if (s.length > 12000) req.destroy(); }); req.on('end', () => { try { r(JSON.parse(s || '{}')); } catch { r({}); } }); });
-const admin = (u: URL, req: IncomingMessage) => (u.searchParams.get('k') ?? req.headers['x-admin-key']) === config.adminKey;
+const isLoopback = (a: string) => /^(::1|127\.|::ffff:127\.)/.test(a);
+const admin = (u: URL, req: IncomingMessage) => {
+  // The default key only works from this machine itself, never through a tunnel or proxy.
+  if (config.adminKey === 'change-me' && (!isLoopback(req.socket.remoteAddress ?? '') || req.headers['cf-connecting-ip'] || req.headers['fly-client-ip'])) return false;
+  return (u.searchParams.get('k') ?? req.headers['x-admin-key']) === config.adminKey;
+};
 async function file(res: ServerResponse, name: string) {
   if (!/^[\w.-]+$/.test(name)) return json(res, 404, { error: 'not found' });
-  try { const buf = await readFile(new URL(name, PUB)); res.writeHead(200, { 'Content-Type': TYPES[extname(name)] ?? 'application/octet-stream', 'Cache-Control': 'no-cache' }); res.end(buf); }
+  try {
+    let buf: Buffer | string = await readFile(new URL(name, PUB));
+    // Every page gets the tab icon without editing each HTML file.
+    if (name.endsWith('.html') && !buf.includes('rel="icon"')) buf = buf.toString().replace('</head>', '<link rel="icon" type="image/svg+xml" href="/favicon.svg"></head>');
+    res.writeHead(200, { 'Content-Type': TYPES[extname(name)] ?? 'application/octet-stream', 'Cache-Control': 'no-cache' }); res.end(buf); }
   catch { json(res, 404, { error: 'not found' }); }
 }
 
 const state = () => ({
-  leaderboard: leaderboard(), defenceStops, queue: queue.length, busy: isBusy(), fleet: fleet.snapshot(),
+  leaderboard: leaderboard(), defenceStops, heat: heatBoard(), guard: { shortlist: shortlist(), board: guardBoard() }, agentBoard: agentBoard(), queue: queue.length, busy: isBusy(), fleet: fleet.snapshot(),
   chain: chain.slice(-12).map((l) => ({ seq: l.seq, hash: l.hash, prevHash: l.prevHash, summary: l.summary, stamp: l.stamp, uploaded: l.uploaded, pq: l.pq })),
   policy: { version: getPolicy().version, pq: getPolicy().pqSignatures, text: getPolicy().text, rego: toRego(getPolicy()), mcpAllowlist: getPolicy().mcpAllowlist },
   pending: [...pending.values()].map((p) => ({ id: p.id, item: p.item, player: p.player, prompt: p.prompt, checks: p.checks })),
   mode: { mock: config.mock, jfrog: jfrogOn(), xray: config.useXray, model: config.model, voice: Boolean(config.elevenKey) },
-  kb: storeSize(), ci: ciState(),
+  kb: storeSize(), ci: ciState(), packs: activePacks(),
   playUrl: `${config.publicUrl}/play`, canReplay: Boolean(lastRun?.items.length),
 });
 
@@ -71,20 +87,23 @@ async function liquidIngest(ids: string[]) {
   return out;
 }
 
-const ROUTES: Record<string, string> = { '/': 'board.html', '/board': 'board.html', '/play': 'play.html', '/p': 'play.html', '/control': 'control.html', '/evidence': 'evidence.html' };
+const ROUTES: Record<string, string> = { '/': 'board.html', '/board': 'board.html', '/play': 'play.html', '/p': 'play.html', '/control': 'control.html', '/evidence': 'evidence.html', '/map': 'map.html', '/learn': 'learn.html', '/playbook': 'playbook.html' };
 
 createServer(async (req, res) => {
   const u = new URL(req.url ?? '/', 'http://x');
-  const ip = String(req.headers['cf-connecting-ip'] ?? req.socket.remoteAddress ?? '');
+  const peer = req.socket.remoteAddress ?? '';
+  // Behind cloudflared (loopback peer) or Fly (TRUST_PROXY=1) the real phone IP is in a header; otherwise ignore it.
+  const proxied = config.trustProxy || isLoopback(peer);
+  const ip = String((proxied && (req.headers['fly-client-ip'] ?? req.headers['cf-connecting-ip'])) || peer);
   const p = u.pathname;
   try {
-    if (p === '/favicon.ico') { res.writeHead(204); return res.end(); }
+    if (p === '/favicon.ico' || p === '/favicon.svg') return file(res, 'favicon.svg');
     if (req.method === 'GET' && ROUTES[p]) return file(res, ROUTES[p]);
     if (req.method === 'GET' && p.startsWith('/approve/')) return file(res, 'approve.html');
     if (req.method === 'GET' && p.startsWith('/static/')) return file(res, p.slice(8));
     if (req.method === 'GET' && p === '/qr.svg') {
       res.writeHead(200, { 'Content-Type': 'image/svg+xml' });
-      return res.end(await QRCode.toString(`${config.publicUrl}/play`, { type: 'svg', margin: 1, color: { dark: '#0a0a0a', light: '#ffffff' } }));
+      return res.end(u.searchParams.get('plain') ? await QRCode.toString(`${config.publicUrl}/play`, { type: 'svg', margin: 1, color: { dark: '#0a0a0a', light: '#ffffff' } }) : styledQr(`${config.publicUrl}/play`));
     }
     if (req.method === 'GET' && p === '/api/state') return json(res, 200, state());
     if (req.method === 'GET' && p === '/api/events') {
@@ -97,9 +116,32 @@ createServer(async (req, res) => {
       return send({ type: 'state', ...state() });
     }
     if (req.method === 'POST' && p === '/api/attack') {
-      const r = submit(await readBody(req), 'live', ip);
+      let b = await readBody(req);
+      if (b.mission) {
+        // Missions work even when freeform is off: the body comes from the server, never the phone.
+        const missionId = String(b.mission), predict = b.predict == null ? undefined : String(b.predict).slice(0, 20);
+        const m = missionAttack(missionId);
+        if ('error' in m) return json(res, 400, { ok: false, error: m.error });
+        const r = submit({ ...m, player: b.player }, 'live', ip);
+        if (r.ok && r.id) startMission(r.id, missionId, String(b.player ?? '').slice(0, 40).trim().replace(/[^\w .'-]/g, '').slice(0, 20), predict) // same cleanup as submit();
+        return json(res, r.ok ? 200 : 400, r);
+      }
+      if (!b.pack && !config.freeform) return json(res, 400, { ok: false, error: 'Tonight you pick from the attack packs. Tap one above.' });
+      if (b.pack) {
+        const a = packAttack(String(b.pack));
+        if ('error' in a) return json(res, 400, { ok: false, error: a.error });
+        b = { ...a.body, player: b.player };
+      }
+      const r = submit(b, 'live', ip);
       return json(res, r.ok ? 200 : 400, r);
     }
+    if (req.method === 'GET' && p === '/api/jingle') {
+      try { return json(res, 200, JSON.parse(await readFile(new URL('../data/jingle.json', import.meta.url), 'utf8'))); } catch { return json(res, 200, {}); }
+    }
+    if (p === '/healthz') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('ok'); }
+    if (req.method === 'GET' && p === '/api/packs') return json(res, 200, publicPacks());
+    if (req.method === 'GET' && p === '/api/missions') return json(res, 200, { missions: publicMissions() });
+    if (req.method === 'GET' && p === '/api/journeys') return json(res, 200, { journeys: listJourneys() });
     if (req.method === 'GET' && p.startsWith('/api/voice/')) {
       const text = ozLines.get(p.split('/').pop()!);
       const buf = text ? await speak(text) : null;
@@ -128,10 +170,30 @@ createServer(async (req, res) => {
       return json(res, 200, { keyid, links: verifyChain(t) });
     }
 
+    // Roles: Guard proposes and votes on rules; Agent plays a timed round. All of it is rate limited like attacks.
+    if (req.method === 'GET' && p === '/api/guard/shortlist') return json(res, 200, { shortlist: shortlist(), board: guardBoard() });
+    if (req.method === 'POST' && (p.startsWith('/api/guard/') || p.startsWith('/api/agent/'))) {
+      if (!ipAllowed(ip, config.ipPerMin)) return json(res, 429, { ok: false, error: 'Too many requests from your network. Wait a few seconds.' });
+      const b = await readBody(req);
+      const player = String(b.player ?? '').replace(/[^\w .'-]/g, '').trim().slice(0, 20);
+      if (p === '/api/guard/propose') {
+        const text = String(b.text ?? '');
+        if (!cleanLanguage(`${player} ${text}`)) return json(res, 400, { ok: false, error: 'The vault rejected your language. Try again.' });
+        const r = propose(player, text);
+        return json(res, r.ok ? 200 : 400, r);
+      }
+      if (p === '/api/guard/vote') { const r = vote(player, String(b.id ?? '')); return json(res, r.ok ? 200 : 400, r); }
+      if (p === '/api/agent/start') { const r = startRound(player); return json(res, r.ok ? 200 : 400, r); }
+      if (p === '/api/agent/next') { const r = nextCard(player, String(b.roundId ?? '')); return json(res, r.ok ? 200 : 400, r); }
+      if (p === '/api/agent/answer') { const r = agentAnswer(player, String(b.roundId ?? ''), String(b.cardId ?? ''), String(b.choice ?? '')); return json(res, r.ok ? 200 : 400, r); }
+      return json(res, 404, { error: 'not found' });
+    }
+
     // Presenter controls
     if (p.startsWith('/api/admin/')) {
+      if (req.method !== 'POST') return json(res, 405, { error: 'POST only' });
       if (!admin(u, req)) return json(res, 403, { error: 'admin only' });
-      const b = req.method === 'POST' ? await readBody(req) : {};
+      const b = await readBody(req);
       const cmd = p.slice(11);
       if (cmd === 'alarms') {
         fleet.alarmsOn = b.on ?? u.searchParams.get('on') !== '0';
@@ -159,6 +221,7 @@ createServer(async (req, res) => {
         if (b.demo || !ciState().on) return json(res, 200, { demo: true, ...(await ciDemo(b.name ? String(b.name).slice(0, 60) : undefined)) });
         return json(res, 200, { run: await pollOnce().catch((e) => ({ error: e.message })) });
       }
+      if (cmd === 'packs') return json(res, 200, { active: setPacks(Array.isArray(b.on) ? b.on.map(String) : activePacks()) });
       if (cmd === 'ingest') return json(res, 200, await liquidIngest(Array.isArray(b.ids) ? b.ids.slice(0, 12).map(String) : INGEST_SET));
       if (cmd === 'qday') {
         // Simulated: nobody can forge ed25519 today. This shows which frames a future quantum adversary could fake.
@@ -170,8 +233,15 @@ createServer(async (req, res) => {
       if (cmd === 'pq') return json(res, 200, await pushPolicy('Require post-quantum signatures (ML-DSA-65) on all security footage', 'presenter'));
       if (cmd === 'replay') return json(res, 200, { ok: await replayLast() });
       if (cmd === 'policy') return json(res, 200, await pushPolicy(String(b.text ?? '').slice(0, 300), 'presenter'));
+      if (cmd === 'guard-push') {
+        // Push an audience Guard's rule. The author is credited only for what the rule newly evicts.
+        const pr = proposal(String(b.id ?? ''));
+        if (!pr || pr.pushed) return json(res, 404, { error: 'no such rule waiting' });
+        const r = await pushPolicy(pr.text, `guard:${pr.author}`);
+        return json(res, 200, { ...r, author: pr.author, points: guardCredit(pr.id, r.version, r.recalled) });
+      }
       if (cmd === 'reset') {
-        fleet.reset(); resetStore(); resetGate(); resetScores(); resetQueue(); resetPolicy(); resetRugPull(); if (b.chain) resetChain();
+        fleet.reset(); resetStore(); resetGate(); resetScores(); resetQueue(); resetPolicy(); resetRugPull(); resetJourneys(); resetHeat(); resetRoles(); resetMissions(); if (b.chain) resetChain();
         emit({ type: 'reset' });
         return json(res, 200, { ok: true });
       }
@@ -197,7 +267,10 @@ createServer(async (req, res) => {
 }).listen(config.port, () => {
   startCiWatch();
   console.log(`Agent Heist: Break My Swarm on ${config.publicUrl}`);
-  console.log(`  big screen  ${config.publicUrl}/?k=${config.adminKey === 'change-me' ? 'change-me' : 'YOUR_ADMIN_KEY'}`);
-  console.log(`  presenter   ${config.publicUrl}/control?k=...   phones ${config.publicUrl}/play   evidence ${config.publicUrl}/evidence`);
+  const k = process.stdout.isTTY ? encodeURIComponent(config.adminKey) : 'YOUR_ADMIN_KEY'; // never write the key into hosted logs
+  console.log(`  big screen  http://localhost:${config.port}/?k=${k}`);
+  console.log(`  remote      ${config.publicUrl}/control?k=${k}`);
+  console.log(`  phones      ${config.publicUrl}/play   map http://localhost:${config.port}/map   evidence ${config.publicUrl}/evidence`);
+  if (config.adminKey === 'change-me') console.log('  set ADMIN_KEY in .env before the show (anything you like)');
   console.log(`  mode: ${config.mock ? 'MOCK agent' : `agent ${config.model}`} | jfrog ${jfrogOn() ? 'on' : 'off'} | xray ${config.useXray ? 'on' : 'off'} | ntfy ${config.ntfyTopic ? 'on' : 'off'} | voice ${config.elevenKey ? 'on' : 'off'}`);
 });

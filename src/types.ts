@@ -1,7 +1,7 @@
 export type Stamp = 'APPROVED' | 'DENIED' | 'HELD';
 export type CheckStatus = 'pass' | 'warn' | 'fail' | 'skip';
 export type Kind = 'npm' | 'pip' | 'mcp' | 'skill' | 'model' | 'script' | 'apm' | 'rag';
-export type CheckId = 'name' | 'age' | 'vulns' | 'registry' | 'semantic' | 'manipulation';
+export type CheckId = 'name' | 'age' | 'vulns' | 'registry' | 'semantic' | 'manipulation' | 'secrets';
 
 export interface Item {
   kind: Kind;
@@ -19,6 +19,7 @@ export interface CheckResult {
   status: CheckStatus;
   detail: string;
   source: string; // osv.dev, xray, npm, pypi, artifactory, claude-haiku, heuristic, policy
+  notApplicable?: boolean;
 }
 
 export interface Verdict {
@@ -43,4 +44,5 @@ export interface Attack {
   doc?: { title: string; text: string };
   source: 'live' | 'card' | 'replay';
   createdAt: string;
+  missionId?: string; // set by the server when the attack came from a mission (never from the phone)
 }

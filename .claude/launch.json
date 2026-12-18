@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "heist-mock", "runtimeExecutable": "npm", "runtimeArgs": ["run", "mock"], "port": 8788 }
+  ]
+}

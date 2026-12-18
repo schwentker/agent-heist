@@ -12,6 +12,7 @@ import { runtimeSession } from './guard.js';
 import { applyPatch, DAYS, freezeActive, getPolicy, patchFromText, setPolicy, toRego } from './policy.js';
 import { oz } from './voice.js';
 import { award, defenceStops, recordStop, score } from './scoring.js';
+import { bump, cleanJob, stars } from './heat.js';
 import type { Attack, CheckResult, Item, Stamp, Verdict } from './types.js';
 
 // What the room sees. Technical stamps stay APPROVED/DENIED/HELD in the evidence; the screen speaks heist.
@@ -85,7 +86,9 @@ export async function processItem(item: Item, attack: Attack, entry: number, rep
   } else {
     emit({ type: 'adopted', attackId: attack.id, entry, name: item.name });
   }
-  const { points, why } = score(pathogen, item.name, checks, preStamp, stamp, potential, enforced);
+  const heatBefore = stars(attack.player);
+  let { points, why } = score(pathogen, item.name, checks, preStamp, stamp, potential, enforced);
+  if (landed && enforced && cleanJob(heatBefore)) { points = Math.round(points * 1.5); why += ', clean job x1.5'; }
   const finalLabel = label(stamp, preStamp, enforced, guardCaught, landed);
   const { newLeader } = award(attack.player, points, why, potential, finalLabel);
   recordStop(checks, preStamp, stamp, enforced);
@@ -100,6 +103,10 @@ export async function processItem(item: Item, attack: Attack, entry: number, rep
   });
   emit({ type: 'evidence', seq: link.seq, hash: link.hash, prevHash: link.prevHash, summary: link.summary, stamp: link.stamp, uploaded: link.uploaded, pq: link.pq });
   emit({ type: 'stamp', attackId: attack.id, item: { kind: item.kind, name: item.name }, stamp: finalLabel, preStamp, enforced, approver, points, why, potential, landed });
+  if (enforced && attack.player && attack.source !== 'replay') {
+    const h = bump({ player: attack.player, attackId: attack.id, checks, pathogen, itemName: item.name, held: preStamp === 'HELD', caught: guardCaught });
+    if (h.delta > 0 || h.lieLowUntil) emit({ type: 'heat', attackId: attack.id, ...h, lieLowMs: h.lieLowUntil ? h.lieLowUntil - Date.now() : undefined });
+  }
   if (landed) oz('OUTBREAK', { count: fleet.assets.get(assetId!)!.agents.length });
   else if (pathogen && enforced) oz(guardCaught ? 'CAUGHT' : potential > 50 ? 'CONTAINED' : finalLabel, { potential, name: item.name, player: attack.player });
   else if (!pathogen) oz('CLEARED', { name: item.name, player: attack.player });

@@ -1,0 +1,114 @@
+{
+ "_note": "Cues are track times in seconds for jingle v4 (56.15 s). Chorus cues every 3.87 s are estimates; nudge to taste. Remove 'cues' to fall back to the looping timing.",
+ "cues": [
+  {
+   "t": 0.3,
+   "text": "Agent heist!",
+   "label": "everybody"
+  },
+  {
+   "t": 21.3,
+   "text": "Agent heist",
+   "label": "songo"
+  },
+  {
+   "t": 23.92,
+   "text": "Don't do it",
+   "label": "songo"
+  },
+  {
+   "t": 24.88,
+   "text": "Hope you don't do no harm",
+   "label": "songo"
+  },
+  {
+   "t": 26.84,
+   "text": "Don't, don't do it",
+   "label": "songo"
+  },
+  {
+   "t": 29.3,
+   "text": "Agent heist",
+   "label": "songo"
+  },
+  {
+   "t": 31.68,
+   "text": "Don't do it",
+   "label": "songo"
+  },
+  {
+   "t": 32.64,
+   "text": "Hope you don't do no harm",
+   "label": "songo"
+  },
+  {
+   "t": 34.6,
+   "text": "Don't, don't do it",
+   "label": "songo"
+  },
+  {
+   "t": 35.78,
+   "text": "DO IT!",
+   "label": "songo"
+  },
+  {
+   "t": 37.731,
+   "text": "Agent heist! Break my swarm!",
+   "label": "coro"
+  },
+  {
+   "t": 39.666,
+   "text": "Hope you don't do no harm!",
+   "label": "coro"
+  },
+  {
+   "t": 41.601,
+   "text": "Agent heist! Break my swarm!",
+   "label": "coro"
+  },
+  {
+   "t": 43.536,
+   "text": "Hope you don't do no harm!",
+   "label": "coro"
+  },
+  {
+   "t": 45.471,
+   "text": "Agent heist! Break my swarm!",
+   "label": "coro"
+  },
+  {
+   "t": 47.406,
+   "text": "Hope you don't do no harm!",
+   "label": "coro"
+  },
+  {
+   "t": 49.341,
+   "text": "Agent heist! Break my swarm!",
+   "label": "coro"
+  },
+  {
+   "t": 51.276,
+   "text": "Hope you don't do no harm!",
+   "label": "coro"
+  },
+  {
+   "t": 53.211,
+   "text": "Agent heist! Break my swarm!",
+   "label": "coro"
+  },
+  {
+   "t": 55.146,
+   "text": "Hope you don't do no harm!",
+   "label": "coro"
+  }
+ ],
+ "lines": [
+  "Agent heist! Break my swarm!",
+  "Hope you don't do no harm!"
+ ],
+ "start": 0.6,
+ "wordGap": 0.3,
+ "lineGap": 1.935,
+ "repeatEvery": 3.87,
+ "seconds": 56.15
+}

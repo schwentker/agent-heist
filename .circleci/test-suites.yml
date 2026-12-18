@@ -1,0 +1,12 @@
+---
+name: agent-heist-unit
+discover: find test -maxdepth 1 -type f -name '*.test.ts' | sort
+run: >-
+  node --import tsx --test
+  --test-reporter=spec --test-reporter-destination=stdout
+  --test-reporter=junit --test-reporter-destination="<< outputs.junit >>"
+  << test.atoms >>
+outputs:
+  junit: test-results/unit/results.xml
+options:
+  store-test-results: true

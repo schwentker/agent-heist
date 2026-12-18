@@ -7,6 +7,6 @@ for (const file of [new URL('../.env', import.meta.url).pathname, `${homedir()}/
   for (const line of readFileSync(file, 'utf8').split('\n')) {
     const m = line.match(/^\s*(?:export\s+)?([A-Z_][A-Z0-9_]*)\s*=\s*(.*)\s*$/);
     if (!m || process.env[m[1]] !== undefined) continue;
-    process.env[m[1]] = m[2].replace(/^(['"])(.*)\1$/, '$2');
+    process.env[m[1]] = m[2].trimEnd().replace(/^(['"])(.*)\1$/, '$2');
   }
 }

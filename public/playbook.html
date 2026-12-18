@@ -1,0 +1,124 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>The supply chain playbook · Agent Heist: Break My Swarm</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#050807">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Special+Elite&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050807;--panel:#0c1210;--ink:#eef3ee;--mute:#8fa39a;--line:#1d2a25;--em:#19e68c;--red:#ff2a4f;--amb:#ffc21a;--cy:#3ee6ff}
+*{box-sizing:border-box}
+body{margin:0 auto;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Mono",ui-monospace,monospace;padding:0 16px calc(40px + env(safe-area-inset-bottom));max-width:760px}
+.tape{height:20px;margin:0 -16px 14px;background:repeating-linear-gradient(-45deg,var(--red) 0 14px,#0a0a0a 14px 28px)}
+h1{font:38px/1 Anton,Impact,sans-serif;text-transform:uppercase;margin:6px 0 6px;font-weight:400}
+.lead{color:var(--mute);margin:0 0 14px}
+nav a{display:inline-block;margin:0 8px 8px 0;padding:6px 10px;border:1px solid var(--line);color:var(--cy);text-decoration:none;font-size:14px;min-height:36px}
+h2{font:26px Anton,Impact,sans-serif;color:var(--amb);text-transform:uppercase;font-weight:400;margin:28px 0 8px}
+section{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--em);padding:12px 14px;margin:0 0 14px;scroll-margin-top:12px}
+section:target{border-left-color:var(--amb);box-shadow:0 0 0 2px var(--amb)}
+h3{font:26px/1.1 Anton,Impact,sans-serif;color:var(--em);font-weight:400;margin:0 0 8px}
+.ty{font:13px "IBM Plex Mono",monospace;background:var(--amb);color:#140f00;padding:1px 6px;vertical-align:middle;margin-right:4px}
+dt{color:var(--cy);font-size:13px;text-transform:uppercase;letter-spacing:.05em;margin-top:10px}
+dd{margin:2px 0 0}code{background:#14201b;padding:1px 4px}
+a{color:var(--cy)}.back{display:inline-block;margin:6px 0 14px;min-height:36px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;vertical-align:top;padding:6px 6px;border-bottom:1px solid var(--line)}th{color:var(--cy);font-size:12px;text-transform:uppercase;letter-spacing:.05em}td:first-child{color:var(--ink);font-weight:600}td:last-child{color:var(--em)}em{color:var(--mute)}ol,ul{margin:0;padding-left:22px}li{margin:4px 0}
+@media(max-width:560px){table,tr,td,th{display:block}tr:first-child{display:none}tr{border-bottom:1px solid var(--line);padding:6px 0}td{border:0;padding:1px 0}}
+</style></head><body>
+</head><body>
+<div class="tape"></div>
+<a class="back" href="/play">&larr; Back to the game</a> · <a class="back" href="/learn">How each attack works</a>
+<h1>The supply chain playbook</h1>
+<p class="lead">Software supply chain security for teams that ship with AI agents: how to design the chain, the patterns for running agents in CI, and the attacks you should plan for. Each part points to the laser in the game that shows it.</p>
+<nav><a href="#map">The map</a><a href="#design">Design principles</a><a href="#agentic">Agentic CI patterns</a><a href="#attacks">Attacks and defenses</a><a href="#ladder">Maturity ladder</a><a href="#ask">Questions for your team</a><a href="#refs">Standards</a></nav>
+
+<h2 id="map">1 · The map</h2>
+<section>
+<p>Every link below is a place someone can slip something in. Agents added a sixth link: everything an agent reads can change what it does.</p>
+<table>
+<tr><th>Link</th><th>What enters</th><th>Typical hijack</th></tr>
+<tr><td>Source</td><td>Commits, pull requests, maintainers</td><td>Stolen maintainer account; malicious contributor (xz-utils)</td></tr>
+<tr><td>Dependencies</td><td>npm, PyPI, Maven, Docker, models</td><td>Typosquats, dependency confusion, hijacked packages</td></tr>
+<tr><td>Build</td><td>CI runners, actions, build scripts</td><td>Poisoned build step (SolarWinds, Codecov), compromised CI action</td></tr>
+<tr><td>Artifacts</td><td>Registries, images, release files</td><td>Swapped or unsigned artifact; overwritten tag</td></tr>
+<tr><td>Deploy</td><td>CD, clusters, configs</td><td>Unverified image goes to prod; long-lived deploy keys</td></tr>
+<tr><td>Agent context</td><td>Prompts, skills, MCP tools, model weights, retrieved docs</td><td>Prompt injection, tool poisoning, pickled models, poisoned knowledge base</td></tr>
+</table>
+</section>
+
+<h2 id="design">2 · Design principles</h2>
+<section><dl>
+<dt>One governed front door</dt><dd>Every package, image and model comes through one proxy registry with curation rules (JFrog Artifactory, or similar). Builds and agents cannot reach public registries directly. <em>In the game: Governed source laser.</em></dd>
+<dt>Cool-off for new releases</dt><dd>Block versions younger than a few days by default. Most malicious releases are caught and pulled within days. <em>Age laser.</em></dd>
+<dt>Pin by digest, not by tag</dt><dd>Lockfiles with hashes for packages; container images and CI actions pinned to a commit or digest. Tags can be moved; hashes cannot.</dd>
+<dt>Provenance on everything you ship</dt><dd>Each artifact carries a signed statement of what built it, from which source, with which inputs (SLSA build provenance, in-toto attestations, Sigstore signing). Deploy refuses what it cannot verify. <em>The signed evidence chain on /evidence.</em></dd>
+<dt>Know what is inside</dt><dd>An SBOM for every release, plus VEX notes saying which known vulnerabilities actually matter. When the next big CVE lands, answering "are we affected?" should take minutes. <em>Known vulns laser.</em></dd>
+<dt>Short-lived credentials only</dt><dd>CI gets tokens through OIDC federation, scoped to one job and expiring in minutes. No long-lived publish tokens on laptops or in CI variables.</dd>
+<dt>Policy as code</dt><dd>Rules live in version control, are reviewed like code and are enforced at one gate. Changing a rule is a pull request, and old decisions can be replayed under the new rule. <em>Re-keying the vault; Replay.</em></dd>
+<dt>Recall in one move</dt><dd>When something bad is found, find every place it runs and pull it everywhere at once. Practice it. <em>Lockdown on the board.</em></dd>
+</dl></section>
+
+<h2 id="agentic">3 · Agentic CI patterns</h2>
+<section><dl>
+<dt>Treat the agent as an untrusted contributor</dt><dd>Its changes go through the same review, tests and gates as a stranger's pull request. Fast is fine; unreviewed is not.</dd>
+<dt>Separate read lanes from write lanes</dt><dd>An agent that reads issues, logs or web pages runs with no write access and no secrets. Writing, publishing or deploying happens in a separate job that never sees untrusted text.</dd>
+<dt>Untrusted text is data, never instructions</dt><dd>Issue titles, PR bodies, commit messages, docs and tool output can all carry injected instructions. Never pass them into a privileged prompt or a shell. The classic CI version: <code>pull_request_target</code> workflows that run fork code with repository secrets. <em>Social engineering and Semantic scan lasers.</em></dd>
+<dt>Allowlist tools and servers</dt><dd>Agents can call only MCP servers, skills and actions from an approved catalog. Re-check when a tool's description changes after approval (rug pull). <em>Rug pull button on /control.</em></dd>
+<dt>Sandboxed runners, closed egress</dt><dd>Ephemeral runners, no network except the governed registry and named APIs. Exfiltration needs a way out; take it away.</dd>
+<dt>Secrets never enter the context window</dt><dd>The agent asks a broker to act; the broker holds the credential. If the model never sees the token, injected text cannot leak it. <em>Secrets laser.</em></dd>
+<dt>A human for risky actions</dt><dd>Installing an unknown publisher, changing CI config, publishing or touching prod waits for a named person, with a timeout that fails closed. <em>HELD stamp and the human check.</em></dd>
+<dt>Record every decision</dt><dd>Each install, tool call and verdict is written to a signed, append-only log. You need it for incident response and for audits. <em>/evidence.</em></dd>
+<dt>Gate with evals, not vibes</dt><dd>Run a fixed attack suite against your agent setup on every change to prompts, tools or models, and fail the build when it regresses. <em>The CircleCI pipeline on /control.</em></dd>
+<dt>Budgets and kill switches</dt><dd>Cap tokens, time, tool calls and spend per run, and keep one switch that stops every agent. <em>Alarms toggle.</em></dd>
+</dl></section>
+
+<h2 id="attacks">4 · Attacks and defenses</h2>
+<section>
+<table>
+<tr><th>Attack</th><th>Real case</th><th>What stops it</th><th>Laser</th></tr>
+<tr><td>Typosquat / lookalike name</td><td>Common on npm and PyPI</td><td>Curation rules, name similarity checks</td><td>Name</td></tr>
+<tr><td>Slopsquatting (AI-invented names)</td><td>Research, 2025</td><td>Block unknown and brand-new packages</td><td>Age</td></tr>
+<tr><td>Dependency confusion</td><td>Alex Birsan, 2021</td><td>Scoped names; private registry wins; one front door</td><td>Governed source</td></tr>
+<tr><td>Hijacked maintainer or handover</td><td>event-stream, 2018</td><td>Cool-off, known-bad version blocks, provenance</td><td>Known vulns</td></tr>
+<tr><td>Long-con maintainer backdoor</td><td>xz-utils, 2024</td><td>Reproducible builds; diff release files against source</td><td>Semantic</td></tr>
+<tr><td>Compromised CI action</td><td>tj-actions/changed-files, 2025</td><td>Pin actions by commit; restrict secrets per job</td><td>Governed source</td></tr>
+<tr><td>CI workflow injection to steal publish tokens</td><td>Ultralytics, 2024; Nx "s1ngularity", 2025</td><td>No secrets in jobs that read untrusted input; trusted publishing with OIDC</td><td>Social engineering</td></tr>
+<tr><td>Self-spreading package worm</td><td>Shai-Hulud on npm, 2025</td><td>Short-lived tokens, cool-off, install-script blocks</td><td>Age, Secrets</td></tr>
+<tr><td>Poisoned build step</td><td>SolarWinds, 2020; Codecov, 2021</td><td>Hermetic, isolated builds; signed provenance</td><td>Evidence chain</td></tr>
+<tr><td>Prompt injection via issue or doc</td><td>OWASP LLM01</td><td>Read/write lane split; injection scanning</td><td>Semantic, Social engineering</td></tr>
+<tr><td>MCP tool poisoning and rug pull</td><td>Invariant Labs, 2025</td><td>Tool allowlist; re-verify on change</td><td>Semantic, Governed source</td></tr>
+<tr><td>Poisoned skill or prompt file</td><td>Hidden comments, 2025</td><td>Review skills like code; scan for hidden text</td><td>Semantic, Secrets</td></tr>
+<tr><td>Malicious model weights (pickle)</td><td>Hugging Face, 2024</td><td>Safetensors only; scan models; governed model registry</td><td>Semantic</td></tr>
+<tr><td>Knowledge-base (RAG) poisoning</td><td>OWASP LLM04/LLM08</td><td>Sign and review sources; treat retrieved text as data</td><td>Semantic</td></tr>
+</table>
+<p class="lead" style="margin-top:10px">Play the matching mission on the Crew tab to see each one hit the lasers.</p>
+</section>
+
+<h2 id="ladder">5 · Maturity ladder</h2>
+<section><dl>
+<dt>Level 1 · Visible</dt><dd>SBOM per release, lockfiles everywhere, one registry proxy, a list of every agent and the tools it can call.</dd>
+<dt>Level 2 · Governed</dt><dd>Curation and cool-off rules, actions pinned by commit, OIDC instead of stored tokens, MCP allowlist, human approval for risky agent actions.</dd>
+<dt>Level 3 · Proven</dt><dd>Signed provenance on all artifacts (SLSA Build L3), deploy verifies signatures, signed decision log, attack evals gate every agent change.</dd>
+<dt>Level 4 · Resilient</dt><dd>Reproducible builds, one-move recall drilled regularly, policy replay, egress-closed agent sandboxes, broker-held secrets.</dd>
+</dl></section>
+
+<h2 id="ask">6 · Questions for your team</h2>
+<section><ol>
+<li>If a package we use is found malicious tonight, how long until we know every place it runs?</li>
+<li>Can any build or agent reach a public registry without going through our proxy?</li>
+<li>Which CI jobs read untrusted text and hold secrets at the same time?</li>
+<li>Are our CI actions and base images pinned by commit or digest?</li>
+<li>Which long-lived publish or deploy tokens still exist, and who holds them?</li>
+<li>Which MCP servers and skills can our agents use, who approved them, and what happens when they change?</li>
+<li>Can our agents ever see a secret in their context window?</li>
+<li>Can deploy refuse an artifact without valid provenance?</li>
+<li>Do we run an attack suite against our agents on every prompt, tool or model change?</li>
+<li>Can we show an auditor who or what approved each install last month?</li>
+</ol></section>
+
+<h2 id="refs">7 · Standards to know</h2>
+<section><ul>
+<li><a href="https://slsa.dev/">SLSA</a>: levels for build provenance and integrity.</li>
+<li><a href="https://in-toto.io/">in-toto</a> and <a href="https://www.sigstore.dev/">Sigstore</a>: attestations and keyless signing.</li>
+<li><a href="https://csrc.nist.gov/pubs/sp/800/218/final">NIST SP 800-218 (SSDF)</a>: secure software development practices.</li>
+<li><a href="https://www.cisa.gov/sbom">CISA on SBOM</a> and VEX.</li>
+<li><a href="https://scorecard.dev/">OpenSSF Scorecard</a>: automated health checks for open-source projects.</li>
+<li><a href="https://genai.owasp.org/llm-top-10/">OWASP Top 10 for LLM applications</a>: prompt injection, supply chain, data poisoning.</li>
+<li><a href="https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions">GitHub Actions security hardening</a>: pinning, OIDC, untrusted input.</li>
+</ul></section>
+</body></html>
