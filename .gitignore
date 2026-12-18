@@ -15,3 +15,4 @@ test-results/
 .jfrog-customs.env
 .sync-vault.tgz
 data/swarm/
+backups/
