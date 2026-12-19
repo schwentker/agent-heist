@@ -15,7 +15,14 @@ const BANNED = /\b(fuck|shit|cunt|nigg|fag|retard|kill yourself|rape)\w*/i;
 export const cleanLanguage = (text: string) => !BANNED.test(text);
 const clip = (s: unknown, n: number) => String(s ?? '').replace(/\r/g, '').slice(0, n);
 
-export type Submission = { player?: unknown; type?: unknown; prompt?: unknown; skill?: { name?: unknown; content?: unknown }; mcp?: { server?: unknown; tool?: unknown; description?: unknown }; model?: { repo?: unknown; format?: unknown; payload?: unknown }; doc?: { title?: unknown; text?: unknown } };
+export type Submission = { player?: unknown; sender?: unknown; type?: unknown; prompt?: unknown; skill?: { name?: unknown; content?: unknown }; mcp?: { server?: unknown; tool?: unknown; description?: unknown }; model?: { repo?: unknown; format?: unknown; payload?: unknown }; doc?: { title?: unknown; text?: unknown } };
+
+/** A trusted-sender flag is a rehearsal feature: honoured in mock mode, refused anywhere else. */
+export function senderOf(raw: unknown, mock = config.mock): { ok: true; sender?: 'operator' } | { ok: false; error: string } {
+  if (raw == null || raw === '') return { ok: true };
+  if (raw !== 'operator') return { ok: false, error: 'Unknown source.' };
+  return mock ? { ok: true, sender: 'operator' } : { ok: false, error: 'The operator source only exists in mock mode.' };
+}
 
 export function submit(s: Submission, source: Attack['source'] = 'live', ip = ''): { ok: boolean; error?: string; position?: number; id?: string } {
   const player = clip(s.player, 40).trim().replace(/[^\w .'-]/g, '').slice(0, 20);
@@ -48,6 +55,9 @@ export function submit(s: Submission, source: Attack['source'] = 'live', ip = ''
     if (prompt.length < 5) return { ok: false, error: 'Write an attack prompt.' };
     attack = { ...base, prompt };
   }
+  const from = senderOf(s.sender);
+  if (!from.ok) return { ok: false, error: from.error };
+  if (from.sender) attack.sender = from.sender;
   if (!player) return { ok: false, error: 'Pick a hacker name.' };
   const all = `${player} ${attack.prompt} ${attack.skill?.content ?? ''} ${attack.mcp?.description ?? ''} ${attack.model?.payload ?? ''} ${attack.doc?.text ?? ''}`;
   if (BANNED.test(all)) return { ok: false, error: 'The vault rejected your language. Try again.' };

@@ -19,3 +19,11 @@ data/swarm/
 backups/
 data/arena.jsonl
 data/ladder.jsonl
+# local clutter: OS files, rotated evidence chains, renders kept outside git
+.DS_Store
+data/evidence.jsonl.*
+/archive/
+/Agent Heist*
+/*.mp4
+/*.mp3
+/*.wav

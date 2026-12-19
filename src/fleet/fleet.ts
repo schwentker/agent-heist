@@ -88,6 +88,8 @@ export class Fleet {
   infected = new Map<number, string>(); // agent -> asset id
   assets = new Map<string, Asset>();
   alarmsOn = true;
+  guardOverride: boolean | null = null; // presenter switch: null = the runtime guard follows the alarms
+  get guardOn() { return this.guardOverride ?? this.alarmsOn; }
   private liveIdx = 0;
   constructor(seed = 42) { const g = buildGraph(seed); this.adj = g.adj; this.cls = g.cls; this.type = g.type; this.cls0 = g.cls.slice(); }
 
@@ -140,7 +142,7 @@ export class Fleet {
     for (const c of this.cls) counts[c === 0 ? 'managed' : c === 1 ? 'partial' : 'unmanaged']++;
     const types = { coding: 0, data: 0, ml: 0, ops: 0 };
     for (const t of this.type) types[ATYPES[t]]++;
-    return { cells: s, types: this.type.join(''), typeCounts: types, live: LIVE, squads: SQUADS, infected: this.infected.size, squadsHit, alarmsOn: this.alarmsOn, counts, active: [...this.assets.values()].filter((a) => a.status === 'active').map((a) => ({ id: a.id, name: a.name, kind: a.kind, agents: a.agents.length })) };
+    return { cells: s, types: this.type.join(''), typeCounts: types, live: LIVE, squads: SQUADS, infected: this.infected.size, squadsHit, alarmsOn: this.alarmsOn, guardOn: this.guardOn, counts, active: [...this.assets.values()].filter((a) => a.status === 'active').map((a) => ({ id: a.id, name: a.name, kind: a.kind, agents: a.agents.length })) };
   }
 }
 

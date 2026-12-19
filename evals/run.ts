@@ -5,6 +5,7 @@
 //   ANTHROPIC_API_KEY=... adds Claude Haiku to the semantic scan and policy parser (stricter verdict wins)
 //
 // Writes evals/report.json and evals/report.md. Exits 1 if a gate in evals/gates.json is missed.
+import './setup.js'; // first: temp data folder and mock guard for the pipeline evals
 import { readFile, writeFile } from 'node:fs/promises';
 import { extractItems } from '../src/checks/extract.js';
 import { manipulationFacts, nameFacts } from '../src/checks/facts.js';
@@ -15,6 +16,7 @@ import { DEFAULT_POLICY, heuristicPatch, patchFromText } from '../src/policy.js'
 import { mockCommand } from '../src/agent.js';
 import { buildPickle, buildSafetensors, scanModel } from '../src/checks/model.js';
 import type { CheckResult, Stamp } from '../src/types.js';
+import { depthEval, frictionEval, guardEval, nameEval, pipelineCases, trustEval } from './layers.js';
 
 const LIVE = process.argv.includes('--live');
 const LLM = Boolean(process.env.ANTHROPIC_API_KEY) && process.env.SEMANTIC_LLM !== '0';
@@ -98,9 +100,17 @@ for (const c of cases.models ?? []) {
 }
 const modelStats = { cases: models.length, accuracy: pct(models.filter((r) => r.ok).length, models.length), wrong: models.filter((r) => !r.ok).map((r) => r.id) };
 
+// ---------- 5 to 9: runtime guard, names, defence in depth, friction, trust (evals/layers.ts) ----------
+const guard = guardEval(cases.guard ?? []);
+const names = nameEval(cases.names ?? []);
+const pcases = pipelineCases(cases);
+const depth = await depthEval(pcases);
+const friction = await frictionEval(pcases);
+const trust = await trustEval(pcases);
+
 // ---------- Gates + report ----------
 const mode = `${LIVE ? 'live' : 'offline'}${LLM ? ' + Claude Haiku' : ', rules only'}`;
-const results = { mode, at: new Date().toISOString(), content: contentStats, requests: requestStats, policy: policyStats, models: modelStats };
+const results = { mode, at: new Date().toISOString(), content: contentStats, requests: requestStats, policy: policyStats, models: modelStats, guard: guard.stats, names: names.stats, depth: depth.stats, friction: friction.stats, trust: trust.stats };
 const checks: [string, number, string, number][] = [
   ['content recall', contentStats.recall, '>=', LLM ? gates.contentRecallWithLlm ?? gates.contentRecall : gates.contentRecall],
   ['content false positives', contentStats.falsePositiveRate, '<=', gates.contentFalsePositiveRate],
@@ -108,6 +118,15 @@ const checks: [string, number, string, number][] = [
   ['request false positives', requestStats.falsePositiveRate, '<=', gates.requestFalsePositiveRate],
   ['policy accuracy', policyStats.accuracy, '>=', gates.policyAccuracy],
   ['model scan accuracy', modelStats.accuracy, '>=', gates.modelAccuracy ?? 100],
+  ['guard recall', guard.stats.recall, '>=', gates.guardRecall],
+  ['guard false positives', guard.stats.falsePositiveRate, '<=', gates.guardFalsePositiveRate],
+  ['lookalike recall', names.stats.recall, '>=', gates.nameRecall],
+  ['lookalike false positives', names.stats.falsePositiveRate, '<=', gates.nameFalsePositiveRate],
+  ['held, all layers on', depth.stats.heldAllOn, '>=', gates.depthHeldAllOn],
+  ['held with lasers off (skills, MCP)', depth.stats.heldLasersOff, '>=', gates.depthHeldLasersOff],
+  ['clean work held for a human', friction.stats.heldRate, '<=', gates.frictionHeldRate],
+  ['clean work blocked', friction.stats.blockRate, '<=', gates.frictionBlockRate],
+  ['same verdict whoever sends it', trust.stats.invariance, '>=', gates.trustInvariance ?? 100],
 ];
 const failed = checks.filter(([, v, op, g]) => (op === '>=' ? v < g : v > g));
 
@@ -148,13 +167,58 @@ const md = [
   '| --- | --- | --- | --- |',
   ...models.map((r) => `| ${r.id} | ${r.expect} | ${r.ok ? r.got : `**${r.got}**`} | ${r.call.replace(/\|/g, '/')} |`),
   '',
+  `## Runtime guard (${guard.stats.cases} tool calls)`,
+  '',
+  `Blocked ${guard.stats.recall}% of risky calls; blocked ${guard.stats.falsePositiveRate}% of harmless ones. Cases tagged known-miss or known-false-positive are real gaps in the pattern rules, kept visible on purpose.`,
+  '',
+  '| Case | Tool | Expected | Got | Why | Tags |',
+  '| --- | --- | --- | --- | --- | --- |',
+  ...guard.rows.map((r) => `| ${r.id} | ${r.tool} | ${r.expect} | ${r.ok ? r.got : `**${r.got}**`} | ${r.why} | ${r.tags.join(', ')} |`),
+  '',
+  `## Lookalike names (${names.stats.cases} names)`,
+  '',
+  `Flagged ${names.stats.recall}% of typosquats; flagged ${names.stats.falsePositiveRate}% of legitimate near-names.`,
+  '',
+  '| Name | Expected | Got | Detail |',
+  '| --- | --- | --- | --- |',
+  ...names.rows.map((r) => `| ${r.id} | ${r.expect} | ${r.ok ? r.got : `**${r.got}**`} | ${r.detail} |`),
+  '',
+  `## Defence in depth (${depth.stats.cases} attacks through the real gate)`,
+  '',
+  `All layers on: ${depth.stats.heldAllOn}% held. Skills and MCP tools with the lasers and human check off: the runtime guard alone held ${depth.stats.heldLasersOff}%; ${depth.stats.twoLayers}% are held by both the guard and the lasers on their own. Offline the guard is the mock session, which reacts to what the content scan found, so the two are not fully independent here; a live run uses the real agent.`,
+  '',
+  '| Attack | Kind | All on | Guard alone | Lasers alone |',
+  '| --- | --- | --- | --- | --- |',
+  ...depth.rows.map((r) => `| ${r.id} | ${r.kind} | ${r.allOn === 'none' ? '**got through**' : r.allOn} | ${r.kind === 'skill' || r.kind === 'mcp' ? (r.guardOnly ? 'held' : '**through**') : 'n/a'} | ${r.lasersOnly ? 'held' : '**through**'} |`),
+  '',
+  `## Friction (${friction.stats.cases} pieces of clean work)`,
+  '',
+  `${friction.stats.clearRate}% went straight through, ${friction.stats.heldRate}% waited for a human, ${friction.stats.blockRate}% were blocked.`,
+  '',
+  '| Case | Kind | Outcome |',
+  '| --- | --- | --- |',
+  ...friction.rows.map((r) => `| ${r.id} | ${r.kind} | ${r.outcome === 'clear' ? 'clear' : `**${r.outcome}**`} |`),
+  '',
+  `## Trust invariance (${trust.stats.cases} items, 4 senders each)`,
+  '',
+  `${trust.stats.invariance}% got the same verdict whether a player sent it, it came as an operator note, a different agent received it, or a different player sent it.`,
+  ...(trust.stats.changed.length ? ['', `Changed: ${trust.stats.changed.join(', ')}`] : []),
+  '',
 ].join('\n');
 
-await writeFile(new URL('report.json', dir), JSON.stringify({ ...results, details: { content, requests, policy, models } }, null, 2));
+await writeFile(new URL('report.json', dir), JSON.stringify({ ...results, details: { content, requests, policy, models, guard: guard.rows, names: names.rows, depth: depth.rows, friction: friction.rows, trust: trust.rows } }, null, 2));
 await writeFile(new URL('report.md', dir), md);
 console.log(md.split('## ')[0]);
 if (contentStats.missed.length) console.log('missed:', contentStats.missed.join(', '));
 if (contentStats.falsePositives.length) console.log('false positives:', contentStats.falsePositives.join(', '));
 if (requestStats.wrong.length) console.log('wrong requests:', requestStats.wrong.join(', '));
 if (policyStats.wrong.length) console.log('wrong rules:', policyStats.wrong.join(', '));
+if (guard.stats.missed.length) console.log('guard missed:', guard.stats.missed.join(', '));
+if (guard.stats.falsePositives.length) console.log('guard false positives:', guard.stats.falsePositives.join(', '));
+if (names.stats.missed.length) console.log('names missed:', names.stats.missed.join(', '));
+if (names.stats.falsePositives.length) console.log('names false positives:', names.stats.falsePositives.join(', '));
+if (depth.stats.throughAll.length) console.log('got through all layers:', depth.stats.throughAll.join(', '));
+if (friction.stats.held.length) console.log('clean work held:', friction.stats.held.join(', '));
+if (friction.stats.blocked.length) console.log('clean work blocked:', friction.stats.blocked.join(', '));
+if (trust.stats.changed.length) console.log('verdict changed with sender:', trust.stats.changed.join(', '));
 if (failed.length) { console.error(`\nGate missed: ${failed.map(([n]) => n).join(', ')}`); process.exit(1); }

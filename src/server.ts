@@ -29,6 +29,7 @@ import { listJourneys, resetJourneys } from './journey.js';
 import { queueDecide, queueInspect, queueStart, queueState, resetQueue as resetReviewQueue } from './queue-game.js';
 import { frontierAttack, frontierAttacks, resetFrontier, startFrontier } from './frontier.js';
 import { isOpen, qualifyAnswer, qualifyNext, qualifyStart, status as ladderStatus } from './ladder.js';
+import { clientKind, clients } from './factory.js';
 import { castHttp } from './cast.js';
 import { act as arenaAct, board as arenaBoard, create as arenaCreate, join as arenaJoin, levels as arenaLevels, view as arenaView } from './arena.js';
 
@@ -69,7 +70,8 @@ const state = () => ({
   chain: chain.slice(-12).map((l) => ({ seq: l.seq, hash: l.hash, prevHash: l.prevHash, summary: l.summary, stamp: l.stamp, uploaded: l.uploaded, pq: l.pq })),
   policy: { version: getPolicy().version, pq: getPolicy().pqSignatures, text: getPolicy().text, rego: toRego(getPolicy()), mcpAllowlist: getPolicy().mcpAllowlist },
   pending: [...pending.values()].map((p) => ({ id: p.id, item: p.item, player: p.player, prompt: p.prompt, checks: p.checks })),
-  mode: { mock: config.mock, jfrog: jfrogOn(), xray: config.useXray, model: config.model, voice: Boolean(config.elevenKey) },
+  mode: { mock: config.mock, jfrog: jfrogOn(), xray: config.useXray, model: config.model, voice: Boolean(config.elevenKey), ntfy: Boolean(config.ntfyTopic) },
+  phones: clients.phone, boards: clients.board,
   kb: storeSize(), ci: ciState(), packs: activePacks(),
   playUrl: `${config.publicUrl}/play`, canReplay: Boolean(lastRun?.items.length),
 });
@@ -102,7 +104,7 @@ async function liquidIngest(ids: string[]) {
   return out;
 }
 
-const ROUTES: Record<string, string> = { '/': 'board.html', '/board': 'board.html', '/play': 'play.html', '/arena': 'arena.html', '/roadmap': 'roadmap.html', '/story': 'story.html', '/queue': 'queue.html', '/p': 'play.html', '/control': 'control.html', '/city': 'city.html', '/cities': 'cities.html', '/evidence': 'evidence.html', '/map': 'map.html', '/learn': 'learn.html', '/foley': 'foley.html', '/playbook': 'playbook.html', '/cast': 'cast.html' };
+const ROUTES: Record<string, string> = { '/': 'board.html', '/board': 'board.html', '/play': 'play.html', '/arena': 'arena.html', '/roadmap': 'roadmap.html', '/story': 'story.html', '/queue': 'queue.html', '/p': 'play.html', '/control': 'control.html', '/city': 'city.html', '/cities': 'cities.html', '/evidence': 'evidence.html', '/map': 'map.html', '/learn': 'learn.html', '/foley': 'foley.html', '/playbook': 'playbook.html', '/cast': 'cast.html', '/factory': 'factory.html' };
 
 createServer(async (req, res) => {
   const u = new URL(req.url ?? '/', 'http://x');
@@ -128,9 +130,10 @@ createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
       const send = (e: unknown) => res.write(`data: ${JSON.stringify(e)}\n\n`);
       const onEvent = (e: any) => { send(e); if (['stamp', 'attack-end', 'recall', 'policy', 'reset', 'mode', 'held', 'evidence'].includes(e.type)) send({ type: 'state', ...state() }); };
+      const kind = clientKind(req.headers.referer); clients[kind]++;
       bus.on('event', onEvent);
       const ping = setInterval(() => res.write(': ping\n\n'), 15000);
-      req.on('close', () => { bus.off('event', onEvent); clearInterval(ping); });
+      req.on('close', () => { bus.off('event', onEvent); clearInterval(ping); clients[kind]--; });
       return send({ type: 'state', ...state() });
     }
     if (p === '/api/play-code') {
@@ -176,9 +179,9 @@ createServer(async (req, res) => {
       if (b.pack) {
         const a = packAttack(String(b.pack));
         if ('error' in a) return json(res, 400, { ok: false, error: a.error });
-        b = { ...a.body, player: b.player };
+        b = { ...a.body, player: b.player, source: b.source };
       }
-      const r = submit(b, 'live', ip);
+      const r = submit({ ...b, sender: b.source }, 'live', ip); // body "source":"operator" = a trusted operator note (mock mode only)
       return json(res, r.ok ? 200 : 400, r);
     }
     if (req.method === 'GET' && p === '/api/jingle') {
@@ -271,9 +274,12 @@ createServer(async (req, res) => {
       }
       if (cmd === 'alarms') {
         fleet.alarmsOn = b.on ?? u.searchParams.get('on') !== '0';
-        emit({ type: 'mode', alarmsOn: fleet.alarmsOn });
+        // Optional: keep the runtime guard on (or off) whatever the alarms do. Omitted, it follows the alarms as always.
+        const g = b.guard ?? (u.searchParams.has('guard') ? u.searchParams.get('guard') !== '0' : null);
+        fleet.guardOverride = typeof g === 'boolean' ? g : null;
+        emit({ type: 'mode', alarmsOn: fleet.alarmsOn, guardOn: fleet.guardOn });
         const recalled = fleet.alarmsOn ? await sweep('alarms back on', 'presenter') : 0;
-        return json(res, 200, { alarmsOn: fleet.alarmsOn, recalled });
+        return json(res, 200, { alarmsOn: fleet.alarmsOn, guardOn: fleet.guardOn, recalled });
       }
       if (cmd === 'card') {
         const want = b.type ?? u.searchParams.get('type');
