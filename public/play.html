@@ -5,7 +5,8 @@
 <style>
 :root{--bg:#050807;--panel:#0c1210;--ink:#eef3ee;--mute:#8fa39a;--line:#1d2a25;--em:#19e68c;--red:#ff2a4f;--amb:#ffc21a;--cy:#3ee6ff;--paper:#f2f5ef}
 *{box-sizing:border-box}
-body{margin:0 auto;background:var(--bg);color:var(--ink);font:15px/1.45 "IBM Plex Mono",ui-monospace,monospace;padding:0 14px calc(28px + env(safe-area-inset-bottom));max-width:540px}
+body{margin:0 auto;background:var(--bg);color:var(--ink);font:15px/1.45 "IBM Plex Mono",ui-monospace,monospace;padding:0 14px calc(96px + env(safe-area-inset-bottom));max-width:540px}
+/* room under the last control for the cast figure in the corner */
 .tape{height:20px;margin:0 -14px 12px;background:repeating-linear-gradient(-45deg,var(--red) 0 14px,#0a0a0a 14px 28px)}
 body.off .tape{background:repeating-linear-gradient(-45deg,var(--amb) 0 14px,#0a0a0a 14px 28px)}
 h1{margin:4px 0 8px;display:flex;flex-wrap:wrap;gap:4px}
@@ -555,4 +556,5 @@ fetch('/api/guard/shortlist').then(r=>r.json()).then(d=>{gList(d.shortlist);gBoa
 </script>
 <script src="/static/ladder.js"></script>
 <script src="/static/missions.js"></script>
+<script src="/static/cast.js" data-mount="play"></script>
 </body></html>
