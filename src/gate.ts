@@ -84,7 +84,8 @@ export async function processItem(item: Item, attack: Attack, entry: number, rep
     emit({ type: 'outbreak', attackId: attack.id, assetId, entry, name: item.name, kind: item.kind, order: flat(order), count: a.agents.length, squads: squadsOf(order), enforced });
   } else if (pathogen) {
     emit({ type: 'contained', attackId: attack.id, entry, ghost: flat(order), potential, by: guardCaught ? 'agent guard' : approver.startsWith('human') ? 'human' : 'vault' });
-  } else {
+  } else if (stamp === 'APPROVED') {
+    // Only an approved import joins the fleet; one a human denied stays out.
     emit({ type: 'adopted', attackId: attack.id, entry, name: item.name });
   }
   const heatBefore = stars(attack.player);
@@ -110,7 +111,7 @@ export async function processItem(item: Item, attack: Attack, entry: number, rep
   }
   if (landed) oz('OUTBREAK', { count: fleet.assets.get(assetId!)!.agents.length });
   else if (pathogen && enforced) oz(guardCaught ? 'CAUGHT' : potential > 50 ? 'CONTAINED' : finalLabel, { potential, name: item.name, player: attack.player });
-  else if (!pathogen) oz('CLEARED', { name: item.name, player: attack.player });
+  else if (!pathogen && stamp === 'APPROVED') oz('CLEARED', { name: item.name, player: attack.player });
   if (newLeader) { emit({ type: 'leader', name: attack.player, points }); setTimeout(() => oz('LEADER'), 2500); }
   if (lastRun && lastRun.attack.id === attack.id) lastRun.items.push({ item, facts });
   return { item, checks, stamp, preStamp, approver, enforced, landed };
