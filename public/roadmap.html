@@ -58,6 +58,7 @@ ol>li{margin:0 0 12px}ol>li>b{color:var(--ink)}
   <ul>
   <li>Register for Chrome's WebMCP origin trial (Chrome 149 onward) and add the trial token. Without it, ordinary visitors' Chrome doesn't expose the tools.</li>
   <li>Add the declarative API, so the arena's own forms (create match, decide) become tools through HTML attributes.</li>
+  <li>Done: tool-description evals in Chrome's format, gated in CI. Next, add multi-step cases (join, wait, inspect, decide) and run them through <code>document.modelContext.executeTool</code> on a live page.</li>
   <li>Use <code>consequentialHint</code> on any tool that should send the agent back to its person first.</li>
   <li>Consider the <code>@w3c/webmcp-polyfill</code> for testing. It lets pages register tools, but it doesn't connect browser agents.</li>
   </ul></li>
@@ -105,7 +106,7 @@ ol>li{margin:0 0 12px}ol>li>b{color:var(--ink)}
 <ul>
 <li><b>Chrome 149 or later.</b> Open <code>chrome://flags/#enable-webmcp-testing</code>, set it to Enabled and relaunch. The arena's agent tab then shows "Registered with document.modelContext." Edge has the same flag at <code>edge://flags/#enable-webmcp-testing</code>.</li>
 <li><b>See the tools.</b> Install Chrome's <i>Model Context Tool Inspector</i> extension to list the page's tools and call them by hand. Its <i>Example Agentic Chrome Extension</i> calls them from plain-language requests.</li>
-<li><b>Check the tool descriptions.</b> Run each tool from a natural-language request in an evaluator extension (one was demoed as "Jev X WebMCP" in the Chrome Web Store). If two tools compete for the same request, their descriptions overlap and need rewriting.</li>
+<li><b>Check the tool descriptions.</b> A small model picks a tool for each plain request; if two tools compete for the same request, their descriptions overlap and need rewriting. The Agentic Web keynote demoed an extension that does this as you type (named on stage as "Jev X WebMCP"; we haven't found its store listing yet). This repo runs the same check: <code>npm run eval:webmcp</code> lints and compares the six arena tools in CI, and <code>npm run eval:webmcp:live</code> has Claude Haiku pick a tool for each of 22 requests.</li>
 <li><b>Building tools.</b> Chrome offers a WebMCP skill for coding agents that scaffolds tools with security best practices, and Chrome DevTools for agents can generate and test tools on a live page.</li>
 <li><b>No WebMCP yet?</b> Any agent that can run JavaScript in the page can call <code>window.heistArena.call(name, args)</code>. These are the same tools, with the same rules.</li>
 </ul>

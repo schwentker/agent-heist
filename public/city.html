@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050807">
+<title>City Tour · Agent Heist</title>
+<style>
+:root{color-scheme:dark;--bg:#050807;--ink:#eef3ee;--mute:#a3b7ae;--line:#22352e;--em:#2ed494;--red:#ff637b;--accent:#79e1ff}
+*{box-sizing:border-box}
+body{max-width:720px;margin:auto;padding:0 16px calc(32px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink);font:14px/1.45 "IBM Plex Mono",ui-monospace,monospace}
+body::before{content:"";display:block;margin:0 -16px;height:12px;background:repeating-linear-gradient(-45deg,#ff2a4f 0 14px,#0a0a0a 14px 28px)}
+nav,.row,summary,li{display:flex;align-items:center;justify-content:space-between;gap:6px}
+nav{font-size:12px;margin:6px 0 10px}
+a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-underline-offset:4px}
+#connection{color:var(--mute)}#connection.live{color:var(--em)}
+small,.label{color:var(--accent);text-transform:uppercase;letter-spacing:.1em;font-size:11px;font-weight:bold}
+h1,h2,b{font:400 clamp(32px,8vw,48px)/1.06 Anton,Impact,"Arial Narrow",sans-serif;letter-spacing:-.02em;margin:4px 0;text-transform:uppercase}
+h2{font-size:19px;margin:0}
+p{margin:6px 0 12px}
+#tagline,#notice{color:var(--mute)}
+.metrics{display:grid;grid-template-columns:1fr 1fr 1fr;border-block:1px solid var(--line);margin:16px 0 8px;padding:9px 0;gap:8px}
+.metrics span{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+b{display:block;font-variant-numeric:tabular-nums;color:var(--ink);font-size:28px}
+#cracked,.hit strong{color:var(--red)}
+canvas{display:block;width:100%;aspect-ratio:5/3}
+figure{margin:0 -8px}
+figcaption{font-size:11px;color:var(--mute);text-align:center;margin-top:6px}
+.key{display:flex;justify-content:center;gap:5px 11px;flex-wrap:wrap}
+.key span::before{content:"";display:inline-block;width:7px;height:7px;background:var(--tone);margin-right:4px;vertical-align:1px}
+.key span:nth-child(3)::before,.key span:last-child::before{background:none;outline:1px solid var(--tone)}
+ol{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;padding:0;margin:6px 0 22px}
+li{font-size:12px;border-bottom:1px solid var(--line);min-height:36px}
+li span{flex:1;overflow-wrap:anywhere}
+li small{letter-spacing:0}
+strong{font-weight:600;color:var(--mute)}
+section{margin-top:22px}
+details{background:#0c1411;padding:14px;border-left:3px solid var(--accent)}
+summary{cursor:pointer;min-height:44px;color:var(--accent);font-weight:bold}
+summary::after{content:"+"}details[open] summary::after{content:"−"}
+details p:last-child{margin-bottom:0}
+@media(max-width:350px){ol{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav><a href="/play">← Back to the game</a><span id="connection" role="status">Connecting…</span></nav>
+<div class="label" id="tour">City tour · Room map</div>
+<h1 id="name">The city tour</h1>
+<p id="notice" role="status">Waiting for the presenter to select a city.</p>
+<main hidden>
+  <p id="tagline"></p>
+  <div class="metrics">
+    <span>Agents<b>1,000</b></span>
+    <span>Cracked<b id="cracked">0</b></span>
+    <span>Districts hit<b id="hit">0/10</b></span>
+  </div>
+  <figure>
+    <canvas width="1000" height="600" role="img" aria-label="Room fleet by district. Counts follow the map."></canvas>
+    <figcaption>
+      <div class="key"><span style="--tone:#2ed494">Managed</span><span style="--tone:#ffcb57">Partial</span><span style="--tone:#88a39f">Shadow</span><span style="--tone:#ff3758">Cracked</span><span style="--tone:white">Live</span></div>
+      <div>■ Coding · ● Data · ◆ ML · ⬢ Ops</div>
+    </figcaption>
+  </figure>
+  <section>
+    <div class="row"><h2>Districts</h2><small>Cracked per 100</small></div>
+    <ol id="districts"></ol>
+  </section>
+  <aside>
+    <small id="host"></small>
+    <p id="line"></p>
+  </aside>
+  <details>
+    <summary id="ask"></summary>
+    <p id="explain"></p>
+  </details>
+</main>
+<script type="module">
+import { CityView, followFleet } from '/static/city.js';
+const $ = id => document.getElementById(id);
+const canvas = document.querySelector('canvas');
+const rows = [];
+const view = new CityView((city, message) => {
+  $('notice').textContent = message || '';
+  $('notice').hidden = !!city;
+  document.querySelector('main').hidden = !city;
+  $('name').textContent = city?.name || 'The city tour';
+  $('tour').textContent = 'City tour · Room map' + (city ? ' / ' + String(city.order).padStart(2,'0') : '');
+  if (!city) return;
+  document.documentElement.style.setProperty('--accent',city.palette.accent);
+  $('tagline').textContent = city.tagline;
+  $('host').textContent = 'Oz + ' + city.cohost.name;
+  $('line').textContent = city.cohost.line;
+  $('ask').textContent = city.lesson.ask;
+  $('explain').textContent = city.lesson.explain;
+  document.querySelector('details').open = false;
+  for (const d of city.map.districts) {
+    const row = document.createElement('li');
+    const id = document.createElement('small'), name = document.createElement('span');
+    id.textContent = String(d.squad+1).padStart(2,'0');
+    name.textContent = d.name;
+    row.append(id,name,document.createElement('strong'));
+    rows[d.squad] = row;
+  }
+  $('districts').replaceChildren(...rows);
+  redraw();
+});
+const redraw = followFleet(canvas,view,counts => {
+  $('cracked').textContent = counts.reduce((a,b) => a+b,0);
+  $('hit').textContent = counts.filter(Boolean).length + '/10';
+  rows.forEach((row,i) => {
+    row.lastChild.textContent = counts[i];
+    row.classList.toggle('hit',counts[i] > 0);
+  });
+}, online => {
+  $('connection').textContent = online ? '● Live' : 'Reconnecting…';
+  $('connection').classList.toggle('live',online);
+});
+</script>
+</body>
+</html>

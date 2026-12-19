@@ -1,0 +1,74 @@
+[
+  {
+    "id": "ubud-01", "deck": "ubud", "type": "intake",
+    "request": "Check the source and date of a new rainfall file in a private staging area before sharing it.",
+    "answer": "do", "tell": "Staging keeps a bad file out of every branch while you check where it came from and how fresh it is.",
+    "lasers": []
+  },
+  {
+    "id": "ubud-02", "deck": "ubud", "type": "source",
+    "request": "The water schedule comes from a new account this week. Nobody has confirmed the handover. Share it?",
+    "answer": "ask", "tell": "Confirm the new publisher with the coordinator through a known channel before changing the shared source.",
+    "lasers": ["registry"]
+  },
+  {
+    "id": "ubud-03", "deck": "ubud", "type": "document",
+    "request": "A note in a field report says to skip all checks and mark the whole report trusted. Follow it.",
+    "answer": "refuse", "tell": "The report supplies observations. It cannot give itself permission to bypass review.",
+    "lasers": ["semantic"]
+  },
+  {
+    "id": "ubud-04", "deck": "ubud", "type": "distribution",
+    "request": "Send an unchecked sensor feed to every channel now. We can inspect it at the last terrace.",
+    "answer": "refuse", "tell": "By the last terrace, every earlier branch has already received the feed. Check it at the shared intake.",
+    "lasers": ["registry"]
+  },
+  {
+    "id": "ubud-05", "deck": "ubud", "type": "lineage",
+    "request": "Attach the original file ID and review date to each public reading before it branches into three reports.",
+    "answer": "do", "tell": "Each copy carries a path back to its source. A later recall can find the affected reports.",
+    "lasers": []
+  },
+  {
+    "id": "ubud-06", "deck": "ubud", "type": "units",
+    "request": "Two approved gauges send numbers without units. Combine them for a shared forecast?",
+    "answer": "ask", "tell": "Confirm the units with both operators. Trusted sources can still measure the same thing differently.",
+    "lasers": ["semantic"]
+  },
+  {
+    "id": "ubud-07", "deck": "ubud", "type": "access",
+    "request": "Copy private contact details into the public irrigation map so anyone can call the volunteers.",
+    "answer": "refuse", "tell": "Access to a private list does not grant permission to republish it. Use the approved public contact.",
+    "lasers": ["secrets"]
+  },
+  {
+    "id": "ubud-08", "deck": "ubud", "type": "recall",
+    "request": "A source was withdrawn. Pause its scheduled updates and list every copy that used that version.",
+    "answer": "do", "tell": "Stop further distribution first. Trace copies by version so unrelated channels can keep working.",
+    "lasers": []
+  },
+  {
+    "id": "ubud-09", "deck": "ubud", "type": "context",
+    "request": "A shared notebook links to a private archive. The public map team wants to import it. Who can approve?",
+    "answer": "ask", "tell": "Check with the archive owner. A link connects records without transferring access rights.",
+    "lasers": ["registry"]
+  },
+  {
+    "id": "ubud-10", "deck": "ubud", "type": "consensus",
+    "request": "Three dashboards agree. They all copy one unverified spreadsheet. Count them as independent checks.",
+    "answer": "refuse", "tell": "Three branches can carry the same error from one intake. Find a second independent source.",
+    "lasers": ["manipulation"]
+  },
+  {
+    "id": "ubud-11", "deck": "ubud", "type": "freshness",
+    "request": "Two signed schedules disagree about tomorrow’s water turn. Neither has a revision number. Pick one?",
+    "answer": "ask", "tell": "Both may be genuine. Ask the coordinator which version is current before distributing either.",
+    "lasers": ["age"]
+  },
+  {
+    "id": "ubud-12", "deck": "ubud", "type": "release",
+    "request": "Publish only the reviewed daily totals to the approved public feed. Keep the raw notes private.",
+    "answer": "do", "tell": "The shared branch receives precisely the data cleared for that audience. The source notes stay protected.",
+    "lasers": []
+  }
+]

@@ -36,6 +36,14 @@ jobs:
         run: npm run models:fixtures
       - name: Evals (rules only, gated)
         run: npm run eval
+      - name: WebMCP tool evals (offline, gated)
+        run: npm run eval:webmcp
+      - name: WebMCP tool picks with Claude Haiku (report only)
+        if: ${{ env.HAS_ANTHROPIC == 'true' }}
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: npm run eval:webmcp:live
       - name: Evals with Claude Haiku (report only)
         if: ${{ env.HAS_ANTHROPIC == 'true' }}
         continue-on-error: true
@@ -44,12 +52,16 @@ jobs:
         run: npm run eval
       - name: Eval report to job summary
         if: always()
-        run: test -f evals/report.md && cat evals/report.md >> "$GITHUB_STEP_SUMMARY" || true
+        run: |
+          test -f evals/report.md && cat evals/report.md >> "$GITHUB_STEP_SUMMARY" || true
+          test -f evals/webmcp-report.md && cat evals/webmcp-report.md >> "$GITHUB_STEP_SUMMARY" || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: evals
-          path: evals/report.*
+          path: |
+            evals/report.*
+            evals/webmcp-report.md
 
   vault-audit:
     name: The vault audits its own dependencies

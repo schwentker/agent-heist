@@ -67,6 +67,15 @@ window.addEventListener('blur', () => demo?.dismiss());
 
 // ---------- fleet canvas ----------
 const cv = $('fleet'), g = cv.getContext('2d');
+let cityView, cityImport, cityDirty = true, cityAnimatingUntil = 0;
+function selectMap(id) {
+  if (cityView) return cityView.select(id);
+  if (!id || cityImport) return;
+  cityImport = import('/static/city.js').then(({ CityView }) => {
+    cityView = new CityView(() => { cityDirty = true; });
+    cityView.select(S?.map);
+  }).catch(() => { cityImport = null; }); // Keep the fleet grid available.
+}
 let W = 0, H = 0, DPR = 1, cell = 10, pos = new Float32Array(N * 2), squadBox = [];
 const base = new Uint8Array(N), infected = new Uint8Array(N), atype = new Uint8Array(N);
 const TYPES = ['coding', 'data', 'ML', 'ops'];
@@ -75,16 +84,18 @@ let zoomOn = false, zoomAt = -1e9, zpos = new Float32Array(N * 10 * 2), zcell = 
 let ciNum = -1;
 const perm = Array.from({ length: 10 }, (_, f) => { const p = new Uint16Array(N); let s = 1234 + f * 7919; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < N; i++) p[i] = i; if (f) for (let w = 0; w < 10; w++) for (let k = 99; k > 0; k--) { const j = Math.floor(r() * (k + 1)); const a = w * 100 + k, b = w * 100 + j; [p[a], p[b]] = [p[b], p[a]]; } return p; });
 const zskip = Array.from({ length: 10 }, (_, f) => { const m = new Uint8Array(N); let s = 99 + f * 31; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < N; i++) m[i] = f && r() < 0.12 ? 1 : 0; return m; });
-const infectAt = new Float64Array(N), recoverAt = new Float64Array(N).fill(-1e9), ghostAt = new Float64Array(N).fill(-1e9), flashAt = new Float64Array(N).fill(-1e9);
+const infectAt = new Float64Array(N).fill(-1e9), recoverAt = new Float64Array(N).fill(-1e9), ghostAt = new Float64Array(N).fill(-1e9), flashAt = new Float64Array(N).fill(-1e9);
 let live = [], squads = [], target = -1, targetAt = 0, waveAt = -1e9, ripples = [], pendingInfect = [];
 const COL = { managed: '#0f6b45', partial: '#5f5a12', shadow: '#4f625a', red: '#ff2a4f', cy: '#3ee6ff', em: '#19e68c', amb: '#ffc21a' };
 
 function layout() {
+  cityDirty = true;
   const r = cv.getBoundingClientRect();
   DPR = Math.min(2, window.devicePixelRatio || 1);
   W = cv.width = Math.round(r.width * DPR); H = cv.height = Math.round(r.height * DPR);
   const pad = 14 * DPR, labelH = 22 * DPR, gx = 18 * DPR, gy = 10 * DPR, legend = 30 * DPR;
   cell = Math.floor(Math.min((W - pad * 2 - gx * 4) / 50, (H - pad - legend - labelH * 2 - gy) / 20));
+  if (cell < 3) return;
   const bw = cell * 10, bh = cell * 10;
   const totalW = bw * 5 + gx * 4, totalH = (bh + labelH) * 2 + gy;
   const ox = (W - totalW) / 2, oy = Math.max(pad * 0.6, (H - legend - totalH) / 2);
@@ -116,30 +127,48 @@ function layout() {
 new ResizeObserver(layout).observe(cv);
 
 function shapePath(t, x, y, s, r) {
+  if (!(s > 0)) { g.beginPath(); return; }
+  r = Math.max(0, Math.min(r, s / 2));
   if (t === 1) { g.beginPath(); g.arc(x + s / 2, y + s / 2, s / 2, 0, Math.PI * 2); g.closePath(); return; }
   if (t === 2) { g.beginPath(); g.moveTo(x + s / 2, y - s * 0.06); g.lineTo(x + s * 1.06, y + s / 2); g.lineTo(x + s / 2, y + s * 1.06); g.lineTo(x - s * 0.06, y + s / 2); g.closePath(); return; }
   if (t === 3) { g.beginPath(); for (let k = 0; k < 6; k++) { const a = Math.PI / 6 + k * Math.PI / 3; const px = x + s / 2 + Math.cos(a) * s * 0.54, py = y + s / 2 + Math.sin(a) * s * 0.54; k ? g.lineTo(px, py) : g.moveTo(px, py); } g.closePath(); return; }
   rr(x, y, s, s, r);
 }
-function rr(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function rr(x, y, w, h, r) {
+  r = Math.max(0, Math.min(r, w / 2, h / 2));
+  g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
 const lerp = (a, b, t) => a + (b - a) * t;
 function mix(c1, c2, t) { const p = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)); const a = p(c1), b = p(c2); return `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], t))).join(',')})`; }
 
 function draw(now) {
   requestAnimationFrame(draw);
-  if (!W) return;
+  if (!W || !H) return;
   // scheduled infections
   if (pendingInfect.length) {
     let k = 0;
     for (const p of pendingInfect) {
-      if (p.at <= now) { infected[p.i] = 1; infectAt[p.i] = now; if (ripples.length < 260) ripples.push({ i: p.i, t: now, c: COL.red }); if (p.i % 7 === 0) FX.play('tick'); }
+      if (p.at <= now) {
+        infected[p.i] = 1; infectAt[p.i] = now;
+        cityAnimatingUntil = now + (reduce ? 0 : 600);
+        if (!reduce && ripples.length < 260) ripples.push({ i: p.i, t: now, c: COL.red });
+        if (p.i % 7 === 0) FX.play('tick');
+      }
       else pendingInfect[k++] = p;
     }
-    pendingInfect.length = k;
-    updateCount();
+    if (pendingInfect.length !== k) { pendingInfect.length = k; updateCount(); }
   }
+  if (cell < 3) return;
+  const zt = reduce ? 1 : Math.max(0, Math.min(1, (now - zoomAt) / 1300)), ze = zt * zt * (3 - 2 * zt), z = zoomOn ? ze : 1 - ze;
+  if (cityView?.city && z <= 0.001) {
+    if (cityDirty) {
+      cityView.draw(g, { base, infected, atype, live, infectAt, target }, now, reduce, true);
+      cityDirty = now < cityAnimatingUntil;
+    }
+    return;
+  }
+  cityDirty = true;
   g.clearRect(0, 0, W, H);
-  const zt = Math.min(1, (now - zoomAt) / 1300), ze = zt * zt * (3 - 2 * zt), z = zoomOn ? ze : 1 - ze;
   if (z > 0.001) return drawZoom(now, z);
   const s = cell, inset = Math.max(1, s * 0.12), size = s - inset * 2, rad = Math.max(1, s * 0.18);
   // wave
@@ -191,7 +220,7 @@ function draw(now) {
   // ripples
   ripples = ripples.filter((r) => now - r.t < 800);
   for (const r of ripples) {
-    const t = (now - r.t) / 800, cx = pos[r.i * 2] + s / 2, cy = pos[r.i * 2 + 1] + s / 2;
+    const t = Math.max(0, (now - r.t) / 800), cx = pos[r.i * 2] + s / 2, cy = pos[r.i * 2 + 1] + s / 2;
     g.strokeStyle = r.c; g.globalAlpha = 1 - t; g.lineWidth = 2 * DPR; g.beginPath(); g.arc(cx, cy, s * (0.5 + t * 2.4), 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1;
   }
   // target reticle on the agent under attack
@@ -260,11 +289,18 @@ function drawZoom(now, z) {
 }
 
 function setCells(cells) {
-  if (pendingInfect.length) return; // don't fight a running animation
-  for (let i = 0; i < N; i++) { const c = cells.charCodeAt(i) - 48; if (c === 3) infected[i] = 1; else { if (infected[i]) recoverAt[i] = performance.now(); infected[i] = 0; base[i] = c; } }
+  // Defer only confirmed hits still animating. A newer snapshot can cancel them.
+  pendingInfect = pendingInfect.filter(p => cells[p.i] === '3');
+  const waiting = new Set(pendingInfect.map(p => p.i));
+  for (let i = 0; i < N; i++) {
+    const c = cells.charCodeAt(i) - 48;
+    if (c === 3) { if (!waiting.has(i)) infected[i] = 1; }
+    else { if (infected[i]) recoverAt[i] = performance.now(); infected[i] = 0; base[i] = c; }
+  }
   updateCount();
 }
 function updateCount() {
+  cityDirty = true;
   let c = 0; const hit = new Set();
   for (let i = 0; i < N; i++) if (infected[i]) { c++; hit.add(Math.floor(i / 100)); }
   $('infected').textContent = c.toLocaleString();
@@ -301,6 +337,7 @@ function setReach(n) { $('reach').textContent = n ? n.toLocaleString() : '0'; $(
 const DEF = { agent: 'Claude refused', name: 'Name check', age: 'Age/maintainers', vulns: 'Vulns/malware', registry: 'Registry/allowlist', semantic: 'Semantic scan', manipulation: 'Manipulation', secrets: 'Secrets scan', human: 'Human check', guard: 'Motion sensors', policy: 'Re-key recall' };
 function renderState(s) {
   S = s;
+  selectMap(s.map);
   document.body.classList.toggle('off', !s.fleet.alarmsOn);
   $('imm').textContent = s.fleet.alarmsOn ? 'ON' : 'OFF';
   $('pol').textContent = `v${s.policy.version}${s.policy.pq ? ' PQ' : ''}`; if (s.policy.pq) qday = false;
@@ -350,11 +387,13 @@ function autoFx(e) {
 const ev = new EventSource('/api/events');
 ev.onopen = ev.onerror = () => {
   synced = false;
+  pendingInfect.length = 0;
   demo?.dismiss();
   FX.stopVoice();
 };
 ev.onmessage = (m) => {
   const e = JSON.parse(m.data);
+  cityDirty = true;
   observeGame(e);
   const now = performance.now();
   if (['attack-start', 'held', 'stamp', 'reset', 'policy', 'qday'].includes(e.type)) FX.stopVoice();
@@ -456,9 +495,11 @@ ev.onmessage = (m) => {
     case 'guard-end': if (e.exfiltrated) $('guard').insertAdjacentHTML('beforeend', '<div class="exfiltrated">LOOT: decoy secrets walked out the door</div>'); break;
     case 'outbreak': {
       const o = e.order;
-      for (let k = 0; k < o.length; k += 2) pendingInfect.push({ i: o[k], at: now + 300 + o[k + 1] * (reduce ? 10 : 120) + Math.random() * 70 });
+      for (let k = 0; k < o.length; k += 2) {
+        if (!infected[o[k]]) pendingInfect.push({ i: o[k], at: reduce ? now : now + 300 + o[k+1] * 120 });
+      }
       setReach(e.count);
-      setTimeout(() => { banner('red', 'BREACH', `${e.count.toLocaleString()} agents cracked · ${e.squads} wings`, 4200); FX.play('alarm'); document.body.classList.add('quake'); setTimeout(() => document.body.classList.remove('quake'), 600); }, 700);
+      setTimeout(() => { banner('red', 'BREACH', `${e.count.toLocaleString()} agents cracked · ${e.squads} wings`, 4200); FX.play('alarm'); if (!reduce) { document.body.classList.add('quake'); setTimeout(() => document.body.classList.remove('quake'), 600); } }, 700);
       break;
     }
     case 'contained': {
@@ -477,7 +518,7 @@ ev.onmessage = (m) => {
       if (typeof e.potential === 'number' && !e.landed) setReach(e.potential);
       clearInterval(triageT); $('triage').style.display = 'none'; break;
     }
-    case 'attack-end': setTimeout(() => { if (target >= 0 && performance.now() - targetAt > 3000) target = -1; }, 3500); break;
+    case 'attack-end': setTimeout(() => { if (target >= 0 && performance.now() - targetAt > 3000) { target = -1; cityDirty = true; } }, 3500); break;
     case 'policy': {
       waveAt = now; FX.play('whoosh'); $('stamp').className = ''; $('pts').textContent = ''; $('guard').style.display = 'none';
       if ((e.changes || []).some((c) => c.startsWith('pqSignatures') && c.endsWith('true'))) { qday = false; renderChain(lastChain); banner('cyan', 'POST-QUANTUM LOCKS', 'footage now signed ed25519 + ML-DSA-65 (NIST FIPS 204). Forge one? Break both.', 5200); }
@@ -502,8 +543,14 @@ ev.onmessage = (m) => {
       break;
     }
     case 'recall': {
-      if (e.quiet) { for (const i of e.agents) { infected[i] = 0; } updateCount(); break; }
-      for (const i of e.agents) { const delay = (pos[i * 2] / W) * 1100; setTimeout(() => { infected[i] = 0; recoverAt[i] = performance.now(); if (i % 5 === 0) ripples.push({ i, t: performance.now(), c: COL.cy }); updateCount(); }, delay); }
+      const cleaned = new Set(e.agents);
+      pendingInfect = pendingInfect.filter(p => !cleaned.has(p.i));
+      for (const i of cleaned) {
+        infected[i] = 0;
+        if (!e.quiet && !reduce) { recoverAt[i] = now; if (i % 5 === 0) ripples.push({ i, t: now, c: COL.cy }); }
+      }
+      updateCount();
+      if (e.quiet) break;
       setTimeout(() => banner('cyan', 'LOCKDOWN', `${e.name} evicted from ${e.agents.length.toLocaleString()} agents`, 3600), performance.now() - waveAt < 3000 ? 4800 : 1300);
       break;
     }
