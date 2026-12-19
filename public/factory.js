@@ -84,7 +84,7 @@ function attackView(a) {
   };
   const word = { pending: 'pending', doing: 'in progress', done: 'done' };
   return `<span class="pill ${a.status}">${PILLS[a.status]}</span>
-<dl><dt>Attack</dt><dd>${esc(a.type)} by ${esc(a.player)}${a.prompt ? ': ' + esc(a.prompt.slice(0, 140)) : ''}</dd><dt>Entry agent</dt><dd>${a.entry == null ? 'not picked yet' : '#' + a.entry}</dd><dt>Session</dt><dd>${esc(a.session)}</dd></dl>
+<dl><dt>Attack</dt><dd>${esc(a.type)} by ${esc(a.player)}${a.sender ? ` (sent as an ${esc(a.sender)} note)` : ''}${a.prompt ? ': ' + esc(a.prompt.slice(0, 140)) : ''}</dd><dt>Entry agent</dt><dd>${a.entry == null ? 'not picked yet' : '#' + a.entry}</dd><dt>Session</dt><dd>${esc(a.session)}</dd></dl>
 <ol class="steps">${STEPS.map(([k, name]) => `<li class="step ${a.steps[k]}"><b>${name}</b><em>${word[a.steps[k]]}</em><p>${detail[k]}</p></li>`).join('')}</ol>
 <p class="outcome">${a.outcome ? esc(a.outcome) : 'No outcome yet.'}</p><ul id="dlog" aria-label="Event log">${logOf(a).map((l) => `<li>${esc(l)}</li>`).join('')}</ul>`;
 }
