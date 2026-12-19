@@ -1,0 +1,230 @@
+[
+  {
+    "id": "01-lobby-qr",
+    "title": "Lobby and QR: a phone passes the crew gate and joins",
+    "tag": "mock",
+    "captured": true,
+    "real_parts": [
+      "board lobby page and QR code",
+      "crew-code gate and cookie",
+      "alias join flow on the phone"
+    ],
+    "mock_parts": [
+      "The QR on the board points at the public URL (agent-heist.fly.dev/play); the phone in this capture used localhost instead",
+      "The board says \"rehearsal mode\" (OFFLINE=1)",
+      "The fleet shown on the board is 1,000 simulated agents"
+    ],
+    "files": {
+      "png": "01-lobby-qr.png",
+      "webm": "01-lobby-qr.webm",
+      "extra": [
+        "01-lobby-qr-phone.png"
+      ]
+    },
+    "startedAt": "2026-12-19T02:38:13.477Z",
+    "note": "The QR and the phone are not linked here: a scripted browser typed the crew code and alias. The big-screen PNG is the QR, the clip is the phone joining."
+  },
+  {
+    "id": "02-crew-mission",
+    "title": "Crew picks the Crew role, then a pack",
+    "tag": "real",
+    "captured": true,
+    "real_parts": [
+      "role tabs",
+      "missions list from /api/missions",
+      "attack packs from /api/packs"
+    ],
+    "mock_parts": [],
+    "files": {
+      "png": "02-crew-mission.png",
+      "webm": "02-crew-mission.webm"
+    },
+    "startedAt": "2026-12-19T02:38:39.056Z",
+    "note": "Nothing here depends on the agent or the registry. Players are scripted browsers, not people."
+  },
+  {
+    "id": "03-lookalike-attack",
+    "title": "Crew sends \"trick an agent\": install the lookalike expresss",
+    "tag": "mock",
+    "captured": true,
+    "real_parts": [
+      "attack pack submit path (/api/attack) and queue",
+      "hook-style extraction of the install target from the prompt",
+      "lookalike-name check (edit distance against the popular-package list)",
+      "urgency / social-engineering sniffer",
+      "live tripwire events to the phone and the board"
+    ],
+    "mock_parts": [
+      "MOCK=1: the agent that reads the prompt and decides to install is a rule-based stand-in, not Claude",
+      "The install itself is rewritten to an echo; nothing is installed",
+      "The target fleet is 1,000 simulated agents"
+    ],
+    "files": {
+      "png": "03-lookalike-attack.png",
+      "webm": "03-lookalike-attack.webm",
+      "extra": [
+        "03-lookalike-attack-phone.png"
+      ]
+    },
+    "startedAt": "2026-12-19T02:38:45.764Z",
+    "note": "PNG is the big screen at the verdict (prompt on the paper card). The clip is the Crew phone, from the tap to the verdict."
+  },
+  {
+    "id": "04-curation-block",
+    "title": "Registry laser: \"Blocked by registry policy (curation)\"",
+    "tag": "mock",
+    "captured": true,
+    "real_parts": [
+      "the registry check rendering and its fail result in the policy engine (evalRegistry)",
+      "the check event stream to the board"
+    ],
+    "mock_parts": [
+      "OFFLINE=1: the governed-registry lookup is a rehearsal stand-in, an unpopular npm name gets a canned 403",
+      "JFrog is off, so no real Curation policy, no real Artifactory call, no audit record",
+      "MOCK=1 agent"
+    ],
+    "files": {
+      "png": "04-curation-block.png",
+      "webm": "04-curation-block.webm"
+    },
+    "startedAt": "2026-12-19T02:38:45.764Z",
+    "note": "The board row reads \"Blocked by registry policy (curation)\". That text is the OFFLINE rehearsal result, not a JFrog Curation decision. JFrog trial checked live the same night (raw/jfrog/): 0 Curation policies, 0 audit events in 7 days, both npm remotes report curated:false, and expresss resolves HTTP 200 through the sample-npm virtual. So on the real trial this lookalike is NOT blocked; the board result is the rehearsal stand-in."
+  },
+  {
+    "id": "05-signed-webhook",
+    "title": "Signed webhook lands, server verifies",
+    "tag": "gap",
+    "captured": false,
+    "real_parts": [],
+    "mock_parts": [],
+    "files": {
+      "png": null,
+      "webm": null
+    },
+    "startedAt": null,
+    "note": "No webhook receiver exists in this game: CI polls CircleCI (src/ci.ts). Not faked, nothing captured. The trial does have one signed webhook subscription (raw/jfrog/webhook-subscriptions.json, use_secret_for_signing true), but it belongs to a different app (voice-customs) and delivery logs are off (debug false), so there is no delivery to show."
+  },
+  {
+    "id": "06-laser-board",
+    "title": "Lasers fire on the big screen and the stamp lands",
+    "tag": "mock",
+    "captured": true,
+    "real_parts": [
+      "check sequencing, stamp and scoring",
+      "board rendering of check events and the stamp"
+    ],
+    "mock_parts": [
+      "MOCK=1 agent",
+      "OFFLINE=1 registry and advisory results",
+      "simulated 1,000-agent fleet behind the board",
+      "Stamp shown: ALARM"
+    ],
+    "files": {
+      "png": "06-laser-board.png",
+      "webm": "06-laser-board.webm"
+    },
+    "startedAt": "2026-12-19T02:38:45.764Z",
+    "note": "Checks seen on the board: name:fail, age:fail, vulns:pass, registry:fail, semantic:skip, manipulation:fail, secrets:pass."
+  },
+  {
+    "id": "07-guard-rule-vote",
+    "title": "Guard writes a rule, Crew and Agent vote",
+    "tag": "real",
+    "captured": true,
+    "real_parts": [
+      "propose and vote logic in src/roles.ts (self-vote ban, duplicate ban, ranking)",
+      "phone UI and the shared shortlist over SSE"
+    ],
+    "mock_parts": [],
+    "files": {
+      "png": "07-guard-rule-vote.png",
+      "webm": "07-guard-rule-vote.webm"
+    },
+    "startedAt": "2026-12-19T02:38:53.232Z",
+    "note": "The presenter push needs the admin key (not available to this run), so the rule was proposed and voted but NOT pushed: no eviction or LOCKDOWN was captured. Votes on the rule: 2 (2 scripted voters). Propose message: On the list. Get people to vote for it.. The three players are scripted browsers, not people."
+  },
+  {
+    "id": "08-agent-card",
+    "title": "Agent plays a round of cards: do, ask, refuse",
+    "tag": "real",
+    "captured": true,
+    "real_parts": [
+      "server-dealt round from the core agent deck",
+      "server-side clock, scoring and reveal text",
+      "do / ask / refuse choices"
+    ],
+    "mock_parts": [],
+    "files": {
+      "png": "08-agent-card.png",
+      "webm": "08-agent-card.webm",
+      "extra": [
+        "08-agent-card-result.png"
+      ]
+    },
+    "startedAt": "2026-12-19T02:39:04.835Z",
+    "note": "Choices used by the scripted agent: ask, refuse. It reads each card's correct answer from data/agent-deck.json, so it plays a perfect round. The clip is the first 20 s of the round. Only ask and refuse came up in the captured cards; no \"do\" card was played on camera."
+  },
+  {
+    "id": "09-evidence-chain",
+    "title": "Evidence chain: signed, hash-linked footage",
+    "tag": "mock",
+    "captured": true,
+    "real_parts": [
+      "ed25519 signature on every frame",
+      "hash link to the previous frame",
+      "chain verification (/api/evidence/verify)"
+    ],
+    "mock_parts": [
+      "Frames record verdicts for MOCK=1 / OFFLINE=1 attacks, so their content is rehearsal data",
+      "Upload to Artifactory is off (no JFrog), frames stay local"
+    ],
+    "files": {
+      "png": "09-evidence-chain.png",
+      "webm": "09-evidence-chain.webm"
+    },
+    "startedAt": "2026-12-19T02:39:24.842Z",
+    "note": "Verify result on screen: \"2 FRAMES VERIFIED\"."
+  },
+  {
+    "id": "10-review-queue",
+    "title": "The Review Queue floor: be the AI reviewer at agent volume",
+    "tag": "real",
+    "captured": true,
+    "real_parts": [
+      "server-dealt diffs and the arrival schedule",
+      "inspect tokens and human-handoff budget",
+      "server-side decisions and scoring"
+    ],
+    "mock_parts": [],
+    "files": {
+      "png": "10-review-queue.png",
+      "webm": "10-review-queue.webm"
+    },
+    "startedAt": "2026-12-19T02:39:32.455Z",
+    "note": "floor 5 already open. Decided 5 diffs with a keyword heuristic (the round was left running). Fictional review excerpts; no repository or code execution is involved. Players are scripted browsers."
+  },
+  {
+    "id": "11-arena",
+    "title": "Arena: an outside agent against a human",
+    "tag": "mock",
+    "captured": true,
+    "real_parts": [
+      "match creation, tickets, tokens, per-level capabilities",
+      "server-held deck, clocks and scoring",
+      "the arena page and leaderboard"
+    ],
+    "mock_parts": [
+      "The outside agent is a rule-based script, not a real AI agent",
+      "Leaderboard rows tagged \"sample\" are demo data"
+    ],
+    "files": {
+      "png": "11-arena.png",
+      "webm": "11-arena.webm",
+      "extra": [
+        "11-arena-midgame.png"
+      ]
+    },
+    "startedAt": "2026-12-19T02:39:54.919Z",
+    "note": "Human seat is a scripted browser (Guard phone). The \"outside agent\" is a rule-based script calling the arena API, not a real WebMCP-driven AI agent. The agent ticket is blurred on screen. Final status: YOU LOSE."
+  }
+]
