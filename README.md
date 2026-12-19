@@ -242,6 +242,27 @@ About 15% of the fleet starts as "shadow AI": agents running skills and MCP serv
 - **Heist Ladder** has five floors and qualifiers to skip ahead: (1) core request cards; (2) a 24-card frontier deck about migrating code and reviewing at scale; (3) predict which laser fires; (4) frontier missions; (5) the Review Queue, where you are the AI reviewer. The scale scenario imagines an AI reviewer seeing 90% of 65,000 diffs a week.
 - **Agent Arena** lets an outside agent play a human using WebMCP tools, with the server as referee.
 
+## The City Tour
+
+The 1,000-agent fleet can live in a city. Five cities each teach one family of attacks through something the city already does well:
+
+| # | City | Metaphor | Attack family |
+|---|---|---|---|
+| 1 | San Francisco | Docks to deploy | Core: packages, skills, MCP tools |
+| 2 | Ubud, Bali | Subak irrigation: one intake feeds every terrace | Shared data poisoned upstream |
+| 3 | Marrakech | The maker's mark in the guild register | Lookalike names, marketplaces, friendly guides |
+| 4 | Rio de Janeiro | Carnival judges reviewing a whole parade | Review at volume, merge queues, denial of wallet |
+| 5 | Ahmedabad | Restoring pol houses beam by beam | Migration that carries an old backdoor |
+
+Each city is a data file in `data/cities/`. A file holds ten district polygons, one per fleet squad. `src/cities.ts` validates each file and places the 1,000 agents in fixed, repeatable slots. Each city also has a 12-card local deck, a lesson and a fictional co-host.
+
+- **On the big screen**, the presenter picks a city under "City on the big screen" in `/control`. The board then draws that city with the real fleet, and cracked agents show district by district.
+- **On phones**, `/city` shows the same live map.
+- **`/cities`** is the tour: every city with a simulated outbreak that acts out its lesson. It is labelled as a mock-up.
+- **APIs:** `GET /api/cities` and `GET /api/cities/:id` return public data only. Card answers never leave the server.
+
+Not built yet: per-city ladders, passport stamps and the co-hosts' quizzes. The plan is in `docs/PLAN-cities-oz.md`. Before launch, someone who knows each place should review its text.
+
 ## The fleet
 
 `src/fleet/fleet.ts` models 1,000 agents as a seeded graph: grid neighbours within a wing, 2 random wing-mates each, and about 6% cross-wing links. Each agent is classed as managed (70%), partially managed (15%) or unmanaged "shadow AI" (15%), and shadow agents spread faster.
