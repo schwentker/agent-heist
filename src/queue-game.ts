@@ -165,6 +165,13 @@ export function queueDecide(player: string, roundId: string, diffId: string, dec
   return act(player, roundId, diffId, now, decision);
 }
 
+/** True while this player has a review-queue round running. */
+export function inReview(player: string, now = Date.now()) {
+  const name = player.trim().toLowerCase();
+  for (const r of rounds.values()) if (!r.result && r.player.toLowerCase() === name && now < r.start + DURATION) return true;
+  return false;
+}
+
 export function resetQueue() {
   for (const r of rounds.values()) clearTimeout(r.timer);
   rounds.clear();

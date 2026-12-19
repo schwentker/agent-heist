@@ -123,6 +123,11 @@ function finish(r: Round) {
   }
   return { score: r.score, correct: r.correct, of: r.cards.length, best: agentPoints.get(k(r.player))?.best ?? r.score, deck: r.deck, cleared: !!r.cleared, floor: r.deck === 'frontier' ? 2 : 1 };
 }
+/** True while this player has a scored Agent round on the clock (a card dealt and not yet timed out, plus a short reveal). Reveals nothing else. */
+export function inScoredRound(player: string, now = Date.now()) {
+  for (const r of rounds.values()) if (!r.done && k(r.player) === k(player) && r.next > 0 && now - r.shownAt < CARD_MS + GRACE_MS + 15_000) return true;
+  return false;
+}
 export const agentBoard = () => [...agentPoints.values()].sort((a, b) => b.best - a.best).slice(0, 10);
 
 export function resetRoles() { proposals.clear(); guardPoints.clear(); rounds.clear(); agentPoints.clear(); }

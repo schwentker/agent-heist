@@ -29,6 +29,7 @@ import { listJourneys, resetJourneys } from './journey.js';
 import { queueDecide, queueInspect, queueStart, queueState, resetQueue as resetReviewQueue } from './queue-game.js';
 import { frontierAttack, frontierAttacks, resetFrontier, startFrontier } from './frontier.js';
 import { isOpen, qualifyAnswer, qualifyNext, qualifyStart, status as ladderStatus } from './ladder.js';
+import { castHttp } from './cast.js';
 import { act as arenaAct, board as arenaBoard, create as arenaCreate, join as arenaJoin, levels as arenaLevels, view as arenaView } from './arena.js';
 
 const PUB = new URL('../public/', import.meta.url);
@@ -50,8 +51,8 @@ const admin = (u: URL, req: IncomingMessage) => {
   return (u.searchParams.get('k') ?? req.headers['x-admin-key']) === config.adminKey;
 };
 async function file(res: ServerResponse, name: string) {
-  // One level of subfolder for diagrams; no dot-files, so no way out of public/.
-  if (!/^(diagrams\/)?\w[\w.-]*$/.test(name)) return json(res, 404, { error: 'not found' });
+  // One subfolder for diagrams, one for the cast's clips; no dot-files, so no way out of public/.
+  if (!/^(diagrams\/|audio\/cast\/)?\w[\w.-]*$/.test(name)) return json(res, 404, { error: 'not found' });
   try {
     let buf: Buffer | string = await readFile(new URL(name, PUB));
     // Every page gets the tab icon without editing each HTML file.
@@ -101,7 +102,7 @@ async function liquidIngest(ids: string[]) {
   return out;
 }
 
-const ROUTES: Record<string, string> = { '/': 'board.html', '/board': 'board.html', '/play': 'play.html', '/arena': 'arena.html', '/roadmap': 'roadmap.html', '/story': 'story.html', '/queue': 'queue.html', '/p': 'play.html', '/control': 'control.html', '/city': 'city.html', '/cities': 'cities.html', '/evidence': 'evidence.html', '/map': 'map.html', '/learn': 'learn.html', '/foley': 'foley.html', '/playbook': 'playbook.html' };
+const ROUTES: Record<string, string> = { '/': 'board.html', '/board': 'board.html', '/play': 'play.html', '/arena': 'arena.html', '/roadmap': 'roadmap.html', '/story': 'story.html', '/queue': 'queue.html', '/p': 'play.html', '/control': 'control.html', '/city': 'city.html', '/cities': 'cities.html', '/evidence': 'evidence.html', '/map': 'map.html', '/learn': 'learn.html', '/foley': 'foley.html', '/playbook': 'playbook.html', '/cast': 'cast.html' };
 
 createServer(async (req, res) => {
   const u = new URL(req.url ?? '/', 'http://x');
@@ -142,8 +143,13 @@ createServer(async (req, res) => {
       res.setHeader('Set-Cookie', `hc=${crewToken()}; Path=/; Max-Age=43200; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}`);
       return json(res, 200, { ok: true });
     }
-    if (req.method === 'POST' && (p === '/api/attack' || p.startsWith('/api/guard/') || p.startsWith('/api/agent/') || p.startsWith('/api/ladder/') || p.startsWith('/api/queue/')) && !crewOk(u, req)) {
+    if (req.method === 'POST' && (p === '/api/attack' || p.startsWith('/api/cast/') || p.startsWith('/api/guard/') || p.startsWith('/api/agent/') || p.startsWith('/api/ladder/') || p.startsWith('/api/queue/')) && !crewOk(u, req)) {
       return json(res, 401, { ok: false, needCode: true, error: 'Enter the crew code first.' });
+    }
+    // The cast: one agent, five guises. Its replies go to the asking phone only, never onto /api/events.
+    if (p.startsWith('/api/cast/')) {
+      const r = castHttp(req.method ?? 'GET', p, u.searchParams, req.method === 'POST' ? await readBody(req) : {}, { admin: admin(u, req), ip });
+      return json(res, r.code, r.body);
     }
     if (req.method === 'POST' && p === '/api/attack') {
       let b = await readBody(req);

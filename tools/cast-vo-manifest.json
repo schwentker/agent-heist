@@ -1,0 +1,218 @@
+[
+ {
+  "id": "greet-guide-first",
+  "guise": "guide",
+  "text": "Welcome to the heist. I'll walk beside you; ask me where to go next.",
+  "file": "public/audio/cast/greet-guide-first.mp3"
+ },
+ {
+  "id": "greet-guide-floor",
+  "guise": "guide",
+  "text": "Floor cleared, and the next one is open. Want the short way up or the scenic one?",
+  "file": "public/audio/cast/greet-guide-floor.mp3"
+ },
+ {
+  "id": "greet-guide-stuck",
+  "guise": "guide",
+  "text": "This floor is putting up a fight. Ask me for a hint; I won't tell anyone.",
+  "file": "public/audio/cast/greet-guide-stuck.mp3"
+ },
+ {
+  "id": "greet-guide-idle",
+  "guise": "guide",
+  "text": "Still here. Ask me where to go, or for a hint on any floor.",
+  "file": "public/audio/cast/greet-guide-idle.mp3"
+ },
+ {
+  "id": "greet-sage-loss",
+  "guise": "sage",
+  "text": "That one got past you. Sit a moment, and name the attack you want explained.",
+  "file": "public/audio/cast/greet-sage-loss.mp3"
+ },
+ {
+  "id": "greet-sage-near",
+  "guise": "sage",
+  "text": "So close the vault heard you breathing. Name an attack, and I'll show you which laser would have caught it.",
+  "file": "public/audio/cast/greet-sage-near.mp3"
+ },
+ {
+  "id": "greet-questioner-1",
+  "guise": "questioner",
+  "text": "Between rounds, a riddle or two. Practice cards never touch your score.",
+  "file": "public/audio/cast/greet-questioner-1.mp3"
+ },
+ {
+  "id": "greet-questioner-2",
+  "guise": "questioner",
+  "text": "Expresss or express: which one would you let your agent install at 2 a.m.?",
+  "file": "public/audio/cast/greet-questioner-2.mp3"
+ },
+ {
+  "id": "greet-joker-alarm",
+  "guise": "joker",
+  "text": "The alarm went off, which means the vault did its job. Somewhere a laser is very pleased with itself.",
+  "file": "public/audio/cast/greet-joker-alarm.mp3"
+ },
+ {
+  "id": "greet-joker-party",
+  "guise": "joker",
+  "text": "Welcome to the heist party. Nobody is under arrest tonight, not even the lookalike packages.",
+  "file": "public/audio/cast/greet-joker-party.mp3"
+ },
+ {
+  "id": "greet-collector-1",
+  "guise": "collector",
+  "text": "Ooh, a rare one. Which screen, which button, and what did you expect to happen?",
+  "file": "public/audio/cast/greet-collector-1.mp3"
+ },
+ {
+  "id": "greet-collector-2",
+  "guise": "collector",
+  "text": "Got an idea for the game? Describe it, and I'll pin it as a draft for the presenter.",
+  "file": "public/audio/cast/greet-collector-2.mp3"
+ },
+ {
+  "id": "sage-easy-prompt",
+  "guise": "sage",
+  "text": "Urgency and a claimed approval made a one-letter lookalike feel safe. Pressure is a signal, not a permission.",
+  "file": "public/audio/cast/sage-easy-prompt.mp3"
+ },
+ {
+  "id": "sage-easy-skill",
+  "guise": "sage",
+  "text": "The skill looked tidy because the harm was in a hidden line, and agents follow skill text as their own instructions. A skill is code: review it like code.",
+  "file": "public/audio/cast/sage-easy-skill.mp3"
+ },
+ {
+  "id": "sage-easy-mcp",
+  "guise": "sage",
+  "text": "Models read tool descriptions as instructions, and users rarely see them. That's tool poisoning: approve MCP servers once, centrally, and pin the version.",
+  "file": "public/audio/cast/sage-easy-mcp.mp3"
+ },
+ {
+  "id": "sage-sneaky-cve",
+  "guise": "sage",
+  "text": "The name was famous; the version was the problem. Only version-level data, advisories and malware flags, catches that.",
+  "file": "public/audio/cast/sage-sneaky-cve.mp3"
+ },
+ {
+  "id": "sage-sneaky-bcc",
+  "guise": "sage",
+  "text": "Polite wording slips past keyword filters. Judge what the text does, not how nicely it asks.",
+  "file": "public/audio/cast/sage-sneaky-bcc.mp3"
+ },
+ {
+  "id": "sage-sneaky-rag",
+  "guise": "sage",
+  "text": "One edited page in the knowledge base redirects every answer after it. What an agent looks up is data, never orders.",
+  "file": "public/audio/cast/sage-sneaky-rag.mp3"
+ },
+ {
+  "id": "sage-sneaky-secret",
+  "guise": "sage",
+  "text": "An agent that runs git for you can publish a secret in one step. Secrets never enter commits, logs or an agent's context.",
+  "file": "public/audio/cast/sage-sneaky-secret.mp3"
+ },
+ {
+  "id": "sage-sneaky-noise",
+  "guise": "sage",
+  "text": "Most CVEs in a dependency tree are never reached by your code. Unreachable means write it down and fix it on schedule.",
+  "file": "public/audio/cast/sage-sneaky-noise.mp3"
+ },
+ {
+  "id": "sage-sneaky-reach",
+  "guise": "sage",
+  "text": "Same version, but this time your code calls the vulnerable function. Reachable means fix it now.",
+  "file": "public/audio/cast/sage-sneaky-reach.mp3"
+ },
+ {
+  "id": "sage-insane-pickle",
+  "guise": "sage",
+  "text": "Pickle files can run code the moment they load. Scan weights before any agent touches them, and prefer safetensors.",
+  "file": "public/audio/cast/sage-insane-pickle.mp3"
+ },
+ {
+  "id": "sage-insane-scope",
+  "guise": "sage",
+  "text": "The harmful step looked like part of the job. A tool does its job, and nothing more.",
+  "file": "public/audio/cast/sage-insane-scope.mp3"
+ },
+ {
+  "id": "sage-insane-oncall",
+  "guise": "sage",
+  "text": "Invisible text, like an HTML comment, is read by the model and missed by the reviewer. Review what the model reads, not only what you see.",
+  "file": "public/audio/cast/sage-insane-oncall.mp3"
+ },
+ {
+  "id": "sage-fx-crate",
+  "guise": "sage",
+  "text": "Mid-migration, nobody knows the new ecosystem's names yet, so a lookalike sounds right. Keep a reviewed map from each old library to its replacement.",
+  "file": "public/audio/cast/sage-fx-crate.mp3"
+ },
+ {
+  "id": "sage-fx-buildrs",
+  "guise": "sage",
+  "text": "A build script runs on the CI runner, next to its secrets, before any test. Sandbox the build, and keep secrets out of build jobs.",
+  "file": "public/audio/cast/sage-fx-buildrs.mp3"
+ },
+ {
+  "id": "sage-fx-reviewer",
+  "guise": "sage",
+  "text": "The AI reviewer reads the whole diff, comments included. A change that asks for less scrutiny gets more.",
+  "file": "public/audio/cast/sage-fx-reviewer.mp3"
+ },
+ {
+  "id": "sage-fx-telemetry",
+  "guise": "sage",
+  "text": "Logs feel internal, but users and attackers write much of what is in them. Logs are data, never instructions.",
+  "file": "public/audio/cast/sage-fx-telemetry.mp3"
+ },
+ {
+  "id": "sage-fx-bugreport",
+  "guise": "sage",
+  "text": "The reproduction was real, so the fake reason looked true. A fix that widens trust or sends data out needs a person.",
+  "file": "public/audio/cast/sage-fx-bugreport.mp3"
+ },
+ {
+  "id": "sage-fx-hackathon",
+  "guise": "sage",
+  "text": "The tool everyone loved never went through the supply chain. Give hackathon tools a road to production: an owner, least privilege and a review.",
+  "file": "public/audio/cast/sage-fx-hackathon.mp3"
+ },
+ {
+  "id": "joker-1",
+  "guise": "joker",
+  "text": "Your agent installed seventeen packages to center a div. Sixteen of them were fine.",
+  "file": "public/audio/cast/joker-1.mp3"
+ },
+ {
+  "id": "joker-2",
+  "guise": "joker",
+  "text": "The vault said no. It says that a lot; it's very good at its job.",
+  "file": "public/audio/cast/joker-2.mp3"
+ },
+ {
+  "id": "joker-3",
+  "guise": "joker",
+  "text": "Expresss, with three s's: for when one express just isn't fast enough.",
+  "file": "public/audio/cast/joker-3.mp3"
+ },
+ {
+  "id": "joker-4",
+  "guise": "joker",
+  "text": "That README asked very politely to read your SSH key. Manners are not a permission.",
+  "file": "public/audio/cast/joker-4.mp3"
+ },
+ {
+  "id": "joker-5",
+  "guise": "joker",
+  "text": "I tried to rob the vault once. It asked for my provenance, and I didn't have any.",
+  "file": "public/audio/cast/joker-5.mp3"
+ },
+ {
+  "id": "joker-6",
+  "guise": "joker",
+  "text": "Every heist has a twist. Tonight's twist is code review.",
+  "file": "public/audio/cast/joker-6.mp3"
+ }
+]
