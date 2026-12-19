@@ -28,6 +28,7 @@ import { listJourneys, resetJourneys } from './journey.js';
 import { queueDecide, queueInspect, queueStart, queueState, resetQueue as resetReviewQueue } from './queue-game.js';
 import { frontierAttack, frontierAttacks, resetFrontier, startFrontier } from './frontier.js';
 import { isOpen, qualifyAnswer, qualifyNext, qualifyStart, status as ladderStatus } from './ladder.js';
+import { sendWalkFile, walkFile, walkManifest } from './walkthrough.js';
 import { act as arenaAct, board as arenaBoard, create as arenaCreate, join as arenaJoin, levels as arenaLevels, view as arenaView } from './arena.js';
 
 const PUB = new URL('../public/', import.meta.url);
@@ -99,7 +100,7 @@ async function liquidIngest(ids: string[]) {
   return out;
 }
 
-const ROUTES: Record<string, string> = { '/': 'board.html', '/board': 'board.html', '/play': 'play.html', '/arena': 'arena.html', '/roadmap': 'roadmap.html', '/story': 'story.html', '/queue': 'queue.html', '/p': 'play.html', '/control': 'control.html', '/evidence': 'evidence.html', '/map': 'map.html', '/learn': 'learn.html', '/foley': 'foley.html', '/playbook': 'playbook.html' };
+const ROUTES: Record<string, string> = { '/': 'board.html', '/board': 'board.html', '/play': 'play.html', '/arena': 'arena.html', '/roadmap': 'roadmap.html', '/story': 'story.html', '/queue': 'queue.html', '/p': 'play.html', '/control': 'control.html', '/evidence': 'evidence.html', '/map': 'map.html', '/learn': 'learn.html', '/foley': 'foley.html', '/playbook': 'playbook.html', '/walkthrough': 'walkthrough.html' };
 
 createServer(async (req, res) => {
   const u = new URL(req.url ?? '/', 'http://x');
@@ -113,6 +114,12 @@ createServer(async (req, res) => {
     if (req.method === 'GET' && ROUTES[p]) return file(res, ROUTES[p]);
     if (req.method === 'GET' && p.startsWith('/approve/')) return file(res, 'approve.html');
     if (req.method === 'GET' && p.startsWith('/static/')) return file(res, p.slice(8));
+    if (req.method === 'GET' && p === '/api/walkthrough') return json(res, 200, await walkManifest());
+    if ((req.method === 'GET' || req.method === 'HEAD') && p.startsWith('/walkthrough/')) {
+      const f = walkFile(p);
+      if (f && await sendWalkFile(req, res, f)) return;
+      return json(res, 404, { error: 'not found' });
+    }
     if (req.method === 'GET' && p === '/qr.svg') {
       res.writeHead(200, { 'Content-Type': 'image/svg+xml' });
       return res.end(u.searchParams.get('plain') ? await QRCode.toString(`${config.publicUrl}/play`, { type: 'svg', margin: 1, color: { dark: '#0a0a0a', light: '#ffffff' } }) : styledQr(`${config.publicUrl}/play`));
