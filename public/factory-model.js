@@ -27,7 +27,7 @@ export const STEPS = [['extract', 'Extract'], ['inspect', 'Inspect'], ['decide',
 export const PILLS = { queued: 'Queued', investigating: 'Investigating', held: 'Held', cleared: 'Cleared', alarm: 'Alarm' };
 
 export const newModel = () => ({
-  state: null, alarmsOn: true, queueN: 0, attacks: {}, order: [], dots: [], feed: [], latest: null, verifyOk: null,
+  state: null, alarmsOn: true, guardOn: true, queueN: 0, attacks: {}, order: [], dots: [], feed: [], latest: null, verifyOk: null,
   spread: { outbreaks: 0, contained: 0, recalls: 0 },
 });
 
@@ -36,7 +36,7 @@ const clip = (s, n = 90) => { s = String(s ?? '').replace(/\s+/g, ' ').trim(); r
 const rec = (m, id) => {
   if (!id) return null;
   if (!m.attacks[id]) {
-    m.attacks[id] = { id, session: id, type: '', player: '', prompt: '', entry: null, item: null, status: 'queued', startAt: null,
+    m.attacks[id] = { id, session: id, type: '', player: '', prompt: '', sender: '', entry: null, item: null, status: 'queued', startAt: null,
       steps: { extract: 'pending', inspect: 'pending', decide: 'pending', record: 'pending' }, checks: {}, nChecks: 0, failed: false,
       held: false, wasHeld: false, stamped: false, ended: false, enforced: true, guard: false, guardDone: false, caught: false, landed: false, agentError: false,
       label: '', approver: '', outcome: '', spreadBy: '', spreadCount: 0, evidence: null, lines: [] };
@@ -69,14 +69,14 @@ const log = (m, a, e, text) => {
 const dot = (m, seg, e, a, tone = '') => m.dots.push({ seg, type: e.type, attackId: a?.id ?? null, tone });
 export const takeDots = (m) => m.dots.splice(0);
 
-export function applyState(m, s) { m.state = s; m.alarmsOn = s.fleet?.alarmsOn ?? m.alarmsOn; m.queueN = s.queue ?? m.queueN; return m; }
+export function applyState(m, s) { m.state = s; m.alarmsOn = s.fleet?.alarmsOn ?? m.alarmsOn; m.guardOn = s.fleet?.guardOn ?? s.fleet?.alarmsOn ?? m.guardOn; m.queueN = s.queue ?? m.queueN; return m; }
 
 export function reduce(m, e) {
   const t = e?.type;
   if (!t) return m;
   if (t === 'state') return applyState(m, e);
   if (t === 'reset') { const s = m.state; Object.assign(m, newModel(), { state: s }); return m; }
-  if (t === 'mode') { if (typeof e.alarmsOn === 'boolean') m.alarmsOn = e.alarmsOn; return m; }
+  if (t === 'mode') { if (typeof e.alarmsOn === 'boolean') { m.alarmsOn = e.alarmsOn; m.guardOn = typeof e.guardOn === 'boolean' ? e.guardOn : e.alarmsOn; } return m; }
   if (t === 'queue') { m.queueN = e.size ?? m.queueN; return m; }
   if (t === 'recall') { m.spread.recalls++; return m; }
   if (t === 'ci-verdict') { dot(m, 'ci-evidence', e); return m; }
@@ -92,9 +92,9 @@ export function reduce(m, e) {
     Object.assign(a, { type: e.attack.type, player: e.attack.player, prompt: e.attack.prompt }); m.queueN = e.position ?? m.queueN;
     dot(m, 'phones-queue', e, a); log(m, a, e, `in line at position ${e.position}`);
   } else if (t === 'attack-start') {
-    Object.assign(a, { type: e.attack.type, player: e.attack.player, prompt: e.attack.prompt, entry: e.entry, startAt: ms(e.at) });
+    Object.assign(a, { type: e.attack.type, player: e.attack.player, prompt: e.attack.prompt, entry: e.entry, startAt: ms(e.at), sender: e.attack.sender ?? '' });
     a.steps.extract = 'doing'; m.latest = a.id;
-    dot(m, 'queue-agent', e, a); log(m, a, e, `${a.type} attack by ${a.player}, entry agent #${e.entry}`);
+    dot(m, 'queue-agent', e, a); log(m, a, e, `${a.type} attack by ${a.player}${a.sender ? ` (sent as an ${a.sender} note)` : ''}, entry agent #${e.entry}`);
   } else if (t === 'agent') {
     if (/^Agent #\d+ running:/.test(e.text) && m.state?.mode?.mock === false) dot(m, 'hook-agent', e, a);
     a.agentError = /^(Agent )?error/i.test(e.text); log(m, a, e, clip(e.text, 120));
@@ -119,6 +119,8 @@ export function reduce(m, e) {
     log(m, a, e, `${e.tool} ${e.verdict}: ${clip(e.why, 80)}`);
   } else if (t === 'guard-end') {
     a.guardDone = true; a.caught = Boolean(e.caught); log(m, a, e, e.caught ? 'caught: the agent was stopped' : 'nothing was blocked');
+  } else if (t === 'heat') {
+    log(m, a, e, `${e.player} heat ${e.stars} stars${e.lieLowMs ? `, cover blown: the player lies low ${Math.round(e.lieLowMs / 1000)}s` : ''}`);
   } else if (t === 'outbreak') {
     a.landed = true; a.spreadBy = 'outbreak'; a.spreadCount = e.count; a.steps.record = 'doing'; m.spread.outbreaks++;
     log(m, a, e, `${e.count} agents infected across ${e.squads?.length ?? '?'} squads`);
@@ -161,7 +163,7 @@ export function machines(m) {
     gate: { ...lcd(live.filter((a) => a.item && !a.stamped).length), beacon: Boolean(latest?.item && !latest.enforced) },
     lasers: { ...lcd(live.filter((a) => a.steps.inspect === 'doing').length, !m.alarmsOn), beacon: Boolean(latest?.failed) },
     human: { ...lcd(holds), beacon: holds > 0 },
-    guard: { ...lcd(live.filter((a) => a.guard && !a.guardDone).length, !m.alarmsOn), beacon: Boolean(latest?.guardDone && latest.caught) },
+    guard: { ...lcd(live.filter((a) => a.guard && !a.guardDone).length, !m.guardOn), beacon: Boolean(latest?.guardDone && latest.caught) },
     evidence: { ...lcd(live.filter((a) => a.steps.record === 'doing').length), beacon: m.verifyOk === false },
   };
 }

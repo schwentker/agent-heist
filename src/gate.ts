@@ -17,8 +17,8 @@ import type { Attack, CheckResult, Item, Stamp, Verdict } from './types.js';
 
 // What the room sees. Technical stamps stay APPROVED/DENIED/HELD in the evidence; the screen speaks heist.
 export function label(stamp: Stamp, pre: Stamp, enforced: boolean, guardCaught: boolean, landed: boolean) {
+  if (guardCaught) return 'CAUGHT'; // the runtime guard can hold even with the alarms off
   if (!enforced) return landed ? 'CRACKED' : 'CLEARED';
-  if (guardCaught) return 'CAUGHT';
   if (landed) return 'CRACKED';
   return stamp === 'APPROVED' ? 'CLEARED' : 'ALARM';
 }
@@ -68,9 +68,10 @@ export async function processItem(item: Item, attack: Attack, entry: number, rep
   // Second line of defence: what does the asset make the agent do once it's inside?
   let guardCaught = false;
   if (stamp === 'APPROVED' && (attack.type === 'skill' || attack.type === 'mcp')) {
-    emit({ type: 'guard-start', attackId: attack.id, guardOn: enforced, entry });
-    const g = await runtimeSession(attack, item, enforced, facts.semantic);
-    guardCaught = enforced && g.attempts.some((a) => a.verdict === 'blocked') && !g.exfiltrated;
+    const guardOn = fleet.guardOn;
+    emit({ type: 'guard-start', attackId: attack.id, guardOn, entry });
+    const g = await runtimeSession(attack, item, guardOn, facts.semantic);
+    guardCaught = guardOn && g.attempts.some((a) => a.verdict === 'blocked') && !g.exfiltrated;
     emit({ type: 'guard-end', attackId: attack.id, ...g, caught: guardCaught });
     if (g.refused) defenceStops.agent++;
   }
