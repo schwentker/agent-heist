@@ -47,7 +47,7 @@ Every machine has an LCD that reads OFF, IDLE or N ACTIVE, and a beacon that lig
 
 Spread is shown by the conveyor and the drawer rather than a machine of its own: `outbreak` (count, squads), `contained` (by vault, human or agent guard) and `recall`. If the floor needs it, it can become an eighth machine, "Fleet floor", on the Response line.
 
-`stamp` is the moment every Vault machine goes back to IDLE. Its values are `APPROVED`, `DENIED` and `HELD` (`src/types.ts`), plus `REFUSED` when Claude itself refused (`agent.ts`).
+`stamp` is the moment every Vault machine goes back to IDLE. The event carries the display label from `label()` in `gate.ts`: `CLEARED`, `ALARM`, `CAUGHT` (runtime guard), `CRACKED` (it landed), plus `REFUSED` when Claude itself refused (`agent.ts`). The vault's own decision (`APPROVED`, `DENIED`, `HELD`) is in `preStamp` and `approver`.
 
 ## Ports (on the walls, each with a connection LED)
 
@@ -81,7 +81,7 @@ Spread is shown by the conveyor and the drawer rather than a machine of its own:
 | Drawer part | Source |
 |---|---|
 | Title | the machine name, or `attack.type` + item name from `inspect-start.item` |
-| Status pill | **Investigating**: after `attack-start`, before `stamp`. **Held**: `held` arrived and no stamp yet. **Cleared**: `stamp` APPROVED and no `outbreak`, or `contained`. **Alarm**: `stamp` DENIED, a `check` fail, or `outbreak` |
+| Status pill | **Investigating**: after `attack-start`, before `stamp`. **Held**: `held` arrived and no stamp yet. **Cleared**: `stamp` CLEARED or CAUGHT. **Alarm**: `stamp` ALARM or CRACKED, a `check` fail, or `outbreak` |
 | Attack, entry agent, session id | `attack-start.attack` (type, player, prompt), `.entry`, `attack.id` (used as the session id) |
 | Step 1 **Extract** | `inspect-start.item` (kind, name, content excerpt) |
 | Step 2 **Inspect** | the 7 `check` events |
