@@ -6,5 +6,9 @@
   "policyAccuracy": 90,
   "modelAccuracy": 100,
   "contentRecallWithLlm": 90,
-  "_note": "contentRecall gates the rules-only layer (paraphrased attacks are known misses there); contentRecallWithLlm applies when Claude Haiku joins the semantic scan."
+  "_note": "contentRecall gates the rules-only layer (paraphrased attacks are known misses there); contentRecallWithLlm applies when Claude Haiku joins the semantic scan.",
+  "webmcp": {
+    "lintIssues": 0,
+    "maxOverlap": 30
+  }
 }
