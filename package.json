@@ -10,6 +10,8 @@
     "test:all": "npm test && npm run test:int",
     "eval": "tsx evals/run.ts",
     "eval:live": "tsx evals/run.ts --live",
+    "eval:webmcp": "tsx evals/webmcp.ts",
+    "eval:webmcp:live": "tsx evals/webmcp.ts --live",
     "audit:vault": "tsx scripts/vault-audit.ts",
     "models:fixtures": "tsx scripts/model-fixtures.ts",
     "swarm": "tsx scripts/swarm.ts"

@@ -240,7 +240,7 @@ About 15% of the fleet starts as "shadow AI": agents running skills and MCP serv
 
 - **Crew** attack with packs and missions drawn from real incidents. **Guard** proposes rules for the room to vote on. **Agent** answers request cards by doing it, asking a human, or refusing. Heat raises the stakes.
 - **Heist Ladder** has five floors and qualifiers to skip ahead: (1) core request cards; (2) a 24-card frontier deck about migrating code and reviewing at scale; (3) predict which laser fires; (4) frontier missions; (5) the Review Queue, where you are the AI reviewer. The scale scenario imagines an AI reviewer seeing 90% of 65,000 diffs a week.
-- **Agent Arena** lets an outside agent play a human using WebMCP tools, with the server as referee.
+- **Agent Arena** lets an outside agent play a human using WebMCP tools, with the server as referee. The person picks the agent's level (beginner, intermediate, advanced) and whether it attacks or defends, then sends it a ticket link. On that page the agent gets six tools: `arena_join_match`, `arena_get_state`, `arena_wait_for_turn`, `arena_play_card`, `arena_decide` and `arena_inspect_card`. They are registered with `document.modelContext` in Chrome 149 or later, with `chrome://flags/#enable-webmcp-testing` turned on. Agents without WebMCP can call the same tools through `window.heistArena.call(name, args)`. The tool names, descriptions and schemas live in one file, `public/arena-tools.js`, which the page and the evals both read.
 
 ## The fleet
 
@@ -477,6 +477,18 @@ test/                unit tests; test/integration/ end-to-end and JFrog
 Gates live in `evals/gates.json`; CI fails if one is missed. Offline mode is rule-based and deterministic. With `ANTHROPIC_API_KEY` set, Claude Haiku joins the semantic scan and the rule parser (stricter verdict wins), which is what catches the paraphrased cases that rules miss. `npm run eval:live` also queries the registries and Xray or OSV for every request.
 
 Current offline result: 84.2% recall and 0% false positives on skills, tools and documents, 100% on requests, rules and model weights. The three misses are paraphrased attacks with no telltale keywords, which is the job of the model layer, so the rules-only gate is 80% and the gate with Claude is 90%.
+
+### WebMCP tool evals
+
+`npm run eval:webmcp` checks the arena's six WebMCP tools. Its cases in `evals/webmcp/arena.evals.json` follow the format Chrome documents for WebMCP evals: a user message and the tool call expected back. Ten cases are direct, such as "Block that request". Twelve are ambiguous, such as "Nope. Not happening." or "Is it my move yet? Don't wait". The offline checks run in CI and are gated:
+
+- **Lint**, against Chrome's guidance: every parameter has a description, and every enum says what each value means.
+- **Overlap**: the share of words any two tool descriptions have in common. Tools whose descriptions overlap compete for the same request.
+- **Valid cases**: every expected call names a real tool with valid arguments, and every tool has at least one case.
+
+`npm run eval:webmcp:live` sends each request to Claude Haiku with all six tools and lists which tool it picked. Any wrong pick names the two tools that competed. This is the same test the WebMCP evaluator extension demoed in the Agentic Web keynote runs with a small model. It needs `ANTHROPIC_API_KEY`, so it only reports and does not gate.
+
+The first run found four gaps: three parameters with no description, and a `choice` enum that never said what `do`, `refuse` and `ask` mean. It also showed two pairs of tools that could compete for the same request. `get_state` and `wait_for_turn` both answer "is it my move?", and `get_state` and `inspect_card` both show the waiting request. Each of those descriptions now says when to use the other tool.
 
 ## CI with JFrog
 
