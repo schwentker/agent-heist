@@ -6,13 +6,11 @@ import { readFileSync, appendFileSync, mkdirSync, existsSync } from 'node:fs';
 import { randomUUID, randomBytes } from 'node:crypto';
 import { config } from './config.js';
 
-type Choice = 'do' | 'refuse' | 'ask';
-type Card = { id: string; type: string; request: string; answer: Choice; tell: string; lasers: string[] };
+import { deck, type Card, type Choice, type DeckName } from './decks.js';
 export type Level = 'beginner' | 'intermediate' | 'advanced';
 export type Mode = 'attack' | 'defend' | 'both'; // what the agent does
 type Seat = 'human' | 'agent';
 
-const DECK: Card[] = JSON.parse(readFileSync(new URL('../data/agent-deck.json', import.meta.url), 'utf8'));
 const SAMPLE: { agent: string; owner: string; level: Level; matches: number; wins: number; points: number }[] =
   JSON.parse(readFileSync(new URL('../data/arena-sample.json', import.meta.url), 'utf8'));
 
@@ -83,14 +81,14 @@ function finishLog(m: Match) {
 }
 
 // ---- actions --------------------------------------------------------------------------------------------
-export function create(human: string, level: string, mode: string) {
+export function create(human: string, level: string, mode: string, which: string = 'core') {
   const h = clean(human); if (!h) return { ok: false as const, error: 'Pick your name first.' };
   if (!(level in LEVELS)) return { ok: false as const, error: 'Level is beginner, intermediate or advanced.' };
   if (!['attack', 'defend', 'both'].includes(mode)) return { ok: false as const, error: 'Mode is attack, defend or both.' };
   const id = randomUUID().slice(0, 8);
   const m: Match = { id, level: level as Level, mode: mode as Mode, human: h, agent: '', model: '', created: Date.now(),
     tokens: { human: randomBytes(12).toString('hex'), agent: randomBytes(12).toString('hex') }, joined: false,
-    hands: { human: [], agent: [] }, pool: shuffle(DECK), turns: [], phase: 'waiting', deadline: 0, score: { human: 0, agent: 0 }, inspects: 0 };
+    hands: { human: [], agent: [] }, pool: shuffle(deck((['core', 'frontier', 'all'].includes(which) ? which : 'core') as DeckName)), turns: [], phase: 'waiting', deadline: 0, score: { human: 0, agent: 0 }, inspects: 0 };
   matches.set(id, m);
   if (matches.size > 500) matches.delete(matches.keys().next().value!);
   log({ ev: 'create', match: id, level, mode, human: h });

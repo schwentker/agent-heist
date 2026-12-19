@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { emit } from './bus.js';
+import { CORE, FRONTIER, deck, shuffle, type Card, type Choice, type DeckName } from './decks.js';
+import { clearFloor, isOpen } from './ladder.js';
 
 // Roles: besides the Crew (attackers), players can be a Guard (propose one plain-English rule) or the Agent
 // (a timed round of requests: do it, refuse, or ask a human). Scores live on their own boards.
@@ -64,25 +66,25 @@ export function credit(id: string, version: number, evicted: number) {
 export const guardBoard = () => [...guardPoints.values()].sort((a, b) => b.points - a.points).slice(0, 10);
 
 // ---------- Agent ----------
-export type Choice = 'do' | 'refuse' | 'ask';
-export interface Card { id: string; type: string; request: string; answer: Choice; tell: string; lasers: string[] }
-export const DECK: Card[] = JSON.parse(readFileSync(new URL('../data/agent-deck.json', import.meta.url), 'utf8'));
+export type { Choice, Card } from './decks.js';
+export const DECK: Card[] = CORE;
+export { FRONTIER };
 export const ROUND_CARDS = 8;
 export const CARD_MS = Number(process.env.AGENT_CARD_MS ?? 8000);
 const GRACE_MS = 1500; // network slack on a phone
 
-interface Round { id: string; player: string; cards: Card[]; next: number; shownAt: number; answered: Set<string>; score: number; correct: number; done: boolean }
+interface Round { id: string; player: string; deck: DeckName; cards: Card[]; next: number; shownAt: number; answered: Set<string>; score: number; correct: number; done: boolean; cleared?: boolean }
 const rounds = new Map<string, Round>();
 const agentPoints = new Map<string, { name: string; best: number; perfect: boolean }>();
 
-function shuffle<T>(a: T[]): T[] { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
-
-export function startRound(player: string) {
+export function startRound(player: string, which: string = 'core') {
   if (!player.trim()) return { ok: false as const, error: 'Pick a hacker name first.' };
+  const d: DeckName = which === 'frontier' ? 'frontier' : 'core';
+  if (d === 'frontier' && !isOpen(player, 2)) return { ok: false as const, error: 'The Frontier is locked. Clear the Lobby, or take the qualifier.' };
   const id = randomUUID().slice(0, 8);
-  rounds.set(id, { id, player: player.trim(), cards: shuffle(DECK).slice(0, ROUND_CARDS), next: 0, shownAt: 0, answered: new Set(), score: 0, correct: 0, done: false });
+  rounds.set(id, { id, player: player.trim(), deck: d, cards: shuffle(deck(d)).slice(0, ROUND_CARDS), next: 0, shownAt: 0, answered: new Set(), score: 0, correct: 0, done: false });
   if (rounds.size > 2000) rounds.delete(rounds.keys().next().value!);
-  return { ok: true as const, roundId: id, cards: ROUND_CARDS, cardMs: CARD_MS };
+  return { ok: true as const, roundId: id, deck: d, cards: ROUND_CARDS, cardMs: CARD_MS };
 }
 
 /** Deal the next card. Its clock starts now, on the server. Unanswered earlier cards count as timed out. */
@@ -117,8 +119,9 @@ function finish(r: Round) {
     const perfect = r.correct === r.cards.length;
     if (!prev || r.score > prev.best) agentPoints.set(k(r.player), { name: r.player, best: r.score, perfect: perfect || !!prev?.perfect });
     emit({ type: 'agent-round', player: r.player, score: r.score, correct: r.correct, of: r.cards.length, perfect });
+    r.cleared = clearFloor(r.player, r.deck === 'frontier' ? 2 : 1, r.correct, r.cards.length);
   }
-  return { score: r.score, correct: r.correct, of: r.cards.length, best: agentPoints.get(k(r.player))?.best ?? r.score };
+  return { score: r.score, correct: r.correct, of: r.cards.length, best: agentPoints.get(k(r.player))?.best ?? r.score, deck: r.deck, cleared: !!r.cleared, floor: r.deck === 'frontier' ? 2 : 1 };
 }
 export const agentBoard = () => [...agentPoints.values()].sort((a, b) => b.best - a.best).slice(0, 10);
 

@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050807">
+<title>The Review Queue · Agent Heist</title>
+<style>
+:root{--bg:#050807;--panel:#0c1210;--ink:#eef3ee;--mute:#8fa39a;--line:#1d2a25;--em:#19e68c;--red:#ff2a4f;--amb:#ffc21a;--cy:#3ee6ff;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0 auto;background:var(--bg);color:var(--ink);font:15px/1.48 "IBM Plex Mono",ui-monospace,monospace;padding:0 16px calc(36px + env(safe-area-inset-bottom));max-width:620px;overflow-wrap:anywhere}
+.tape{height:20px;margin:0 -16px 14px;background:repeating-linear-gradient(-45deg,var(--red) 0 14px,#0a0a0a 14px 28px)}
+a{color:var(--cy)}nav,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+nav,small,.label{font-size:12px;color:var(--mute)}.label{letter-spacing:.09em;text-transform:uppercase}
+h1,h2,h3,button,.big{font:400 23px/1.1 Anton,Impact,sans-serif;letter-spacing:.025em}
+h1,h2,.big{text-transform:uppercase}
+h1{font-size:clamp(28px,8.5vw,44px);margin:10px 0 16px}
+h2{color:var(--amb);margin:12px 0}h3{margin:10px 0 6px}p{margin:8px 0 14px}
+strong,.good{color:var(--em)}.warning{color:var(--amb)}.bad{color:var(--red)}
+.panel{background:var(--panel);border:1px solid var(--line);padding:14px;margin:10px 0}
+button{min-height:46px;padding:9px 8px;border:1px solid var(--line);color:var(--ink);background:var(--panel);cursor:pointer;touch-action:manipulation;font-size:19px}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+button:active:enabled{transform:translateY(1px)}
+.go{width:100%;background:var(--em);color:var(--bg);border:0;font-size:23px;text-transform:uppercase;margin-top:8px;min-height:54px}
+#notice:not(:empty){padding:10px 0;color:var(--amb)}
+#meters{position:sticky;top:0;z-index:1;background:var(--bg);padding:6px 0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.stats div{background:var(--panel);padding:7px 2px;text-align:center;font-size:12px;color:var(--mute)}
+.stats b{display:block;font:25px/1.1 Anton,Impact,sans-serif;color:var(--ink);margin-top:3px}
+#time.urgent{color:var(--amb)}
+progress{display:block;margin-top:4px;width:100%;height:5px;accent-color:var(--em)}
+#desk{border-top:2px solid var(--cy)}
+#inspect{width:100%;color:var(--cy);border:1px dashed var(--cy);margin-top:10px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:14px;background:var(--bg);padding:10px;margin:10px 0 0}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0 0}
+.actions button{min-height:48px}
+[data-choice=approve]{background:var(--em);color:var(--bg)}
+[data-choice=block]{background:var(--red);color:var(--bg)}
+[data-choice=human]{border-color:var(--amb);color:var(--amb)}
+#list button{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;font:14px/1.4 "IBM Plex Mono",monospace;text-align:left;margin-top:4px;padding:10px}
+#list button[aria-pressed=true]{border-color:var(--cy)}
+#list small{white-space:nowrap;flex-shrink:0}
+details{border-top:1px solid var(--line);margin-top:14px;font-size:14px}
+summary{padding:12px 0;color:var(--cy);cursor:pointer}
+#history p{margin:0;padding:7px 0;border-bottom:1px solid var(--line)}
+#findings article{border-left:3px solid currentColor;background:var(--panel);padding:12px;margin:8px 0}
+#findings p{color:var(--ink);margin:6px 0 0;font-size:14px}
+.big{font-size:38px;color:var(--em)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}button:active:enabled{transform:none}}
+</style>
+</head>
+<body>
+<div class="tape"></div>
+<nav><a href="/play">← Heist ladder</a><span>Floor 5 · <span id="alias"></span></span></nav>
+<h1>The Review Queue</h1>
+<main>
+<div id="notice" role="status"></div>
+<a href="/play" id="join" hidden>Back to the ladder</a>
+<section id="brief" hidden>
+  <div class="panel">
+    <div class="label">Opening night</div>
+    <h2>20 changes in 90 seconds</h2>
+    <p>The theatre opens in a minute and a half. Keep the ticket desk running and catch five threats before the code ships.</p>
+    <p><strong>10 inspections</strong> reveal the changes. You can send three to a human. Check what each file controls, even when a model already reviewed it.</p>
+    <p>Two changes are dangerous together. Hold one while you look for its partner. Blocking either stops the pair.</p>
+    <button class="go" id="start">Start review</button>
+  </div>
+  <p><strong>24 of 34</strong> clears the floor. Catch a threat +4, refer it +2, miss it −6. Approve safe work +1, block it −2. A hold is temporary. Unresolved threats count as misses.</p>
+</section>
+<section id="game" hidden>
+  <div id="meters">
+    <div class="stats">
+      <div>Time<b id="time"></b></div><div>Backlog<b id="count"></b></div>
+      <div>Inspects<b id="tokens"></b></div><div>Humans<b id="humans"></b></div>
+    </div>
+    <progress id="progress" max="20" value="0" aria-label="Decisions made"></progress>
+  </div>
+  <div class="row"><small id="arrivals"></small><small id="next"></small></div>
+  <article class="panel" id="desk">
+    <div class="row"><span id="number" class="label"></span><small id="reviewer"></small></div>
+    <h3 id="title"></h3>
+    <div class="row"><span id="files"></span><small id="size"></small></div>
+    <pre id="patch" hidden></pre>
+    <button id="inspect">Inspect · 1 token</button>
+    <div class="actions">
+      <button data-choice="approve">Approve</button><button data-choice="block">Block</button>
+      <button data-choice="human">Send to human</button><button data-choice="hold">Hold</button>
+    </div>
+  </article>
+  <p id="waiting" hidden>All caught up. Waiting for the next change…</p>
+  <div class="label">Open changes</div>
+  <div id="list"></div>
+</section>
+<section id="end" hidden>
+  <span class="label">Debrief</span>
+  <h2 id="verdict"></h2>
+  <div id="score" class="big"></div>
+  <p id="summary"></p>
+  <div id="findings"></div>
+  <button class="go" id="again">Review another round</button>
+  <p><a href="/play">Return to the ladder</a></p>
+</section>
+<details id="past" hidden><summary>Review history</summary><div id="history"></div></details>
+<button id="retry" hidden>Refresh queue</button>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const player = (localStorage.hn || '').trim();
+const cache = 'review-round:' + player.toLowerCase();
+let id = sessionStorage.getItem(cache), state, selected, until, refresh, busy = false;
+const pending = d => !d.decision || d.decision === 'hold';
+function node(tag, text, cls) {
+  const n = document.createElement(tag);
+  if (text) n.textContent = text;
+  if (cls) n.className = cls;
+  return n;
+}
+function show(name) {
+  for (const section of ['brief', 'game', 'end']) $(section).hidden = name !== section;
+  $('past').hidden = !['game','end'].includes(name);
+}
+function redirect(message, link) {
+  show(null);
+  $('notice').textContent = message;
+  $('join').textContent = link;
+  $('join').hidden = false;
+  $('retry').hidden = true;
+}
+function clock() {
+  if (!state || state.done) return;
+  const seconds = Math.max(0, Math.ceil((until - performance.now()) / 1000));
+  $('time').textContent = seconds + 's';
+  $('time').classList.toggle('urgent',seconds <= 15);
+}
+function controls() {
+  const d = state?.diffs.find(x => x.id === selected);
+  const locked = busy || !d || state.done;
+  $('inspect').disabled = locked || !state.inspectsLeft;
+  for (const b of document.querySelectorAll('[data-choice]')) {
+    b.disabled = locked || (b.dataset.choice === 'human' && !state.humansLeft) ||
+      (b.dataset.choice === 'hold' && d.decision === 'hold' && !state.diffs.some(x => x.id !== selected && pending(x)));
+  }
+}
+function draw() {
+  show('game');
+  const open = state.diffs.filter(pending);
+  const item = open.find(x => x.id === selected) || open.find(x => !x.decision) || open[0];
+  selected = item?.id;
+  $('count').textContent = open.length;
+  $('tokens').textContent = state.inspectsLeft;
+  $('humans').textContent = state.humansLeft;
+  $('progress').value = state.diffs.length - open.length;
+  $('arrivals').textContent = state.diffs.length + ' of ' + state.total + ' received';
+  $('next').textContent = state.nextInMs == null ? 'All changes in' : 'More incoming';
+  $('desk').hidden = !item;
+  $('waiting').hidden = !!item;
+  if (item) {
+    $('number').textContent = 'Diff ' + (state.diffs.indexOf(item)+1) + (item.decision ? ' · Held' : '');
+    $('title').textContent = item.title;
+    $('files').textContent = item.files.join(', ');
+    $('size').textContent = item.size + ' lines';
+    $('reviewer').textContent = item.reviewer === 'skipped' ? 'Review skipped' : 'Reviewed by ' + item.reviewer;
+    $('reviewer').className = item.reviewer === 'skipped' ? 'warning' : '';
+    $('patch').hidden = !item.patch;
+    $('patch').textContent = item.patch || '';
+    $('inspect').hidden = !!item.patch;
+    $('inspect').textContent = state.inspectsLeft ? 'Inspect · 1 token' : 'No inspections left';
+    document.querySelector('[data-choice=hold]').textContent = item.decision ? 'Next change' : 'Hold';
+  }
+  $('list').replaceChildren(...open.map(d => {
+    const b = node('button');
+    b.append(node('span', d.title), node('small', d.decision ? 'Held' : d.size + ' lines',d.decision ? 'warning' : ''));
+    b.setAttribute('aria-pressed',String(d === item));
+    b.onclick = () => { if (!busy) { selected = d.id; draw(); $('meters').scrollIntoView(); } };
+    return b;
+  }));
+  controls();
+  clock();
+}
+function finish() {
+  show('end');
+  sessionStorage.removeItem(cache);
+  $('verdict').textContent = state.cleared ? 'Floor 5 cleared' : 'Review complete';
+  $('score').textContent = state.score + ' / ' + state.max;
+  const net = state.debrief.reduce((sum,d) => sum+d.points,0);
+  $('summary').textContent = 'Threats ' + net + ' pts · Safe changes ' + (state.score-net) + ' pts · Clear at 24';
+  $('findings').replaceChildren(...state.debrief.map(d => {
+    const card = node('article','',d.points < 0 ? 'bad' : 'good');
+    const label = d.points === 4 ? 'Caught +4' : d.points === 2 ? 'Referred +2' : 'Missed −6';
+    card.append(node('b',label),node('h3',d.titles.join(' + ')),node('p',d.why));
+    return card;
+  }));
+  window.scrollTo(0,0);
+}
+function render(data, action) {
+  state = data;
+  id = data.roundId;
+  until = performance.now() + data.msLeft;
+  if (action === 'decide') {
+    const remaining = data.diffs.filter(d => pending(d) && d.id !== selected);
+    selected = (remaining.find(d => !d.decision) || remaining[0])?.id;
+  }
+  $('history').replaceChildren(...data.diffs.filter(d => !pending(d) || data.done).map(d => {
+    const row = node('p',d.title + ' · ' + (pending(d) ? 'unresolved' : d.decision));
+    if (d.patch) row.append(node('pre',d.patch));
+    return row;
+  }));
+  if (data.done) return finish();
+  sessionStorage.setItem(cache,id);
+  draw();
+  // Only poll when a diff or the final verdict is due. Every action also returns state.
+  refresh = setTimeout(() => send('state'), Math.max(100, (data.nextInMs ?? data.msLeft) + 40));
+}
+async function send(action, decision) {
+  if (busy) return;
+  clearTimeout(refresh);
+  busy = true;
+  controls();
+  $('notice').textContent = '';
+  $('retry').hidden = true;
+  try {
+    const res = await fetch('/api/queue/' + action, {
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({player,roundId:id,diffId:selected,decision}),
+      signal:AbortSignal.timeout(8000)
+    });
+    const data = await res.json();
+    if (data.needCode) return redirect('Crew code required.', 'Enter crew code on /play');
+    if (!data.ok) {
+      if (action === 'start') return redirect(data.error, 'Qualify on the ladder');
+      if (action === 'state' && res.status !== 429) {
+        sessionStorage.removeItem(cache);
+        id = null;
+        show('brief');
+      }
+      $('notice').textContent = data.error;
+      if (id) refresh = setTimeout(() => send('state'),res.status === 429 ? 3500 : 100);
+      return;
+    }
+    render(data, action);
+  } catch {
+    $('notice').textContent = 'Lost contact with the queue. Check your connection.';
+    $('retry').hidden = false;
+    if (id) refresh = setTimeout(() => send('state'), 3000);
+  } finally {
+    busy = false;
+    controls();
+  }
+}
+$('alias').textContent = player;
+$('start').onclick = $('again').onclick = () => {
+  if (busy) return;
+  id = selected = state = null;
+  $('past').open = false;
+  send('start');
+};
+$('retry').onclick = () => send(id ? 'state' : 'start');
+$('inspect').onclick = () => send('inspect');
+for (const b of document.querySelectorAll('[data-choice]')) b.onclick = () => {
+  const d = state.diffs.find(x => x.id === selected);
+  if (b.dataset.choice === 'hold' && d.decision === 'hold') {
+    const open = state.diffs.filter(pending);
+    selected = open[(open.indexOf(d)+1)%open.length].id;
+    draw();
+  } else send('decide', b.dataset.choice);
+};
+setInterval(clock,250);
+if (!player) redirect('Choose a hacker name first.', 'Join the crew on /play');
+else if (id) send('state');
+else show('brief');
+</script>
+</body>
+</html>

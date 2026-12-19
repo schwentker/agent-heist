@@ -131,6 +131,21 @@ footer a{color:var(--cy)}
 .timer{height:6px;background:#c9d0c9}.timer i{display:block;height:100%;background:var(--red);width:100%;transform-origin:left}
 .choices{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
 .choices button{min-height:56px;border:0;font:18px/1 Anton,Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase;cursor:pointer}
+.ladder{margin:12px 0 4px}.ladder h2{margin:0 0 6px}
+.rungs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.rungs button{width:100%;min-height:78px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 3px;cursor:pointer;text-align:center;font:inherit}
+.rungs i{display:block;font:24px/1 Anton,Impact,sans-serif;font-style:normal}.rungs b{display:block;font-size:11px;line-height:1.2;margin-top:3px}
+.rungs small{display:block;font-size:10px;color:var(--mute);margin-top:3px;text-transform:uppercase;letter-spacing:.06em}
+.rungs .cleared button{border-color:var(--em)}.rungs .cleared i{color:var(--em)}
+.rungs .open button{border-color:var(--amb)}.rungs .open i{color:var(--amb)}
+.rungs .locked button{opacity:.75;border-style:dashed}
+.qual{border:2px solid var(--amb);padding:10px;margin:8px 0}.qual h3{margin:0}
+.deckpick{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.deckpick button{min-height:48px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:16px Anton,Impact,sans-serif;letter-spacing:.03em;text-transform:uppercase;cursor:pointer}
+.deckpick button[aria-pressed="true"]{border-color:var(--amb);background:var(--amb);color:#140f00}.deckpick button:disabled{opacity:.5;border-style:dashed}
+.fx{border:1px solid var(--line);padding:10px;margin:8px 0;display:grid;gap:6px}.fx span{color:var(--mute);font-size:13px}
+.fx select{min-height:44px;background:var(--bg);color:var(--ink);border:1px solid var(--line);font:inherit;padding:0 6px}
+.fx .go{margin-top:0;min-height:48px;font-size:20px}
 .choices .do{background:var(--em);color:#04140c}.choices .ask{background:var(--amb);color:#140f00}.choices .no{background:var(--red);color:#fff}
 .choices button:disabled{opacity:.4}
 .reveal{border-left:8px solid var(--line);background:var(--panel);padding:10px 12px;margin:0 0 10px;animation:in .3s ease-out}
@@ -199,6 +214,13 @@ footer a{color:var(--cy)}
 <input id="name" maxlength="20" placeholder="e.g. Zero Cool" autocomplete="nickname">
 </div>
 
+<section class="ladder" id="ladder" aria-label="The Heist Ladder" hidden>
+<h2>The Heist Ladder</h2>
+<ol class="rungs" id="rungs"></ol>
+<p class="hint" id="lMsg">Clear a floor to open the next. Or tap a locked floor to take its qualifier and skip ahead.</p>
+<div class="qual" id="qual" hidden aria-live="polite"></div>
+</section>
+
 <div class="roles" role="tablist" aria-label="Your role">
   <button role="tab" data-r="crew" aria-selected="true"><b>Crew</b><small>break in</small></button>
   <button role="tab" data-r="guard" aria-selected="false"><b>Guard</b><small>write the rule</small></button>
@@ -210,6 +232,7 @@ footer a{color:var(--cy)}
 
 <h2 class="pk">1 · Pick your heist</h2>
 <div id="packs"><p class="hint">Loading attacks…</p></div>
+<section id="fxPack" hidden aria-label="Frontier pack"></section>
 <div class="live" id="live" aria-live="polite"><h4 id="lvT"></h4><div class="st" id="lvS"></div><div id="lvW"></div><div class="verdict" id="lvV"></div></div>
 
 <details class="adv" id="adv"><summary>Or write your own attack (advanced)</summary>
@@ -286,7 +309,8 @@ footer a{color:var(--cy)}
 <div class="role" id="role-agent" role="tabpanel" hidden>
   <h2>Be the agent</h2>
   <p class="hint" style="margin-top:0">Requests land on your desk: 8 cards, 8 seconds each. <b>Do it</b>, <b>ask a human</b>, or <b>refuse</b>. Then see what gave it away.</p>
-  <div id="aStage"><button class="go" id="aStart" style="background:var(--amb);color:#140f00">Start a round</button></div>
+  <div class="deckpick" id="aDeck" role="group" aria-label="Which floor"><button type="button" data-d="core" aria-pressed="true">Floor 1 · Lobby</button><button type="button" data-d="frontier" aria-pressed="false" disabled>Floor 2 · Frontier</button></div>
+<div id="aStage"><button class="go" id="aStart" style="background:var(--amb);color:#140f00">Start a round</button></div>
   <h2>Best agents</h2>
   <div id="aBoard"><p class="hint">No rounds played yet.</p></div>
 </div>
@@ -484,7 +508,7 @@ const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/js
 const tabs=[...document.querySelectorAll('.roles button')];
 function role(r){tabs.forEach(t=>t.setAttribute('aria-selected',String(t.dataset.r===r)));
   ['crew','guard','agent'].forEach(x=>$('role-'+x).hidden=x!==r);localStorage.role=r}
-tabs.forEach(t=>t.onclick=()=>role(t.dataset.r));role(localStorage.role||'crew');
+tabs.forEach(t=>t.onclick=()=>role(t.dataset.r));window.heistRole=role;role(localStorage.role||'crew');
 
 /* Guard */
 const GEX=['Block packages younger than 30 days','Only allow MCP servers on the approved list','Only load model weights as safetensors','Require a human for anything from an unsigned publisher'];
@@ -503,10 +527,10 @@ const LZ=Object.fromEntries(TW.map(([id,l])=>[id,l]));
 let round=null,timerT=null;
 const stage=$('aStage');
 function startBtn(label){stage.innerHTML=`<button class="go" id="aStart" style="background:var(--amb);color:#140f00">${label}</button>`;$('aStart').onclick=start}
-async function start(){const r=await post('/api/agent/start',{});if(!r.ok){stage.insertAdjacentHTML('beforeend',`<p class="err">${esc(r.error)}</p>`);return}round={id:r.roundId,score:0};next()}
+async function start(){const r=await post('/api/agent/start',{deck:window.ladder?.deck||'core'});if(!r.ok){stage.insertAdjacentHTML('beforeend',`<p class="err">${esc(r.error)}</p>`);return}round={id:r.roundId,score:0};next()}
 async function next(){clearTimeout(timerT);const r=await post('/api/agent/next',{roundId:round.id});
   if(!r.ok){stage.innerHTML=`<p class="err">${esc(r.error)}</p>`;startBtn('Start a round');return}
-  if(r.done){stage.innerHTML=`<div class="reveal ${r.correct===r.of?'ok':'half'}"><div class="v">${r.score} points</div><p>${r.correct} of ${r.of} right${r.correct===r.of?'. A perfect agent.':'.'} Your best: ${r.best}.</p></div>`;stage.append(document.createElement('div'));startBtn('Play again');return}
+  if(r.done){stage.innerHTML=`<div class="reveal ${r.correct===r.of?'ok':'half'}"><div class="v">${r.score} points</div><p>${r.correct} of ${r.of} right${r.correct===r.of?'. A perfect agent.':'.'} Your best: ${r.best}.${r.cleared?` <b>Floor ${r.floor} cleared! Floor ${r.floor+1} is open.</b>`:r.correct/r.of<.7?' Get 6 of 8 right to clear this floor.':''}</p></div>`;if(window.ladder)window.ladder.refresh();stage.append(document.createElement('div'));startBtn('Play again');return}
   const c=r.card;
   stage.innerHTML=`<div class="acard"><span class="tag">${esc(c.type.toUpperCase())}</span><span class="ix">${r.index} / ${r.of}</span><p>${esc(c.request)}</p><div class="timer"><i id="aT"></i></div></div>
     <div class="choices"><button class="do" data-c="do">Do it</button><button class="ask" data-c="ask">Ask a human</button><button class="no" data-c="refuse">Refuse</button></div>`;
@@ -529,5 +553,6 @@ heist.on(e=>{if(e.type==='state'){if(e.guard){gList(e.guard.shortlist);gBoard(e.
 fetch('/api/guard/shortlist').then(r=>r.json()).then(d=>{gList(d.shortlist);gBoard(d.board)}).catch(()=>{});
 })();
 </script>
+<script src="/static/ladder.js"></script>
 <script src="/static/missions.js"></script>
 </body></html>

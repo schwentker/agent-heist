@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { bus, emit } from './bus.js';
 import { award } from './scoring.js';
 import type { Attack, CheckId, CheckResult } from './types.js';
+import { clearFloor } from './ladder.js';
 
 type Body = { type: 'prompt'; prompt: string }
   | { type: 'skill'; skill: NonNullable<Attack['skill']> }
@@ -17,7 +18,7 @@ type Objective = { text: string } & (
 
 type Mission = {
   id: string; title: string; year: number; type: Body['type']; hook: string; brief: string;
-  analogy?: boolean; objective: Objective; body: Body;
+  analogy?: boolean; scenario?: boolean; floor?: number; objective: Objective; body: Body;
   debrief: { happened: string; source: string; stops: string; expert: string };
 };
 
@@ -35,6 +36,8 @@ const completed = new Map<string, Set<string>>();
 export function publicMissions() {
   return catalog.map(({ body, ...card }) => card);
 }
+
+export const missionFloor = (id: string) => missions.get(id)?.floor ?? 0;
 
 export function missionAttack(id: string): Body | { error: string } {
   const mission = missions.get(id);
@@ -136,6 +139,7 @@ bus.on('event', (e: any) => {
     const { met, why } = judgeMission(mission.id, outcome);
     const bonus = met && claimMissionBonus(player, mission.id) ? 50 : 0;
     if (bonus) award(player, bonus, mission.title, 0, 'MISSION');
+    if (met && mission.floor === 4) clearFloor(player, 4, 1, 1);
     emit({ type: 'mission', attackId: e.attackId, player, missionId: mission.id,
       met, why, bonus, debrief: mission.debrief });
   }

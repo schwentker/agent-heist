@@ -17,3 +17,4 @@ test-results/
 data/swarm/
 backups/
 data/arena.jsonl
+data/ladder.jsonl
