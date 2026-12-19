@@ -279,6 +279,9 @@ test('poison a model: a pickle payload trips the lasers on ML agents only; safet
   for (let k = 0; k < ghost.ghost.length; k += 2) assert.equal(types[ghost.ghost[k]], '2', 'only ML agents in the blast radius');
   m = mark();
   await api('/api/attack', { player: 'Safe', type: 'model', model: { repo: 'acme-ml/classifier', format: 'safetensors', payload: 'os.system("x")' } });
+  // No laser fails, but the unverified origin holds it for a human: once approved, the fleet adopts it.
+  const held = await waitFor((e) => e.type === 'held', 20000, m);
+  assert.equal((await api(`/api/approve/${held.approvalId}?d=approve`, {}, true)).status, 200);
   await waitFor((e) => e.type === 'adopted', 20000, m);
 });
 
