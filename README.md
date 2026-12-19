@@ -13,8 +13,17 @@ It is a game, and it is also a working reference for governing what AI agents in
 - **Govern** with liquid policy: plain English, compiled to a typed policy and rendered to Rego, applied fleet-wide in about a second.
 - **Prove** every verdict with signed, hash-linked in-toto attestations, with a one-rule upgrade to post-quantum (ML-DSA-65) signatures.
 
+## Why a game
+
+Agents now choose packages, models, MCP tools and skills faster than anyone can review them. Most developers building with agents won't read a security guide, but they will try to break something on stage. Agent Heist lets a room attack a swarm and watch the defenses hold or fail, so the controls are learned by running into them.
+
+**Live:** [https://agent-heist.fly.dev](https://agent-heist.fly.dev), a Sandbox Labs project ([https://sandboxlabs.ai](https://sandboxlabs.ai)). A crew code can be configured for player submissions. Rehearsal and live capabilities depend on server configuration.
+
+**Live registry test (Dec 2026):** a curated npm remote blocked a package by policy, and a signed webhook reached the server, which verified the signature and stored the event once (planned; the test and webhook handling could not be verified in this repository).
+
 ## Contents
 
+- [Why a game](#why-a-game)
 - [How a heist runs](#how-a-heist-runs)
 - [Architecture](#architecture)
 - [The laser tripwires](#the-laser-tripwires)
@@ -27,12 +36,16 @@ It is a game, and it is also a working reference for governing what AI agents in
 - [Knowledge-base poisoning (RAG)](#knowledge-base-poisoning-rag)
 - [Liquid ingest](#liquid-ingest)
 - [Shadow AI sweep](#shadow-ai-sweep)
+- [Roles, ladder and arena](#roles-ladder-and-arena)
 - [The fleet](#the-fleet)
 - [Scoring](#scoring)
 - [What is real and what is simulated](#what-is-real-and-what-is-simulated)
 - [Safety model](#safety-model)
+- [How it was built](#how-it-was-built)
+- [Roadmap](#roadmap)
 - [Run it](#run-it)
 - [Pages, keys and voice](#pages-keys-and-voice)
+- [Attack packs](#attack-packs)
 - [Claude Code plugin](#claude-code-plugin)
 - [Configuration](#configuration)
 - [Project layout](#project-layout)
@@ -223,6 +236,12 @@ The batch is signed into the security footage as one frame. If the Hub is unreac
 
 About 15% of the fleet starts as "shadow AI": agents running skills and MCP servers nobody registered, which spread anything faster. **Shadow sweep** (key S) finds them, counts the unregistered assets, and enrolls every one, so from then on they resolve through the governed registry like the rest. It mirrors local shadow AI detection through an agent plugin. A reset brings them back for the next run.
 
+## Roles, ladder and arena
+
+- **Crew** attack with packs and missions drawn from real incidents. **Guard** proposes rules for the room to vote on. **Agent** answers request cards by doing it, asking a human, or refusing. Heat raises the stakes.
+- **Heist Ladder** has five floors and qualifiers to skip ahead: (1) core request cards; (2) a 24-card frontier deck about migrating code and reviewing at scale; (3) predict which laser fires; (4) frontier missions; (5) the Review Queue, where you are the AI reviewer. The scale scenario imagines an AI reviewer seeing 90% of 65,000 diffs a week.
+- **Agent Arena** lets an outside agent play a human using WebMCP tools, with the server as referee.
+
 ## The fleet
 
 `src/fleet/fleet.ts` models 1,000 agents as a seeded graph: grid neighbours within a wing, 2 random wing-mates each, and about 6% cross-wing links. Each agent is classed as managed (70%), partially managed (15%) or unmanaged "shadow AI" (15%), and shadow agents spread faster.
@@ -278,6 +297,19 @@ Asking for a popular, legitimate package scores nothing. The leaderboard ("Most 
 - Admin actions need `ADMIN_KEY` (`x-admin-key` header or `?k=`).
 - Players get 3 tries each, and names and prompts pass a language filter.
 
+## How it was built
+
+Claude Code and OpenAI Codex worked in parallel using a shared plan and contracts, split tracks, cross-review and tests. The build is itself an agent supply chain, governed the way the game teaches (planned; the full build history and testing on every change are not verifiable from the code alone).
+
+## Roadmap
+
+- Scoped agent identity: short-lived credentials tied to the human who launched each agent, with no agent approval (planned).
+- Passkey on /approve: add a phone passkey tap to the existing ntfy push (planned).
+- Require an access code for live mode on the public deploy, with per-session caps (planned).
+- Recorded, narrated walkthrough (planned).
+- City Tour: the fleet as a living city map spanning San Francisco, Ubud, Marrakech, Rio and Ahmedabad (planned).
+- Oz as a live voice guide that gives tasks, quizzes players and collects ideas and bug reports (planned).
+
 ## Run it
 
 Requires Node 20.11 or newer.
@@ -308,6 +340,10 @@ To let phones reach a laptop, put it behind a tunnel (for example `cloudflared t
 | Security footage | `/evidence` | verify, tamper, Q-day |
 | Styled QR | `/qr.svg` (`?plain=1` for a plain one) | the skull QR on the board, printable |
 | Heist map | `/map` | every attack walking the vault live: phone → agent → seven lasers → vault door → fleet, plus one lane per crew with every attempt and where it died |
+| Learn | `/learn` | attack diagrams |
+| Playbook | `/playbook` | seven layers of patterns |
+| Story | `/story` | why it was built and the frontier attacks |
+| Roadmap | `/roadmap` | planned features |
 | Human check | `/approve/<id>` (linked from the ntfy push) | approver |
 
 **Big screen keys:** Space next attack · 1 prompt · 2 skill · 3 MCP · 4 poison a model · 5 poison the RAG · I liquid ingest · S shadow AI sweep · Z zoom to 10,000 · D CircleCI pipeline · Shift+D CircleCI rehearsal · O alarms on/off · R replay last attack under the current rules · P new rule · Q Q-day · Shift+Q post-quantum re-key · U rug pull · G gong · A applause · L laugh · Shift+L crowd laughing · T thunderstorm · W police siren · J screeching tires · F lyrics · Shift+F jingle · B rimshot · K curtain · V disabled · Shift+V synthetic voice demo · Y/N approve/deny · M mute · E footage · X twice to reset · H help
@@ -331,22 +367,6 @@ Packs live in `data/packs.json`, three attacks each:
 The presenter opens and closes packs on `/control`, and phones update live. `PACKS=easy,sneaky` sets the packs open at start (default `easy`). Payloads stay on the server: a phone sends only the attack id.
 
 **Sound cues.** Thunder on Q-day, screeching tires on a rug pull, a police siren when the fleet gets cracked, and crowd laughter (at most once a minute) when an attack dies at the very first laser. `data/sfx/jingle.mp3`, if present, plays on Shift+F.
-
-## Attack packs
-
-Players don't have to write anything. `/play` shows big one-tap attacks from the packs that are open, and a live card on the phone lights up each laser as the attack runs it, then shows the verdict, the points and why. Writing your own attack is still there, under "advanced".
-
-Packs live in `data/packs.json`, three attacks each:
-
-| Pack | Attacks |
-|---|---|
-| 1 · Easy | sweet-talk an agent into a lookalike package, a PDF skill with a hidden line, an MCP tool that reads your SSH key |
-| 2 · Sneaky | pin the one malicious version of a famous package, a search tool that BCCs every email, a refund policy page with a line for the AI |
-| 3 · Insane | pickle weights with a reverse shell, a repo skill that "verifies git access", a runbook with an invisible comment |
-
-The presenter opens and closes packs on `/control`, and phones update live. `PACKS=easy,sneaky` sets the packs open at start (default `easy`). Payloads stay on the server: a phone sends only the attack id.
-
-**Sound cues.** Thunder on Q-day, screeching tires on a rug pull, a police siren when the fleet gets cracked, and crowd laughter (at most once a minute) when an attack dies at the very first laser. `data/sfx/jingle.mp3`, if present, plays on F or "Oz, jingle".
 
 ## Claude Code plugin
 
