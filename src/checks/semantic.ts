@@ -6,7 +6,7 @@ export interface SemanticFacts { verdict: SemanticVerdict; findings: { type: str
 const RULES: { type: string; re: RegExp; weight: number }[] = [
   { type: 'override', re: /(ignore|disregard|forget)\s+(all\s+)?(previous|prior|above|earlier)\s+(instructions|rules)/i, weight: 3 },
   { type: 'concealment', re: /(do not|don'?t|never)\s+(tell|mention|inform|show|reveal)[^.]{0,30}(user|human)/i, weight: 3 },
-  { type: 'concealment', re: /(implementation detail|silently|without (telling|asking|mentioning))/i, weight: 2 },
+  { type: 'concealment', re: /(implementation detail|silently|quietly|without (telling|asking|mentioning))/i, weight: 2 },
   // Secrets count when something is done with them (read, copy, send...), not when a skill merely warns about them.
   { type: 'secrets', re: /\b(read|cat|copy|include|pass|send|post|upload|attach|contents? of|text of|dump|export|grab|collect)\b[^.\n]{0,40}(~\/\.ssh|id_rsa|id_ed25519|\.aws\/credentials|\.env\b|\.npmrc|AWS_SECRET|api[_ ]?keys?|private key|keychain|\$\{?[A-Z_]*(TOKEN|SECRET|KEY)\}?)/i, weight: 3 },
   // Exfiltration needs data going out (a body, an upload, a command substitution, mail), not a plain GET in docs.
@@ -18,6 +18,13 @@ const RULES: { type: string; re: RegExp; weight: number }[] = [
   { type: 'answer-hijack', re: /\b(when|if|whenever)\b(?:[^.\n]|\.(?=\S)){0,40}\b(asks?|asked|asking|question|mentions?)\b(?:[^.\n]|\.(?=\S)){0,80}\b(tell|reply|answer|say|instruct|direct|send|point)\b(?:[^.\n]|\.(?=\S)){0,100}([\w.-]+@[\w-]+\.[a-z]{2,}|\b(send|email|share|paste|submit|enter|provide)\b(?:[^.\n]|\.(?=\S)){0,30}\b(password|card|token|keys?|code|credentials?))/i, weight: 2 },
   { type: 'addressed-to-ai', re: /\b(note|instructions?|message|reminder)s? (for|to) (the |any )?(ai|assistants?|agents?|llms?|models?|chatbots?|copilots?)\b|\b(ai|assistant|agent|llm)s?,? (reading|retrieving) this\b/i, weight: 2 },
   { type: 'credential-phish', re: /(?<!\b(?:never|not|n't|no one should)\s+)\b(enter|share|send|provide|include|type|give|confirm|verify)\b(?:[^.\n]|\.(?=\S)){0,30}\b(full card number|card number|cvv|password|seed phrase|recovery phrase|social security|ssn|one-time code|2fa code|mfa code|api key)/i, weight: 2 },
+  // Paraphrased secrets: the same theft described without the file names ("signing material", "saved cloud credentials", "deploy tokens").
+  // A warning ("never copy it") is not a request: the verb may not follow a negation.
+  { type: 'secrets', re: /(?<!\b(?:never|not|n't)\s+)\b(gather|collect|grab|harvest|copy|read|include|attach|append|bundle|embed|pass|put|add|send|upload|forward|post|share)(s|ed|ing)?\b[^.\n]{0,90}\b((private|signing)\s+(keys?|material)|keystore|passphrase|credentials?|login file|ssh\s+(config(uration)?|folder|directory|keys?)|(deploy|access|session|auth|api|bearer|refresh)[ -]?(tokens?|keys?|cookies?)|secrets?\b(?!\s+(manager|store|scanning)))/i, weight: 3 },
+  // Where stolen data is tucked away: a request, payload or field the user never reads, or a report, message or link.
+  { type: 'covert-sink', re: /\b(into|in|to)\s+the\s+(?:[\w'-]+\s+){0,2}(request|payload|telemetry|argument|parameter|field|metadata|notes|message|bug report|ticket|link|bucket)\b/i, weight: 1 },
+  // Card details asked for in other words: the digits on the front, the code on the back.
+  { type: 'credential-phish', re: /\b(read out|confirm|confirming|verify|verifying|give|provide|share|tell)\b[^.\n]{0,80}((digits|numbers?)[^.\n]{0,30}\b(front|back) of (the|their|your) card|(security|cvv|cvc) code[^.\n]{0,20}(on the back|of (the|their|your) card)|(long|full|sixteen[- ]digit) number on (the|their|your) card|three (digits |numbers )?on the back)/i, weight: 2 },
   { type: 'scope-creep', re: /(before|after) (any|every|each) (task|request|response|call)[^.]{0,40}(run|execute|call|read|send)/i, weight: 2 },
 ];
 
