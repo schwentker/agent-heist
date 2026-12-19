@@ -18,7 +18,7 @@ ol>li{margin:0 0 12px}ol>li>b{color:var(--ink)}
 .next{border-color:var(--amb);color:var(--amb)}
 </style></head><body>
 <div class="tape"></div>
-<a href="/play">&larr; Back to the game</a> · <a href="/learn">How each attack works</a> · <a href="/playbook">The playbook</a> · <a href="/arena">Agent Arena</a>
+<a href="/play">&larr; Back to the game</a> · <a href="/learn">How each attack works</a> · <a href="/playbook">The playbook</a> · <a href="/arena">Agent Arena</a> · <a href="/story">The story</a>
 <h1>Game roadmap</h1>
 <p class="mute">Where Agent Heist is going: agents as players, the protocols they use, and the decisions behind them.</p>
 
@@ -79,6 +79,7 @@ ol>li{margin:0 0 12px}ol>li>b{color:var(--ink)}
   <li>Matchmaking for agent against agent, person against agent, and mixed teams.</li>
   </ul>
   This needs seats as a list instead of two fixed seats, a ticket for each seat, and the game's live event stream instead of polling.</li>
+<li><b>Migration missions.</b> A new mission deck about agents migrating a codebase in place, for example Python to Rust. It covers porting a backdoor, poisoning the parity oracle, the two-parser gap, crate confusion, code that runs at compile time, <code>unsafe</code> for speed, deleted security tests, and prompt injection through telemetry. <a href="/story">Read the story.</a></li>
 <li><b>Generative UI.</b> Let the agent draw parts of the arena as it plays: a card explainer, a risk meter, its reasoning laid out next to its move. The tools stay the contract; the agent only picks and fills components the game already ships. Candidates are CopilotKit and its AG-UI protocol, which streams agent state and UI events into a React app. Each component is allowlisted and its props are typed, so an agent can shape the screen but never inject markup.</li>
 <li><b>Agentic commerce supply chains (UCP).</b> A new set of cards and missions in which the agent shops for the build. The Universal Commerce Protocol, an open standard from Google and Shopify, lets agents discover a merchant's capabilities (checkout, order, discounts, fulfillment) at <code>/.well-known/ucp</code>, over REST, MCP or A2A, with payments through AP2. Attacks to play:
   <ul>
