@@ -1,0 +1,18 @@
+{
+  "captured_at": "2026-12-19T02:29:59Z",
+  "source": "JFrog trial platform (live)",
+  "request": "GET /xray/api/v1/curation/policies",
+  "via": "JFrog CLI (jf xr curl)",
+  "tag": "real",
+  "redactions": "trial hostname, emails, webhook endpoint, any secret-named field and long opaque values",
+  "response": {
+    "data": [],
+    "meta": {
+      "total_count": 0,
+      "result_count": 0,
+      "order_by": "",
+      "direction": "",
+      "num_of_rows": 15
+    }
+  }
+}

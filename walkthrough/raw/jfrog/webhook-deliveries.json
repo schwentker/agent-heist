@@ -1,0 +1,12 @@
+{
+  "captured_at": "2026-12-19T02:29:59Z",
+  "source": "JFrog trial platform (live)",
+  "request": "GET /event/api/v1/troubleshooting/latest",
+  "via": "JFrog MCP (event_troubleshooting_list)",
+  "tag": "real",
+  "redactions": "trial hostname, emails, webhook endpoint, any secret-named field and long opaque values",
+  "response": {
+    "error": "Troubleshooting is disabled or no delivery data was found.",
+    "note": "Successful deliveries are stored only when a subscription has debug=true; this one has debug=false."
+  }
+}

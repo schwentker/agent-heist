@@ -1,0 +1,12 @@
+{
+  "captured_at": "2026-12-19T02:29:59Z",
+  "source": "JFrog trial platform (live)",
+  "request": "GET /artifactory/api/npm/sample-npm/expresss (status only)",
+  "via": "JFrog CLI (jf rt curl)",
+  "tag": "real",
+  "redactions": "trial hostname, emails, webhook endpoint, any secret-named field and long opaque values",
+  "response": {
+    "request": "GET /api/npm/sample-npm/expresss",
+    "http_status": 200
+  }
+}
