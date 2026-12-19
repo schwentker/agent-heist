@@ -7,13 +7,13 @@ const model = newModel();
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Geometry: machines on the main belt (y 230), the human check below the laser bank, ports on the walls.
-const G = { queue: [95, 230, 110], agent: [250, 230, 110], gate: [410, 230, 110], lasers: [590, 230, 170], human: [590, 400, 120], guard: [850, 230, 110], evidence: [1000, 230, 110] };
+const G = { queue: [95, 230, 120], agent: [250, 230, 120], gate: [410, 230, 120], lasers: [590, 230, 170], human: [590, 400, 130], guard: [850, 230, 120], evidence: [1000, 230, 120] };
 const H = 110;
 const PORT_AT = { phones: [95, 32], hook: [250, 32], registry: [590, 32], ci: [1000, 32], ntfy: [590, 510], screen: [850, 510] };
 const BELTS = {
-  'phones-queue': 'M95 52V175', 'hook-agent': 'M250 52V175', 'queue-agent': 'M150 230H195', 'agent-gate': 'M305 230H355', 'gate-lasers': 'M465 230H505',
-  'registry-lasers': 'M590 52V175', 'lasers-human': 'M590 285V345', 'human-ntfy': 'M590 455V490', 'lasers-guard': 'M675 230H795',
-  'human-guard': 'M650 400H850V285', 'human-evidence': 'M650 400H1000V285', 'guard-evidence': 'M905 230H945', 'lasers-evidence': 'M655 175V135H1000V175', 'ci-evidence': 'M1000 52V175',
+  'phones-queue': 'M95 52V175', 'hook-agent': 'M250 52V175', 'queue-agent': 'M155 230H190', 'agent-gate': 'M310 230H350', 'gate-lasers': 'M470 230H505',
+  'registry-lasers': 'M590 52V175', 'lasers-human': 'M590 285V345', 'human-ntfy': 'M590 455V490', 'lasers-guard': 'M675 230H790',
+  'human-guard': 'M655 400H850V285', 'human-evidence': 'M655 400H1000V285', 'guard-evidence': 'M910 230H940', 'lasers-evidence': 'M655 175V135H1000V175', 'ci-evidence': 'M1000 52V175',
 };
 const ZONES = [['INTAKE', 20, 305], ['VAULT', 335, 420], ['RESPONSE', 770, 310]];
 const ICON = {
@@ -40,8 +40,8 @@ function build() {
 <rect class="lcdbox" x="${x + 8}" y="${y + H - 32}" width="${w - 16}" height="24"/><text class="lcd" id="lcd-${mc.id}" x="${cx}" y="${y + H - 15}" text-anchor="middle">OFF</text></g>`;
   }).join('');
   const prt = PORTS.map((p) => {
-    const [cx, cy] = PORT_AT[p.id], x = cx - 65, y = cy - 20;
-    return `<g class="port off" id="p-${p.id}" role="img" aria-label="${p.name} port"><title id="pt-${p.id}">${p.name}</title><rect class="shade" x="${x + 4}" y="${y + 4}" width="130" height="40"/><rect class="body" x="${x}" y="${y}" width="130" height="40"/>
+    const [cx, cy] = PORT_AT[p.id], x = cx - 75, y = cy - 20;
+    return `<g class="port off" id="p-${p.id}" role="img" aria-label="${p.name} port"><title id="pt-${p.id}">${p.name}</title><rect class="shade" x="${x + 4}" y="${y + 4}" width="150" height="40"/><rect class="body" x="${x}" y="${y}" width="150" height="40"/>
 <rect class="led" x="${x + 8}" y="${y + 8}" width="12" height="12"/><text class="pname" x="${x + 26}" y="${y + 18}">${p.name}</text><text class="ptext" id="ptx-${p.id}" x="${x + 8}" y="${y + 34}">OFF</text></g>`;
   }).join('');
   $('floor').innerHTML = `<defs><pattern id="stripe" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--panel)"/><rect width="3" height="6" fill="var(--warn)"/></pattern></defs>
@@ -72,7 +72,7 @@ function tick(now) {
 
 // Drawer: an attack or a machine. Focus moves in on open and back to the opener on close.
 let sel = null, opener = null;
-const lamp = (a) => LASERS.map((id) => `<span class="pill ${a.checks[id] ? ({ pass: 'cleared', warn: 'held', fail: 'alarm' })[a.checks[id].status] : ''}" title="${id}">${id[0].toUpperCase()}</span>`).join(' ');
+const lamp = (a) => LASERS.map((id) => `<span class="pill ${a.checks[id] ? ({ pass: 'cleared', warn: 'held', fail: 'alarm' })[a.checks[id].status] : ''}" title="${id}">${id.slice(0, 2)}</span>`).join(' ');
 function attackTitle(a) { return `${a.type || 'attack'} · ${a.item?.name ?? (a.prompt || a.id).slice(0, 40)}`; }
 function attackView(a) {
   const n = Object.values(a.checks), bad = n.filter((c) => c.status === 'fail').length, warn = n.filter((c) => c.status === 'warn').length;
@@ -104,16 +104,16 @@ function paintDrawer() {
   if (pinned) $('dlog').scrollTop = 1e6; else $('dlog').scrollTop = log.scrollTop;
 }
 function openDrawer(s, from) {
-  const was = sel; sel = s; opener = was ? opener : from;
+  const was = sel; sel = s; opener = was ? opener : from?.dataset.a ? `[data-a="${from.dataset.a}"]` : `[data-m="${from?.dataset.m}"]`;
   $('drawer').hidden = false; paintDrawer(); if (!was) $('dtitle').focus();
 }
 function closeDrawer() {
   if (!sel) return;
-  sel = null; $('drawer').hidden = true; opener?.focus?.(); opener = null;
+  sel = null; $('drawer').hidden = true; document.querySelector(opener ?? 'body')?.focus?.(); opener = null;
 }
 
 // Painting, at most once per frame.
-let dirty = false, lastSay = 0, saidFor = '';
+let listHtml = '', dirty = false, lastSay = 0, saidFor = '';
 const say = (t) => { const n = Date.now(); if (n - lastSay > 1500 && t !== saidFor) { $('say').textContent = t; lastSay = n; saidFor = t; } };
 function paint() {
   dirty = false;
@@ -132,8 +132,9 @@ function paint() {
     $('pt-' + p.id).textContent = `${p.name}: ${r.text}` + (p.id === 'registry' && r.led === 'standin' ? '. JFrog is off, so this is a stand-in, not the real registry.' : p.id === 'hook' && r.led === 'standin' ? '. A mock agent is playing the part of Claude Code.' : '');
   }
   $('spread').innerHTML = `Fleet: <b>${esc(spreadLine(model))}</b>`;
-  $('alist').innerHTML = model.order.length ? model.order.slice(0, 12).map((id) => { const x = model.attacks[id]; return `<li><button type="button" data-a="${id}"><span class="pill ${x.status}">${PILLS[x.status]}</span><span class="t">${esc(attackTitle(x))}<small>${esc(x.player)}${x.entry == null ? '' : ' · agent #' + x.entry}</small></span></button></li>`; }).join('')
+  const list = model.order.length ? model.order.slice(0, 12).map((id) => { const x = model.attacks[id]; return `<li><button type="button" data-a="${id}"><span class="pill ${x.status}">${PILLS[x.status]}</span><span class="t">${esc(attackTitle(x))}<small>${esc(x.player)}${x.entry == null ? '' : ' · agent #' + x.entry}</small></span></button></li>`; }).join('')
     : '<li class="empty">No attacks yet. Send one from <a href="/play">/play</a> and watch it ride the belts.</li>';
+  if (list !== listHtml) { listHtml = list; $('alist').innerHTML = list; } // repaint only on change, so keyboard focus stays
   paintDrawer();
 }
 const later = () => { if (!dirty) { dirty = true; requestAnimationFrame(paint); } };

@@ -174,7 +174,7 @@ export function ports(m) {
 }
 export function spreadLine(m) {
   const f = m.state?.fleet, n = m.spread;
-  return `${f ? `${f.infected} of ${f.live} agents infected` : 'fleet unknown'} · ${n.outbreaks} outbreaks · ${n.contained} contained · ${n.recalls} recalls`;
+  return `${f ? `${f.infected} of ${f.cells?.length ?? '?'} agents infected` : 'fleet unknown'} · ${n.outbreaks} outbreaks · ${n.contained} contained · ${n.recalls} recalls`;
 }
 // A machine's drawer: its readout, what it does, and the log lines it owns.
 export function machineView(m, id) {
