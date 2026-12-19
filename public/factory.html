@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>The vault floor · Agent Heist: Break My Swarm</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8e2cf;--floor:#d9d2ba;--grid:#c9c1a5;--wall:#bdb497;--ink:#1d1b16;--mute:#5d5848;--panel:#f7f3e5;--edge:#1d1b16;--shade:#1d1b16;
+--lcd:#1c261c;--lcd-ink:#86f09a;--ok:#1f8f5a;--warn:#b9780a;--bad:#d03a26;--dot:#1760c9;--belt:#8c8468;--zone:#6b6450;--accent:#1760c9;--focus:#d03a26;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+@media(prefers-color-scheme:dark){:root{--bg:#0d0e11;--floor:#14161b;--grid:#1d2028;--wall:#1b1e25;--ink:#e9e4d2;--mute:#9a9684;--panel:#181b21;--edge:#e9e4d2;--shade:#000;
+--lcd:#0b140d;--lcd-ink:#7dffa0;--ok:#43c88b;--warn:#e0a63a;--bad:#ff6a52;--dot:#5aa2ff;--belt:#4c5060;--zone:#8a8670;--accent:#5aa2ff;--focus:#ff6a52}}
+*{box-sizing:border-box}html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;padding:0 14px calc(28px + env(safe-area-inset-bottom))}
+a{color:var(--accent)}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;padding:14px 0 8px}
+h1{font:600 20px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;margin:0}
+.sub{color:var(--mute);margin:0;flex:1 1 280px}
+nav a{margin-right:14px}
+#conn{font-size:12px;border:2px solid var(--edge);padding:1px 8px;box-shadow:3px 3px 0 var(--shade);background:var(--panel)}
+#conn.bad{color:var(--bad)}
+.floorwrap{overflow-x:auto;border:3px solid var(--edge);box-shadow:6px 6px 0 var(--shade);background:var(--floor);max-width:1240px}
+svg#floor{display:block;width:100%;min-width:860px;height:auto;font-family:inherit}
+svg text{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;fill:var(--ink)}
+.wall{fill:var(--wall)}.hatch{stroke:var(--grid);stroke-width:2}
+.tile{stroke:var(--grid);stroke-width:1}
+.zone{fill:none;stroke:var(--zone);stroke-width:3;stroke-dasharray:10 7}.zonetag{font-size:12px;letter-spacing:.2em;fill:var(--zone)!important;font-weight:600}
+.belt{fill:none;stroke:var(--belt);stroke-width:5;stroke-dasharray:3 8}.belt.flash{stroke:var(--dot);stroke-dasharray:none}
+.dot{fill:var(--dot);stroke:var(--edge);stroke-width:2}.dot.pass{fill:var(--ok)}.dot.warn{fill:var(--warn)}.dot.fail{fill:var(--bad)}
+.shade{fill:var(--shade)}.body{fill:var(--panel);stroke:var(--edge);stroke-width:3}
+.machine{cursor:pointer;outline:none}.machine.busy .body{stroke:var(--accent)}
+.machine:hover .body,.machine:focus-visible .body,.port:focus-visible .body{stroke:var(--focus)}
+.machine:focus-visible .body{stroke-width:5}
+.mname{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.px{fill:var(--ink)}
+.lcdbox{fill:var(--lcd);stroke:var(--edge);stroke-width:2}.lcd{font-size:13px;font-weight:600;fill:var(--lcd-ink)!important;letter-spacing:.08em}
+.machine.off .lcd{opacity:.45}
+.beacon{fill:none;stroke:var(--edge);stroke-width:2}.machine.alarm .beacon{fill:var(--bad);animation:blink .9s steps(2) infinite}
+@keyframes blink{50%{fill:var(--panel)}}
+.lz{fill:var(--grid);stroke:var(--edge);stroke-width:2}.lz.pass{fill:var(--ok)}.lz.warn{fill:var(--warn)}.lz.fail{fill:var(--bad)}
+.port .body{fill:var(--panel)}.ptext{font-size:10px;fill:var(--mute)!important;letter-spacing:.06em}.pname{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.led{stroke:var(--edge);stroke-width:2;fill:var(--panel)}.port.on .led{fill:var(--ok)}.port.standin .led{fill:url(#stripe)}
+.legend,.spread{margin:10px 0 0;color:var(--mute);font-size:12px;max-width:1240px}.spread b{color:var(--ink)}
+.legend i{display:inline-block;width:11px;height:11px;border:2px solid var(--edge);vertical-align:-2px;margin:0 4px 0 10px}
+.legend i.on{background:var(--ok)}.legend i.si{background:repeating-linear-gradient(45deg,var(--warn) 0 3px,var(--panel) 3px 6px)}.legend i.bc{background:var(--bad)}
+h2{font:600 13px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;margin:20px 0 8px}
+#alist{list-style:none;margin:0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));max-width:1240px}
+#alist button{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:center;width:100%;padding:8px 10px;border:2px solid var(--edge);background:var(--panel);box-shadow:4px 4px 0 var(--shade);cursor:pointer;min-height:44px}
+#alist button:hover,#alist button:focus-visible,button.btn:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+#alist .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#alist small{color:var(--mute);display:block;overflow:hidden;text-overflow:ellipsis}
+.empty{color:var(--mute);margin:0}
+.pill{display:inline-block;padding:1px 8px;border:2px solid var(--edge);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;background:var(--panel);white-space:nowrap}
+.pill.investigating,.pill.queued{border-color:var(--accent);color:var(--accent)}.pill.held{background:var(--warn);color:#111}.pill.cleared{background:var(--ok);color:#fff}.pill.alarm{background:var(--bad);color:#fff}
+.pill.lcd{background:var(--lcd);color:var(--lcd-ink)}
+aside{position:fixed;z-index:5;top:0;right:0;bottom:0;width:min(440px,100vw);background:var(--panel);border-left:3px solid var(--edge);box-shadow:-6px 0 0 var(--shade);padding:14px 16px calc(18px + env(safe-area-inset-bottom));overflow:auto;transform:translateX(0)}
+aside[hidden]{display:none}
+aside header{padding:0 0 8px;align-items:flex-start;flex-wrap:nowrap}aside h2{margin:0;flex:1;font-size:15px;letter-spacing:.08em;text-transform:none;line-height:1.3}
+.btn{font:600 13px var(--mono);color:var(--ink);background:var(--panel);border:2px solid var(--edge);box-shadow:3px 3px 0 var(--shade);padding:6px 12px;min-height:36px;cursor:pointer}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0}dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}
+ol.steps{list-style:none;margin:12px 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.step{border:2px solid var(--edge);padding:6px 8px;min-height:84px;background:var(--bg)}.step b{display:block;letter-spacing:.1em;text-transform:uppercase;font-size:11px}
+.step em{font-style:normal;font-size:11px;color:var(--mute)}.step.doing{border-color:var(--accent)}.step.doing em{color:var(--accent)}.step.done{border-color:var(--ok)}.step.done em{color:var(--ok)}
+.step p{margin:4px 0 0;font-size:12px;overflow-wrap:anywhere}
+.outcome{border:2px solid var(--edge);padding:8px 10px;background:var(--bg);margin:0 0 12px;overflow-wrap:anywhere}
+#dlog{list-style:none;margin:0;padding:8px;background:var(--lcd);color:var(--lcd-ink);font-size:12px;max-height:240px;overflow:auto;border:2px solid var(--edge)}
+#dlog li{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:700px){aside{top:auto;left:0;width:100%;max-height:78vh;border-left:0;border-top:3px solid var(--edge);box-shadow:0 -6px 0 var(--shade)}ol.steps{grid-template-columns:1fr}.step{min-height:0}}
+@media(prefers-reduced-motion:reduce){.machine.alarm .beacon{animation:none}.belt.flash{transition:none}}
+</style></head><body>
+<header><h1>The vault floor</h1><p class="sub">Every attack from the phones rides the belts through the vault. Click a machine or an attack to open it.</p>
+<nav><a href="/">Big screen</a><a href="/learn">How each attack works</a></nav><span id="conn" role="status">connecting</span></header>
+<div class="floorwrap"><svg id="floor" viewBox="0 0 1100 540" role="group" aria-label="Factory floor: three lines, seven machines, six ports"></svg></div>
+<p class="legend" aria-hidden="true">LCD reads OFF, IDLE or N ACTIVE. <i class="bc"></i>beacon: something tripped. Port LED: <i class="on"></i>live <i class="si"></i>stand-in (a rehearsal fake, not the real thing) <i></i>off. One dot per event rides the belts.</p>
+<p class="spread" id="spread"></p>
+<h2>Recent attacks</h2><ul id="alist"></ul>
+<aside id="drawer" role="dialog" aria-modal="false" aria-labelledby="dtitle" hidden>
+<header><h2 id="dtitle" tabindex="-1"></h2><button class="btn" id="dclose" type="button" aria-label="Close details (Esc)">Close</button></header>
+<div id="dbody"></div></aside>
+<div class="sr" id="say" aria-live="polite" aria-atomic="true"></div>
+<script type="module" src="/static/factory.js"></script>
+</body></html>

@@ -66,7 +66,7 @@ const log = (m, a, e, text) => {
   a?.lines.push(l);
   m.feed.push(l); if (m.feed.length > 150) m.feed.shift();
 };
-const dot = (m, seg, e, a) => m.dots.push({ seg, type: e.type, attackId: a?.id ?? null });
+const dot = (m, seg, e, a, tone = '') => m.dots.push({ seg, type: e.type, attackId: a?.id ?? null, tone });
 export const takeDots = (m) => m.dots.splice(0);
 
 export function applyState(m, s) { m.state = s; m.alarmsOn = s.fleet?.alarmsOn ?? m.alarmsOn; m.queueN = s.queue ?? m.queueN; return m; }
@@ -82,7 +82,7 @@ export function reduce(m, e) {
   if (t === 'ci-verdict') { dot(m, 'ci-evidence', e); return m; }
   if (t === 'held') {
     const a = heldFor(m, e.player);
-    dot(m, 'lasers-human', e, a); if (m.state?.mode?.ntfy) dot(m, 'human-ntfy', e, a);
+    dot(m, 'lasers-human', e, a, 'warn'); if (m.state?.mode?.ntfy) dot(m, 'human-ntfy', e, a, 'warn');
     if (a) { a.held = a.wasHeld = true; a.steps.decide = 'doing'; log(m, a, e, `${e.player ?? 'a player'} waits for a human on ${e.item?.name ?? 'the import'}`); a.status = statusOf(a); }
     return m;
   }
@@ -108,7 +108,7 @@ export function reduce(m, e) {
   } else if (t === 'check') {
     const c = e.check; a.checks[c.id] = c; a.nChecks++; if (c.status === 'fail') a.failed = true;
     if (a.nChecks >= LASERS.length) { a.steps.inspect = 'done'; if (a.steps.decide === 'pending') a.steps.decide = 'doing'; }
-    dot(m, 'gate-lasers', e, a); if (c.id === 'registry') dot(m, 'registry-lasers', e, a);
+    dot(m, 'gate-lasers', e, a, c.status); if (c.id === 'registry') dot(m, 'registry-lasers', e, a, c.status);
     log(m, a, e, `${c.label}: ${c.status}, ${clip(c.detail, 80)}`);
   } else if (t === 'freeze') {
     a.steps.decide = 'doing'; dot(m, 'lasers-human', e, a); log(m, a, e, `change freeze on ${e.day} (policy v${e.version}), a human signs off`);
