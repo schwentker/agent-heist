@@ -66,9 +66,46 @@ def rosetta():
 <ul class="swatch">{sw}</ul></div>
 <div class="reg"><h3 class="rh">Counting, the Maya way</h3><p class="note">A dot is one, a bar is five, a shell is zero. Each verdict counts the lasers that fired.</p><ul class="maya">{maya}</ul></div>
 <div class="reg"><h3 class="rh">The lasers</h3><p class="note">Each laser is a different way of looking. Fired lasers glow cinnabar.</p><ul class="lex lz">{lasers}</ul></div>
-<details class="reg all"><summary>All {len(L)} signs, by family</summary>{"".join(fams)}</details>
+<figure class="reg front"><img src="/static/diagrams/map.svg?v=3" alt="The map: source and dependencies feed the build, artifacts go to deployment, and agent context can steer every step" loading="lazy" width="640" height="360" onerror="this.closest('figure').remove()"><figcaption>The map: where every attack on this page enters the supply chain. More in <a href="/playbook#map">the playbook</a>.</figcaption></figure><details class="reg all"><summary>All {len(L)} signs, by family</summary>{"".join(fams)}</details>
 <div class="reg"><h3 class="rh">How a tale unfolds</h3><ol class="acts"><li><b>The actors</b> who wants what</li><li><b>The trick</b> what the attacker plants</li><li><b>The blind spot</b> why it works</li><li><b>The verdict</b> which lasers fire, and the stamp</li></ol><p class="note">Then a proverb: the lesson as a glyph sentence.</p></div>
 </section>'''
+
+# Plates: the drawings from the rest of the site, gathered under each tale.
+# A = the blueprint (learn-<id>), B = the attack in the wild, C = the defence (both from the playbook).
+PLATES = {
+ 'easy-prompt': ['atk-typosquat', 'front-door'], 'easy-skill': ['atk-skill-poisoning', 'secret-broker'],
+ 'easy-mcp': ['atk-mcp-poisoning', 'tool-allowlist'], 'sneaky-cve': ['atk-handover', 'sbom'],
+ 'sneaky-bcc': ['text-is-data', 'decision-log'], 'sneaky-rag': ['atk-rag-poisoning', 'text-is-data'],
+ 'sneaky-secret': ['secret-broker', 'short-lived-creds'], 'sneaky-noise': ['sbom', 'policy-as-code'],
+ 'sneaky-reach': ['sbom', 'recall'], 'insane-pickle': ['atk-pickle', 'front-door'],
+ 'insane-scope': ['untrusted-contributor', 'kill-switch'], 'insane-oncall': ['atk-prompt-injection', 'human-gate'],
+ 'fx-crate': ['atk-slopsquat', 'cool-off'], 'fx-buildrs': ['atk-build-step', 'closed-egress'],
+ 'fx-reviewer': ['untrusted-contributor', 'eval-gate'], 'fx-telemetry': ['text-is-data', 'read-write-lanes'],
+ 'fx-bugreport': ['atk-prompt-injection', 'human-gate'], 'fx-hackathon': ['tool-allowlist', 'policy-as-code'],
+}
+DIAG = os.path.join(ROOT, 'public', 'diagrams')
+def _title(f):
+    try:
+        m = re.search(r'<title[^>]*>(.*?)</title>', open(os.path.join(DIAG, f + '.svg'), encoding='utf-8').read(), re.S)
+        return html.unescape(m.group(1).strip()) if m else f
+    except OSError:
+        return None
+def _anchor(f):
+    return 'attacks' if f.startswith('atk-') else 'agentic' if f in ('untrusted-contributor', 'read-write-lanes', 'text-is-data', 'tool-allowlist', 'closed-egress', 'secret-broker', 'human-gate', 'decision-log', 'eval-gate', 'kill-switch') else 'design'
+def plates(id):
+    out = []
+    bp = f'learn-{id}'
+    if _title(bp) is not None:
+        out.append(f'<figure class="pl pl-a"><img src="/static/diagrams/{bp}.svg?v=3" alt="Blueprint of the attack: payload, blind spot and the lasers that fire" loading="lazy" width="360" height="560" onerror="this.closest(\'figure\').remove()">'
+                   f'<figcaption><b>Plate A</b> The blueprint</figcaption></figure>')
+    for n, f in zip('BC', PLATES.get(id, [])):
+        t = _title(f)
+        if t is None:
+            continue
+        kind = 'The attack in the wild' if f.startswith('atk-') else 'The defence'
+        out.append(f'<figure class="pl"><a href="/playbook#{_anchor(f)}"><img src="/static/diagrams/{f}.svg?v=3" alt="{e(t)}" loading="lazy" width="640" height="240" onerror="this.closest(\'figure\').remove()"></a>'
+                   f'<figcaption><b>Plate {n}</b> {kind}: {e(t)}</figcaption></figure>')
+    return f'<div class="plates"><p class="an"><span>&#10022;</span> Plates</p><div class="pgrid">{"".join(out)}</div></div>' if out else ''
 
 def tale(id, t, n):
     reset()
@@ -86,7 +123,7 @@ def tale(id, t, n):
     pf, words = t['proverb']
     prov = (f'<figure class="prov"><svg viewBox="0 0 360 80" role="img" aria-label="{e(words)}">'
             f'<rect class="ground" x="1" y="1" width="358" height="78" rx="12"/>{"".join(pf())}</svg><figcaption>{e(words)}</figcaption></figure>')
-    return f'<!--tale:{id}--><div class="tale">{cart_svg}<ol class="acts4">{"".join(scenes)}</ol>{prov}</div><!--/tale:{id}-->'
+    return f'<!--tale:{id}--><div class="tale"><div class="thead">{cart_svg}<button class="hear" type="button" data-hear="{id}">&#9654; Hear this tale</button><a class="tune" href="/foley#f-{id}">Tune it</a></div><p class="hcap" role="status" aria-live="polite"></p><ol class="acts4">{"".join(scenes)}</ol>{prov}{plates(id)}</div><!--/tale:{id}-->'
 
 CSS = r'''
 :root{--bg:#0f0e0b;--panel:#17150f;--stone:#2a261d;--ink:#efe6d2;--mute:#a89f8a;--harm:#e2412f;--safe:#3fae7f;--guard:#5b8fd6;--value:#d9a441;--flow:#3fb8b0;--line:#2a261d}
@@ -130,6 +167,22 @@ svg .ground{fill:url(#stone);stroke:var(--stone);stroke-width:1.5}svg .grain{fil
 .prov{margin:26px 0 0;padding:0}.prov svg{display:block;width:100%;max-width:460px;height:auto;margin:0 auto}
 .prov figcaption{text-align:center;font:italic 21px/1.4 "EB Garamond",Georgia,serif;color:var(--value);margin:10px auto 0;max-width:40ch}
 .prov figcaption::before,.prov figcaption::after{content:"\2014";color:var(--stone);margin:0 .5em}
+/* hear */
+.thead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:4px 0 14px}.thead .cart{margin:0}
+.hear{font:600 14px "IBM Plex Mono",monospace;color:#1a1205;background:var(--value);border:0;border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer}
+.tune{font:14px "IBM Plex Mono",monospace}.hcap{font:14px/1.45 "IBM Plex Mono",monospace;color:var(--mute);margin:-6px 0 12px;min-height:0}
+/* plates */
+.front{margin:18px 0 0}.front img{display:block;width:100%;height:auto;background:#f4efe3;border-radius:12px;padding:8px}.front figcaption{color:var(--mute);font-size:16px;margin-top:8px}
+
+.plates{margin:30px 0 0;border-top:1px solid var(--stone);padding-top:18px}
+.pgrid{display:grid;gap:16px}
+@media(min-width:760px){.pgrid{grid-template-columns:minmax(0,300px) 1fr;align-items:start}.pl-a{grid-row:span 2}}
+.pl{margin:0;background:#f4efe3;border-radius:12px;padding:10px;border:1px solid #3a3325}
+.pl-a{background:#050807}
+.pl img{display:block;width:100%;height:auto;border-radius:6px}
+.pl figcaption{font:13px/1.45 "IBM Plex Mono",monospace;color:#3d362a;margin:8px 2px 0}.pl-a figcaption{color:var(--mute)}
+.pl figcaption b{color:#8a5a12;margin-right:.4em}.pl-a figcaption b{color:var(--value)}
+.pl a{display:block}
 /* rosetta */
 .rosetta{background:radial-gradient(120% 80% at 20% 0,#221d14,#13110c 60%);border-color:#3a3325}
 .rosetta h2{margin-top:4px}
@@ -164,6 +217,7 @@ HEAD_JS = "<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'
 TAIL_JS = ("<script>(function(){if(!document.documentElement.classList.contains('anim'))return;"
            "var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('on');io.unobserve(x.target)}})},{threshold:.3});"
            "document.querySelectorAll('.sc').forEach(function(s){io.observe(s)});"
+           "document.addEventListener('click',function(e){var b=e.target.closest('[data-hear]');if(!b)return;var go=function(){var c=b.closest('.tale').querySelector('.hcap');HeistFoley.play(b.dataset.hear,null,{onCaption:function(t){c.textContent=t}})};if(window.HeistFoley)return go();var sc=document.createElement('script');sc.src='/static/foley.js';sc.onload=go;document.head.appendChild(sc)});"
            "setTimeout(function(){document.querySelectorAll('.sc').forEach(function(s){var r=s.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)s.classList.add('on')})},1800)})()</script>")
 FONTS = '<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=EB+Garamond:ital@0;1&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">'
 
@@ -198,6 +252,33 @@ def main():
     open(PAGE, 'w', encoding='utf-8').write(s)
     done = [i for i in ids if i in TALES]
     print(f'{len(done)}/{len(ids)} tales; {len(L)} signs; {len(s)//1024} KB')
+    foley(s)
+
+TYPE = {}
+def foley(learn):
+    fp = os.path.join(ROOT, 'public', 'foley.html')
+    if not os.path.exists(fp):
+        return
+    f = open(fp, encoding='utf-8').read()
+    f = put(f, 'glyph-sprite', sprite(), lambda s, b: s.replace('<body>', '<body>' + b, 1))
+    lz = ''.join(f'<button type="button" data-laser="{k}"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#g-{g}"/></svg><b>{e(LASER_NAME[k])}</b><small>{n}</small></button>'
+                 for (k, g), n in zip(LASER_GLYPH.items(), ['D5', 'E5', 'F♯5', 'A5', 'B5', 'D6', 'E6', 'F♯6', 'A6', 'B6']))
+    f = put(f, 'foley-lasers', f'<div class="lasers">{lz}</div>', None)
+    cards = []
+    for id, ty, title in re.findall(r'<section id="([a-z0-9-]+)"><h3><span class="ty">([^<]+)</span>\s*([^<]+)</h3>', learn):
+        if id not in TALES:
+            continue
+        reset()
+        cart = ''.join(G(g, 30 + i * 44, 28, 32, 'value') for i, g in enumerate(TALES[id]['cart']))
+        w = 16 + len(TALES[id]['cart']) * 44
+        beats = ''.join(f'<button type="button" class="b" data-tale="{id}" data-part="{i}" aria-label="Beat {i+1}: {nm}">{r}</button>'
+                        for i, (r, nm) in enumerate(zip(['I', 'II', 'III', 'IV'], ['the actors', 'the trick', 'the blind spot', 'the verdict'])))
+        cards.append(f'<article class="card" id="f-{id}" data-id="{id}"><svg class="cart" viewBox="0 0 {w + 8} 56" aria-hidden="true"><rect class="ln c-value" x="4" y="6" width="{w}" height="44" rx="22"/>{cart}</svg>'
+                     f'<h3><span class="ty">{ty}</span>{title.strip()}</h3><div class="beats"><button type="button" class="play" data-tale="{id}">&#9654; Play the tale</button>{beats}</div>'
+                     f'<p class="sig"></p><div class="row"><button type="button" data-wav="{id}">Download WAV</button><a href="/learn#{id}">Read the tale</a></div></article>')
+    f = put(f, 'foley-cards', f'<div class="cards">{"".join(cards)}</div>', None)
+    open(fp, 'w', encoding='utf-8').write(f)
+    print(f'foley: {len(cards)} cards')
 
 if __name__ == '__main__':
     main()
