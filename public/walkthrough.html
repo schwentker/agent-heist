@@ -1,0 +1,107 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Walkthrough · Agent Heist: Break My Swarm</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0f0e0b">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=EB+Garamond:ital@0;1&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f0e0b;--panel:#17150f;--stone:#2a261d;--ink:#efe6d2;--mute:#a89f8a;--harm:#e2412f;--safe:#3fae7f;--value:#d9a441;--flow:#3fb8b0;--mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box}html{background:var(--bg)}
+body{margin:0 auto;max-width:880px;padding:0 16px calc(96px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink);font:18px/1.6 "EB Garamond",Georgia,serif}
+.tape{height:14px;margin:0 -16px 14px;background:repeating-linear-gradient(90deg,var(--value) 0 2px,transparent 2px 18px),linear-gradient(var(--stone),var(--stone));opacity:.8}
+a{color:var(--flow)}.back{font:14px var(--mono)}
+.kick{font:13px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--value);margin:14px 0 0}
+h1{font:600 clamp(30px,7vw,52px)/1.05 Cinzel,Georgia,serif;letter-spacing:.04em;margin:6px 0 8px}
+.lead{color:var(--mute);margin:0 0 12px;max-width:62ch}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font:13px var(--mono);color:var(--mute);margin:0 0 14px}
+.pill{display:inline-block;font:600 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:2px 9px;border-radius:999px;border:1px solid}
+.pill.real{color:var(--safe);border-color:var(--safe)}.pill.mock{color:var(--value);border-color:var(--value)}.pill.gap{color:var(--mute);border-color:var(--mute)}
+ol.dots{list-style:none;display:flex;gap:6px;padding:0;margin:0 0 12px;flex-wrap:wrap}
+ol.dots button{width:34px;height:34px;border-radius:8px;border:1px solid var(--stone);background:var(--panel);color:var(--mute);font:600 13px var(--mono);cursor:pointer}
+ol.dots button.real{border-bottom:3px solid var(--safe)}ol.dots button.mock{border-bottom:3px solid var(--value)}ol.dots button.gap{border-bottom:3px dashed var(--mute)}
+ol.dots button[aria-current="step"]{background:var(--ink);color:var(--bg)}
+ol.dots button:focus-visible,.ctl button:focus-visible,.say button:focus-visible{outline:2px solid var(--flow);outline-offset:2px}
+.frame{position:relative;height:min(62vh,560px);min-height:300px;background:#000;border:1px solid var(--stone);border-radius:14px;overflow:hidden;display:grid;place-items:center}
+.frame video,.frame img{width:100%;height:100%;object-fit:contain;display:block}
+.frame .none{font:15px var(--mono);color:var(--mute);text-align:center;padding:24px;max-width:36ch}
+.card{background:linear-gradient(180deg,#191610,#13110c);border:1px solid var(--stone);border-radius:14px;padding:16px clamp(14px,3vw,24px);margin:12px 0}
+.meta{display:flex;align-items:center;gap:10px;font:13px var(--mono);color:var(--mute)}
+h2{font:600 clamp(22px,4.6vw,30px)/1.15 Cinzel,Georgia,serif;margin:8px 0 6px;letter-spacing:.02em}
+#text{margin:0;min-height:5.2em;font-size:20px}
+.say{display:flex;align-items:center;gap:10px;height:44px;margin-top:10px;font:13px var(--mono);color:var(--mute)}
+.say button{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--flow);background:transparent;color:var(--flow);font:600 13px var(--mono);cursor:pointer}
+.say .bar{flex:1;height:4px;background:var(--stone);border-radius:2px;overflow:hidden}.say .bar i{display:block;height:100%;width:0;background:var(--flow)}
+details{font-size:17px}summary{cursor:pointer;font:14px var(--mono);color:var(--value)}
+details h3{font:600 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;margin:12px 0 2px}details ul{margin:0;padding-left:20px}
+.ctl{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(15,14,11,.94);border-top:1px solid var(--stone)}
+.ctl button{min-width:92px;height:46px;border-radius:12px;border:1px solid var(--stone);background:var(--panel);color:var(--ink);font:600 15px var(--mono);cursor:pointer}
+.ctl button[aria-pressed="true"]{border-color:var(--flow);color:var(--flow)}.ctl button:disabled{opacity:.4;cursor:default}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(prefers-reduced-motion:reduce){.say .bar i{transition:none}}
+</style></head><body>
+<div class="tape"></div>
+<a class="back" href="/play">&larr; Back to the game</a> · <a class="back" href="/learn">How each attack works</a>
+<p class="kick">Walkthrough</p>
+<h1>One heist, step by step</h1>
+<p class="lead">Recorded from a real session with three scripted players: Crew, Guard and Agent. Each step says whether you are seeing the real system or a stand-in.</p>
+<p class="legend"><span><span class="pill real">Real</span> the real code path</span><span><span class="pill mock">Mock</span> a rehearsal stand-in</span><span><span class="pill gap">Not captured</span> nothing real to show yet</span></p>
+<ol class="dots" id="dots" aria-label="Steps"></ol>
+<main>
+<div class="frame" id="frame"></div>
+<div class="card" aria-live="polite">
+<div class="meta"><span class="pill" id="badge"></span><span id="count"></span></div>
+<h2 id="title"></h2>
+<p id="text"></p>
+<div class="say" id="say"></div>
+</div>
+<details class="card" id="parts"><summary>What is real here, and what is a stand-in</summary><div id="partsBody"></div></details>
+</main>
+<nav class="ctl" aria-label="Walkthrough controls">
+<button id="prev" type="button">&larr; Prev</button>
+<button id="auto" type="button" aria-pressed="false">Autoplay</button>
+<button id="next" type="button">Next &rarr;</button>
+</nav>
+<audio id="voice" preload="none"></audio>
+<script type="module">
+import { view, step, dwellMs, fromHash } from '/static/walkthrough-model.js';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const voice = $('voice');
+let beats = [], i = 0, auto = false, timer = 0;
+
+function render() {
+  const b = beats[i], v = view(b);
+  clearTimeout(timer); voice.pause();
+  location.replace('#' + b.id);
+  [...$('dots').querySelectorAll('button')].forEach((d, k) => k === i ? d.setAttribute('aria-current', 'step') : d.removeAttribute('aria-current'));
+  $('badge').className = 'pill ' + b.tag; $('badge').textContent = v.badge;
+  $('count').textContent = `Step ${i + 1} of ${beats.length}`;
+  $('title').textContent = b.title; $('text').textContent = v.text;
+  $('frame').innerHTML = v.media === 'none' ? `<p class="none">Not captured.<br>There is no real footage for this step.</p>`
+    : v.media === 'clip' && !still ? `<video src="${b.clip}" poster="${b.still ?? ''}" muted loop playsinline autoplay aria-label="${esc(b.title)}"></video>`
+    : `<img src="${b.still}" alt="${esc(b.title)}">`;
+  // The narration row keeps its height whether or not the file exists, so nothing moves when audio lands.
+  $('say').innerHTML = v.mode === 'audio' ? `<button type="button" id="play">Play narration</button><span class="bar"><i id="bar"></i></span>` : `<span>Captions only. Narration is not recorded yet.</span>`;
+  if (v.mode === 'audio') { voice.src = b.audio; $('play').onclick = () => voice.paused ? voice.play() : voice.pause(); }
+  const list = (h, xs) => xs.length ? `<h3>${h}</h3><ul>${xs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+  $('partsBody').innerHTML = list('Real', b.real_parts) + list('Stand-in', b.mock_parts) + (b.note ? `<p>${esc(b.note)}</p>` : '') || '<p>Nothing was captured for this step.</p>';
+  $('prev').disabled = i === 0; $('next').disabled = i === beats.length - 1;
+  if (auto) run(b, v);
+}
+function run(b, v) {
+  const advance = () => { if (!auto) return; if (i < beats.length - 1) { i++; render(); } else setAuto(false); };
+  if (v.mode === 'audio') { voice.onended = () => { timer = setTimeout(advance, 800); }; voice.play().catch(() => { timer = setTimeout(advance, dwellMs(b)); }); }
+  else timer = setTimeout(advance, dwellMs(b));
+}
+function setAuto(on) { auto = on; $('auto').setAttribute('aria-pressed', String(on)); $('auto').textContent = on ? 'Pause' : 'Autoplay'; if (!on) { clearTimeout(timer); voice.onended = null; } else render(); }
+const go = (d) => { i = step(i, beats.length, d); render(); };
+voice.addEventListener('timeupdate', () => { const bar = $('bar'); if (bar && voice.duration) bar.style.width = (100 * voice.currentTime / voice.duration) + '%'; });
+voice.addEventListener('play', () => { const p = $('play'); if (p) p.textContent = 'Pause narration'; });
+voice.addEventListener('pause', () => { const p = $('play'); if (p) p.textContent = 'Play narration'; });
+$('prev').onclick = () => go(-1); $('next').onclick = () => go(1); $('auto').onclick = () => setAuto(!auto);
+addEventListener('keydown', (e) => { if (e.target.closest('input,textarea')) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+beats = (await (await fetch('/api/walkthrough')).json()).beats;
+$('dots').innerHTML = beats.map((b, k) => `<li><button type="button" class="${b.tag}" aria-label="Step ${k + 1}: ${esc(b.title)} (${view(b).badge})">${k + 1}</button></li>`).join('');
+[...$('dots').querySelectorAll('button')].forEach((d, k) => d.onclick = () => { i = k; render(); });
+addEventListener('hashchange', () => { const k = fromHash(location.hash, beats); if (k !== i) { i = k; render(); } });
+i = fromHash(location.hash, beats); render();
+</script>
+</body></html>
