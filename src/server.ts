@@ -14,7 +14,7 @@ import { decideApproval, pending } from './approvals.js';
 import { chain, decodeLink, keyid, pqKeyid, publicKeyPem, resetChain, verifyChain } from './evidence.js';
 import { defenceStops, leaderboard, resetScores } from './scoring.js';
 import { heatBoard, resetHeat } from './heat.js';
-import { missionAttack, publicMissions, resetMissions, startMission } from './missions.js';
+import { missionAttack, missionFloor, publicMissions, resetMissions, startMission } from './missions.js';
 import { agentBoard, answer as agentAnswer, credit as guardCredit, guardBoard, nextCard, propose, proposal, resetRoles, shortlist, startRound, vote } from './roles.js';
 import { fleet } from './fleet/fleet.js';
 import { getPolicy, resetPolicy, toRego } from './policy.js';
@@ -25,6 +25,9 @@ import { resetStore, storeSize } from './rag.js';
 import { ciDemo, ciState, pollOnce, startCiWatch } from './ci.js';
 import { activePacks, packAttack, publicPacks, resetPacks, setPacks } from './packs.js';
 import { listJourneys, resetJourneys } from './journey.js';
+import { queueDecide, queueInspect, queueStart, queueState, resetQueue as resetReviewQueue } from './queue-game.js';
+import { frontierAttack, frontierAttacks, resetFrontier, startFrontier } from './frontier.js';
+import { isOpen, qualifyAnswer, qualifyNext, qualifyStart, status as ladderStatus } from './ladder.js';
 import { act as arenaAct, board as arenaBoard, create as arenaCreate, join as arenaJoin, levels as arenaLevels, view as arenaView } from './arena.js';
 
 const PUB = new URL('../public/', import.meta.url);
@@ -96,7 +99,7 @@ async function liquidIngest(ids: string[]) {
   return out;
 }
 
-const ROUTES: Record<string, string> = { '/': 'board.html', '/board': 'board.html', '/play': 'play.html', '/arena': 'arena.html', '/roadmap': 'roadmap.html', '/story': 'story.html', '/p': 'play.html', '/control': 'control.html', '/evidence': 'evidence.html', '/map': 'map.html', '/learn': 'learn.html', '/playbook': 'playbook.html' };
+const ROUTES: Record<string, string> = { '/': 'board.html', '/board': 'board.html', '/play': 'play.html', '/arena': 'arena.html', '/roadmap': 'roadmap.html', '/story': 'story.html', '/queue': 'queue.html', '/p': 'play.html', '/control': 'control.html', '/evidence': 'evidence.html', '/map': 'map.html', '/learn': 'learn.html', '/playbook': 'playbook.html' };
 
 createServer(async (req, res) => {
   const u = new URL(req.url ?? '/', 'http://x');
@@ -135,7 +138,7 @@ createServer(async (req, res) => {
       res.setHeader('Set-Cookie', `hc=${crewToken()}; Path=/; Max-Age=43200; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}`);
       return json(res, 200, { ok: true });
     }
-    if (req.method === 'POST' && (p === '/api/attack' || p.startsWith('/api/guard/') || p.startsWith('/api/agent/')) && !crewOk(u, req)) {
+    if (req.method === 'POST' && (p === '/api/attack' || p.startsWith('/api/guard/') || p.startsWith('/api/agent/') || p.startsWith('/api/ladder/') || p.startsWith('/api/queue/')) && !crewOk(u, req)) {
       return json(res, 401, { ok: false, needCode: true, error: 'Enter the crew code first.' });
     }
     if (req.method === 'POST' && p === '/api/attack') {
@@ -145,11 +148,21 @@ createServer(async (req, res) => {
         const missionId = String(b.mission), predict = b.predict == null ? undefined : String(b.predict).slice(0, 20);
         const m = missionAttack(missionId);
         if ('error' in m) return json(res, 400, { ok: false, error: m.error });
+        const who = String(b.player ?? '').replace(/[^\w .'-]/g, '').trim().slice(0, 20);
+        if (missionFloor(missionId) === 4 && !isOpen(who, 4)) return json(res, 400, { ok: false, error: 'Frontier missions are on floor 4. Clear the Crew floor, or take the qualifier.' });
         const r = submit({ ...m, player: b.player }, 'live', ip);
         if (r.ok && r.id) startMission(r.id, missionId, String(b.player ?? '').slice(0, 40).trim().replace(/[^\w .'-]/g, '').slice(0, 20), predict) // same cleanup as submit();
         return json(res, r.ok ? 200 : 400, r);
       }
       if (!b.pack && !config.freeform) return json(res, 400, { ok: false, error: 'Tonight you pick from the attack packs. Tap one above.' });
+      if (typeof b.pack === 'string' && b.pack.startsWith('fx-')) {
+        const who = String(b.player ?? '').replace(/[^\w .'-]/g, '').trim().slice(0, 20), predict = String(b.predict ?? '');
+        const a = frontierAttack(b.pack, who, predict);
+        if ('error' in a) return json(res, 400, { ok: false, error: a.error });
+        const r = submit({ ...a.body, player: b.player }, 'live', ip);
+        if (r.ok && r.id) startFrontier(r.id, who, a.id, predict);
+        return json(res, r.ok ? 200 : 400, r);
+      }
       if (b.pack) {
         const a = packAttack(String(b.pack));
         if ('error' in a) return json(res, 400, { ok: false, error: a.error });
@@ -162,7 +175,7 @@ createServer(async (req, res) => {
       try { return json(res, 200, JSON.parse(await readFile(new URL('../data/jingle.json', import.meta.url), 'utf8'))); } catch { return json(res, 200, {}); }
     }
     if (p === '/healthz') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('ok'); }
-    if (req.method === 'GET' && p === '/api/packs') return json(res, 200, publicPacks());
+    if (req.method === 'GET' && p === '/api/packs') return json(res, 200, { ...publicPacks(), frontier: frontierAttacks() });
     if (req.method === 'GET' && p === '/api/missions') return json(res, 200, { missions: publicMissions() });
     if (req.method === 'GET' && p === '/api/journeys') return json(res, 200, { journeys: listJourneys() });
     // No public synthesis route: Oz audio comes only from the presenter preview or a static approved clip.
@@ -193,7 +206,7 @@ createServer(async (req, res) => {
       if (!crewOk(u, req)) return json(res, 401, { ok: false, needCode: true, error: 'Enter the crew code first.' });
       if (!ipAllowed('arena:' + ip, 240)) return json(res, 429, { ok: false, error: 'Too many moves. Wait a few seconds.' });
       const b = await readBody(req);
-      if (p === '/api/arena/new') { const r = arenaCreate(String(b.player ?? ''), String(b.level ?? ''), String(b.mode ?? '')); return json(res, r.ok ? 200 : 400, r); }
+      if (p === '/api/arena/new') { const r = arenaCreate(String(b.player ?? ''), String(b.level ?? ''), String(b.mode ?? ''), String(b.deck ?? 'core')); return json(res, r.ok ? 200 : 400, r); }
       if (p === '/api/arena/join') { const r = arenaJoin(String(b.ticket ?? ''), String(b.agent ?? ''), String(b.model ?? '')); return json(res, r.ok ? 200 : 400, r); }
       if (p === '/api/arena/view') { const r = arenaView(String(b.match ?? ''), String(b.token ?? '')); return json(res, r.ok ? 200 : 403, r); }
       if (p === '/api/arena/act') { const r = arenaAct(String(b.match ?? ''), String(b.token ?? ''), String(b.action ?? ''), String(b.arg ?? '')); return json(res, r.ok ? 200 : 400, r); }
@@ -202,8 +215,9 @@ createServer(async (req, res) => {
 
     // Roles: Guard proposes and votes on rules; Agent plays a timed round. All of it is rate limited like attacks.
     if (req.method === 'GET' && p === '/api/guard/shortlist') return json(res, 200, { shortlist: shortlist(), board: guardBoard() });
-    if (req.method === 'POST' && (p.startsWith('/api/guard/') || p.startsWith('/api/agent/'))) {
-      if (!ipAllowed(ip, config.ipPerMin)) return json(res, 429, { ok: false, error: 'Too many requests from your network. Wait a few seconds.' });
+    if (req.method === 'POST' && (p.startsWith('/api/guard/') || p.startsWith('/api/agent/') || p.startsWith('/api/ladder/') || p.startsWith('/api/queue/'))) {
+      const qz = p.startsWith('/api/queue/');
+      if (!ipAllowed(qz ? 'queue:' + ip : ip, qz ? 240 : config.ipPerMin)) return json(res, 429, { ok: false, error: 'Too many requests from your network. Wait a few seconds.' });
       const b = await readBody(req);
       const player = String(b.player ?? '').replace(/[^\w .'-]/g, '').trim().slice(0, 20);
       if (p === '/api/guard/propose') {
@@ -213,7 +227,15 @@ createServer(async (req, res) => {
         return json(res, r.ok ? 200 : 400, r);
       }
       if (p === '/api/guard/vote') { const r = vote(player, String(b.id ?? '')); return json(res, r.ok ? 200 : 400, r); }
-      if (p === '/api/agent/start') { const r = startRound(player); return json(res, r.ok ? 200 : 400, r); }
+      if (p === '/api/queue/start') { const r = queueStart(player); return json(res, r.ok ? 200 : 400, r); }
+      if (p === '/api/queue/state') { const r = queueState(player, String(b.roundId ?? '')); return json(res, r.ok ? 200 : 400, r); }
+      if (p === '/api/queue/inspect') { const r = queueInspect(player, String(b.roundId ?? ''), String(b.diffId ?? '')); return json(res, r.ok ? 200 : 400, r); }
+      if (p === '/api/queue/decide') { const r = queueDecide(player, String(b.roundId ?? ''), String(b.diffId ?? ''), String(b.decision ?? '')); return json(res, r.ok ? 200 : 400, r); }
+      if (p === '/api/ladder/status') { const r = ladderStatus(player); return json(res, r.ok ? 200 : 400, r); }
+      if (p === '/api/ladder/qualify/start') { const r = qualifyStart(player, Number(b.floor)); return json(res, r.ok ? 200 : 400, r); }
+      if (p === '/api/ladder/qualify/next') { const r = qualifyNext(player, String(b.qualId ?? '')); return json(res, r.ok ? 200 : 400, r); }
+      if (p === '/api/ladder/qualify/answer') { const r = qualifyAnswer(player, String(b.qualId ?? ''), String(b.cardId ?? ''), String(b.choice ?? '')); return json(res, r.ok ? 200 : 400, r); }
+      if (p === '/api/agent/start') { const r = startRound(player, String(b.deck ?? 'core')); return json(res, r.ok ? 200 : 400, r); }
       if (p === '/api/agent/next') { const r = nextCard(player, String(b.roundId ?? '')); return json(res, r.ok ? 200 : 400, r); }
       if (p === '/api/agent/answer') { const r = agentAnswer(player, String(b.roundId ?? ''), String(b.cardId ?? ''), String(b.choice ?? '')); return json(res, r.ok ? 200 : 400, r); }
       return json(res, 404, { error: 'not found' });
@@ -283,7 +305,7 @@ createServer(async (req, res) => {
         return json(res, 200, { ...r, author: pr.author, points: guardCredit(pr.id, r.version, r.recalled) });
       }
       if (cmd === 'reset') {
-        fleet.reset(); resetStore(); resetGate(); resetScores(); resetQueue(); resetPolicy(); resetRugPull(); resetJourneys(); resetHeat(); resetRoles(); resetMissions(); if (b.chain) resetChain();
+        fleet.reset(); resetStore(); resetGate(); resetScores(); resetQueue(); resetPolicy(); resetRugPull(); resetJourneys(); resetHeat(); resetRoles(); resetMissions(); resetFrontier(); resetReviewQueue(); if (b.chain) resetChain();
         emit({ type: 'reset' });
         return json(res, 200, { ok: true });
       }

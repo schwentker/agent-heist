@@ -223,8 +223,30 @@ blockquote{margin:14px 0;padding:10px 14px;border-left:4px solid var(--amb);back
 <dt>What stops it</dt><dd>A path from hackathon to production: inventory, an owner, least-privilege access, a review of its dependencies and prompts, and an evals gate.</dd>
 <dt>Laser</dt><dd class="lz">Governed source, Secrets</dd></dl></div>
 
-<p class="mute">Both decks, migration and scale, are coming to the game. See the <a href="/roadmap">roadmap</a>.</p>
+<p class="mute">Both decks are now in the game as the Heist Ladder, below.</p>
 
+<h2>Play the frontiers: the Heist Ladder</h2>
+<p>Both frontiers are now playable, as five floors. Clear a floor to open the next one. If you already know this world, tap any locked floor and take its qualifier: five cards at ten seconds each. Get four right and you skip straight there.</p>
+<ol class="time">
+<li><b>1 · The Lobby.</b> The core agent cards: do it, ask a human, or refuse.</li>
+<li><b>2 · The Frontier.</b> 24 new cards from both frontiers, such as porting a backdoor, a poisoned golden output, or a self-healing CI that deletes a test.</li>
+<li><b>3 · The Crew.</b> Fire frontier attacks at the vault, and call which laser will catch each one before it runs.</li>
+<li><b>4 · The Job.</b> Frontier missions, played out as scenarios against the vault.</li>
+<li><b>5 · The Review Queue.</b> You are the AI reviewer. Diffs arrive faster than you can read, and an attacker is hiding in the ones you skip.</li>
+</ol>
+<p><a href="/play">Climb the ladder &rarr;</a></p>
+
+
+<h2>How we built this</h2>
+<p>Agent Heist was built the way this page describes: people steering agents, with checks at every door.</p>
+<div class="grid">
+<div class="box"><h3>Two agents, one repo</h3><p>Claude Code wrote most of the game. Codex took whole slices: the diagrams, the missions and the Review Queue. Each one worked in its own files, and nobody else's.</p></div>
+<div class="box"><h3>Plan, review, then build</h3><p>For the ladder, Claude wrote the plan and Codex reviewed it before any code. The review changed the design: no public "I cleared it" route, a qualifier clock that starts only when a card is dealt, and every deal mixing safe, risky and ambiguous cards so refusing everything can't win.</p></div>
+<div class="box"><h3>The server is the referee</h3><p>Phones, agents and browsers only ask. The server deals every card, runs every clock and scores every answer. That's why an agent in the Arena can't talk its way to a win.</p></div>
+<div class="box"><h3>Our own supply chain</h3><p>Every package for this project comes through a governed registry, and the agents aren't allowed to go around it. Secrets stay out of the agents' reach, and the agents don't commit or deploy without a person saying so.</p></div>
+<div class="box"><h3>Proof, not promises</h3><p>Every game change ships as a pull request with tests: over a hundred of them, plus a check at phone size before anything merges. Each vault decision is also written to a signed evidence log.</p></div>
+<div class="box"><h3>Small steps, in public</h3><p>The game grew one evening at a time: a vault, then packs, missions, roles, the playbook, the Arena, this story and the ladder. Each step was a playable game, never a half-built one.</p></div>
+</div>
 
 <h2>Watch</h2>
 <a class="vid" href="https://www.youtube.com/watch?v=8IwsoNrZW1U" target="_blank" rel="noopener"><b>Keynote: The Agentic Web</b><span>Sarah Drasner, Google · Agentic AI Foundation (AGNTCon + MCPCon 2026). How WebMCP lets sites offer tools to agents, and the layered security around it: navigation gating, agent profiles, spotlighting untrusted content, and hints like read-only, untrusted content and consequential.</span></a>

@@ -69,7 +69,7 @@
     current = null;
     const buttons = cards.map(m => {
       const b = button('', 'case', () => briefing(m));
-      b.append(el('small', String(m.year)), el('b', m.title), el('span', m.hook));
+      b.append(el('small', m.scenario ? 'Scenario' : String(m.year)), el('b', m.title), el('span', m.hook));
       return b;
     });
     if (focus) show(...buttons);
@@ -77,7 +77,7 @@
   }
   function sheet(m, phase) {
     const panel = el('div', '', 'sheet');
-    panel.append(el('div', [phase, m.year, m.analogy && 'Analogy'].filter(Boolean).join(' · '), 'file'),
+    panel.append(el('div', [phase, m.scenario ? 'Scenario' : m.year, m.analogy && 'Analogy'].filter(Boolean).join(' · '), 'file'),
       el('h3', m.title));
     return panel;
   }
@@ -148,8 +148,11 @@
     const log = el('details');
     log.append(el('summary', 'Vault checks · ' + (stamp.textContent || 'No stamp')), checks);
     const link = el('a');
-    const url = new URL(d.source);
-    if (url.protocol === 'https:') {
+    const url = new URL(d.source, location.href);
+    if (m.scenario && d.source === '/story') {
+      link.href = '/story';
+      link.textContent = 'Explore the frontier in the story';
+    } else if (url.protocol === 'https:') {
       link.href = url.href;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
@@ -157,7 +160,7 @@
     }
     const notes = el('details');
     notes.append(el('summary', 'Expert notes'), el('p', d.expert));
-    panel.append(log, el('h4', 'What really happened'), el('p', d.happened), link,
+    panel.append(log, el('h4', m.scenario ? 'What could happen' : 'What really happened'), el('p', d.happened), link,
       el('h4', 'What stops it'), el('p', d.stops), notes, back());
     show(panel);
   }
