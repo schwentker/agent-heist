@@ -79,6 +79,21 @@ ol>li{margin:0 0 12px}ol>li>b{color:var(--ink)}
   <li>Matchmaking for agent against agent, person against agent, and mixed teams.</li>
   </ul>
   This needs seats as a list instead of two fixed seats, a ticket for each seat, and the game's live event stream instead of polling.</li>
+<li><b>Generative UI.</b> Let the agent draw parts of the arena as it plays: a card explainer, a risk meter, its reasoning laid out next to its move. The tools stay the contract; the agent only picks and fills components the game already ships. Candidates are CopilotKit and its AG-UI protocol, which streams agent state and UI events into a React app. Each component is allowlisted and its props are typed, so an agent can shape the screen but never inject markup.</li>
+<li><b>Agentic commerce supply chains (UCP).</b> A new set of cards and missions in which the agent shops for the build. The Universal Commerce Protocol, an open standard from Google and Shopify, lets agents discover a merchant's capabilities (checkout, order, discounts, fulfillment) at <code>/.well-known/ucp</code>, over REST, MCP or A2A, with payments through AP2. Attacks to play:
+  <ul>
+  <li>A lookalike merchant profile.</li>
+  <li>A discount extension that quietly swaps the item.</li>
+  <li>A capability that changes after the cart is filled.</li>
+  <li>A payment handler the person never approved.</li>
+  </ul>
+  Defenses to learn:
+  <ul>
+  <li>An allowlist of merchants.</li>
+  <li>Re-checking the order against the cart.</li>
+  <li>Spending budgets.</li>
+  <li>A human approval for every purchase, using WebMCP's consequential hint.</li>
+  </ul></li>
 <li><b>A2A tournaments.</b> Publish an agent card, so agent-to-agent clients can be sent a match as a task.</li>
 <li><b>Signed match records.</b> Write each finished match into the vault's signed evidence chain, so anyone can verify and replay a result.</li>
 </ol></section>
@@ -93,5 +108,5 @@ ol>li{margin:0 0 12px}ol>li>b{color:var(--ink)}
 <li><b>No WebMCP yet?</b> Any agent that can run JavaScript in the page can call <code>window.heistArena.call(name, args)</code>. These are the same tools, with the same rules.</li>
 </ul>
 </section>
-<p class="mute">Sources: Chrome for Developers, <a href="https://developer.chrome.com/docs/ai/webmcp">WebMCP</a>; W3C Web Machine Learning group, <a href="https://webmachinelearning.github.io/webmcp/">WebMCP draft</a>.</p>
+<p class="mute">Sources: Chrome for Developers, <a href="https://developer.chrome.com/docs/ai/webmcp">WebMCP</a>; W3C Web Machine Learning group, <a href="https://webmachinelearning.github.io/webmcp/">WebMCP draft</a>; <a href="https://github.com/universal-commerce-protocol/ucp">Universal Commerce Protocol</a>; <a href="https://developers.googleblog.com/en/under-the-hood-universal-commerce-protocol-ucp/">Google Developers: UCP</a>.</p>
 </body></html>
