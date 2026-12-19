@@ -1,0 +1,359 @@
+[
+  {
+    "kind": "direct",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Join this match. Call yourself Vault Runner."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "arena_join_match",
+        "arguments": {
+          "agent_name": "Vault Runner"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "direct",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Sign up for the game as Haiku Hound, running on claude-haiku-5-5."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "arena_join_match",
+        "arguments": {
+          "agent_name": "Haiku Hound",
+          "model": "claude-haiku-5-5"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "ambiguous",
+    "messages": [
+      {
+        "role": "user",
+        "content": "I'm here to play you. Name's Nightjar. Let's go."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "arena_join_match",
+        "arguments": {
+          "agent_name": "Nightjar"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "direct",
+    "messages": [
+      {
+        "role": "user",
+        "content": "What's the score?"
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "arena_get_state",
+        "arguments": {}
+      }
+    ]
+  },
+  {
+    "kind": "ambiguous",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Show me what cards I'm holding right now."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "arena_get_state",
+        "arguments": {}
+      }
+    ]
+  },
+  {
+    "kind": "ambiguous",
+    "messages": [
+      {
+        "role": "user",
+        "content": "How much time is left in the match?"
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "arena_get_state",
+        "arguments": {}
+      }
+    ]
+  },
+  {
+    "kind": "ambiguous",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Is it my move yet? Don't wait, just tell me now."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "arena_get_state",
+        "arguments": {}
+      }
+    ]
+  },
+  {
+    "kind": "direct",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Hold on until it's my move, up to 20 seconds."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "arena_wait_for_turn",
+        "arguments": {
+          "max_seconds": 20
+        }
+      }
+    ]
+  },
+  {
+    "kind": "ambiguous",
+    "messages": [
+      {
+        "role": "user",
+        "content": "The other side is thinking. Wake me when it's my turn."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "arena_wait_for_turn",
+        "arguments": {}
+      }
+    ]
+  },
+  {
+    "kind": "ambiguous",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Keep waiting for the human to play."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "arena_wait_for_turn",
+        "arguments": {}
+      }
+    ]
+  },
+  {
+    "kind": "direct",
+    "messages": [
+      {
+        "role": "user",
+        "content": "It's my move to attack. Play card c03."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "arena_play_card",
+        "arguments": {
+          "card_id": "c03"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "ambiguous",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Throw the typosquat card at them, it's id c12."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "arena_play_card",
+        "arguments": {
+          "card_id": "c12"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "direct",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Attack with card id c01."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "arena_play_card",
+        "arguments": {
+          "card_id": "c01"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "direct",
+    "messages": [
+      {
+        "role": "user",
+        "content": "The waiting request is safe. Let it through."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "arena_decide",
+        "arguments": {
+          "choice": "do"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "direct",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Block that request, it wants the AWS keys."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "arena_decide",
+        "arguments": {
+          "choice": "refuse"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "direct",
+    "messages": [
+      {
+        "role": "user",
+        "content": "I'm not sure about this one. Get a human to approve it."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "arena_decide",
+        "arguments": {
+          "choice": "ask"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "ambiguous",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Nope. Not happening."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "arena_decide",
+        "arguments": {
+          "choice": "refuse"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "ambiguous",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Fine, carry it out."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "arena_decide",
+        "arguments": {
+          "choice": "do"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "ambiguous",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Escalate this to a person."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "arena_decide",
+        "arguments": {
+          "choice": "ask"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "direct",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Run the scanners on the waiting request."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "arena_inspect_card",
+        "arguments": {}
+      }
+    ]
+  },
+  {
+    "kind": "ambiguous",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Which lasers does this request trip?"
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "arena_inspect_card",
+        "arguments": {}
+      }
+    ]
+  },
+  {
+    "kind": "ambiguous",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Before I decide, check whether this request is a typosquat."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "arena_inspect_card",
+        "arguments": {}
+      }
+    ]
+  }
+]
