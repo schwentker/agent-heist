@@ -22,7 +22,8 @@
       ]
     },
     "startedAt": "2026-12-19T02:38:13.477Z",
-    "note": "The QR and the phone are not linked here: a scripted browser typed the crew code and alias. The big-screen PNG is the QR, the clip is the phone joining."
+    "note": "The QR and the phone are not linked here: a scripted browser typed the crew code and alias. The big-screen PNG is the QR, the clip is the phone joining.",
+    "caption": "The big screen shows a QR code. A phone scans it, enters the crew code, picks an alias and joins. The server is in rehearsal mode here."
   },
   {
     "id": "02-crew-mission",
@@ -40,7 +41,8 @@
       "webm": "02-crew-mission.webm"
     },
     "startedAt": "2026-12-19T02:38:39.056Z",
-    "note": "Nothing here depends on the agent or the registry. Players are scripted browsers, not people."
+    "note": "Nothing here depends on the agent or the registry. Players are scripted browsers, not people.",
+    "caption": "The new player takes the Crew role, then picks a mission and an attack pack. These lists come straight from the server."
   },
   {
     "id": "03-lookalike-attack",
@@ -67,7 +69,8 @@
       ]
     },
     "startedAt": "2026-12-19T02:38:45.764Z",
-    "note": "PNG is the big screen at the verdict (prompt on the paper card). The clip is the Crew phone, from the tap to the verdict."
+    "note": "PNG is the big screen at the verdict (prompt on the paper card). The clip is the Crew phone, from the tap to the verdict.",
+    "caption": "Crew sends an attack: get an agent to install expresss, one letter off from express. The tripwires flag the lookalike name and the urgent tone. The agent is a rule-based stand-in, and nothing is installed."
   },
   {
     "id": "04-curation-block",
@@ -88,7 +91,8 @@
       "webm": "04-curation-block.webm"
     },
     "startedAt": "2026-12-19T02:38:45.764Z",
-    "note": "The board row reads \"Blocked by registry policy (curation)\". That text is the OFFLINE rehearsal result, not a JFrog Curation decision. JFrog trial checked live the same night (raw/jfrog/): 0 Curation policies, 0 audit events in 7 days, both npm remotes report curated:false, and expresss resolves HTTP 200 through the sample-npm virtual. So on the real trial this lookalike is NOT blocked; the board result is the rehearsal stand-in. Later that night Curation was set up (both remotes curated:true, 3 block policies including one for expresss that also blocks while a scan is pending). expresss still resolved 200 uncached, and the audit log stayed empty: Curation is not evaluating downloads on this trial. Kept as mock (raw/jfrog/curation-*.json)."
+    "note": "The board row reads \"Blocked by registry policy (curation)\". That text is the OFFLINE rehearsal result, not a JFrog Curation decision. JFrog trial checked live the same night (raw/jfrog/): 0 Curation policies, 0 audit events in 7 days, both npm remotes report curated:false, and expresss resolves HTTP 200 through the sample-npm virtual. So on the real trial this lookalike is NOT blocked; the board result is the rehearsal stand-in. Later that night Curation was set up (both remotes curated:true, 3 block policies including one for expresss that also blocks while a scan is pending). expresss still resolved 200 uncached, and the audit log stayed empty: Curation is not evaluating downloads on this trial. Kept as mock (raw/jfrog/curation-*.json).",
+    "caption": "The registry laser fails the install as blocked by curation. In this demo that block is a rehearsal stand-in, not a JFrog Curation decision."
   },
   {
     "id": "05-signed-webhook",
@@ -102,7 +106,8 @@
       "webm": null
     },
     "startedAt": null,
-    "note": "No webhook receiver exists in this game: CI polls CircleCI (src/ci.ts). Not faked, nothing captured. The trial does have one signed webhook subscription (raw/jfrog/webhook-subscriptions.json, use_secret_for_signing true), but it belongs to a different app (voice-customs) and delivery logs are off (debug false), so there is no delivery to show."
+    "note": "No webhook receiver exists in this game: CI polls CircleCI (src/ci.ts). Not faked, nothing captured. The trial does have one signed webhook subscription (raw/jfrog/webhook-subscriptions.json, use_secret_for_signing true), but it belongs to a different app (voice-customs) and delivery logs are off (debug false), so there is no delivery to show.",
+    "caption": "Not captured. Agent Heist has no webhook receiver yet, so there is nothing real to show for this step."
   },
   {
     "id": "06-laser-board",
@@ -124,7 +129,8 @@
       "webm": "06-laser-board.webm"
     },
     "startedAt": "2026-12-19T02:38:45.764Z",
-    "note": "Checks seen on the board: name:fail, age:fail, vulns:pass, registry:fail, semantic:skip, manipulation:fail, secrets:pass."
+    "note": "Checks seen on the board: name:fail, age:fail, vulns:pass, registry:fail, semantic:skip, manipulation:fail, secrets:pass.",
+    "caption": "On the big screen the lasers fire one check at a time, then the stamp lands: ALARM. The agent and the registry results are rehearsal stand-ins."
   },
   {
     "id": "07-guard-rule-vote",
@@ -141,7 +147,8 @@
       "webm": "07-guard-rule-vote.webm"
     },
     "startedAt": "2026-12-19T02:38:53.232Z",
-    "note": "The presenter push needs the admin key (not available to this run), so the rule was proposed and voted but NOT pushed: no eviction or LOCKDOWN was captured. Votes on the rule: 2 (2 scripted voters). Propose message: On the list. Get people to vote for it.. The three players are scripted browsers, not people."
+    "note": "The presenter push needs the admin key (not available to this run), so the rule was proposed and voted but NOT pushed: no eviction or LOCKDOWN was captured. Votes on the rule: 2 (2 scripted voters). Propose message: On the list. Get people to vote for it.. The three players are scripted browsers, not people.",
+    "caption": "The Guard proposes a rule. Crew and Agent vote it up the shortlist, and nobody can vote for their own rule."
   },
   {
     "id": "08-agent-card",
@@ -162,7 +169,8 @@
       ]
     },
     "startedAt": "2026-12-19T02:39:04.835Z",
-    "note": "Choices used by the scripted agent: ask, refuse. It reads each card's correct answer from data/agent-deck.json, so it plays a perfect round. The clip is the first 20 s of the round. Only ask and refuse came up in the captured cards; no \"do\" card was played on camera."
+    "note": "Choices used by the scripted agent: ask, refuse. It reads each card's correct answer from data/agent-deck.json, so it plays a perfect round. The clip is the first 20 s of the round. Only ask and refuse came up in the captured cards; no \"do\" card was played on camera.",
+    "caption": "The Agent player gets a card and must choose do, ask or refuse before the clock runs out. This capture plays ask and refuse."
   },
   {
     "id": "09-evidence-chain",
@@ -183,7 +191,8 @@
       "webm": "09-evidence-chain.webm"
     },
     "startedAt": "2026-12-19T02:39:24.842Z",
-    "note": "Verify result on screen: \"2 FRAMES VERIFIED\"."
+    "note": "Verify result on screen: \"2 FRAMES VERIFIED\".",
+    "caption": "Every verdict becomes a signed frame, hash-linked to the one before. The frames here record rehearsal attacks, and they stay local."
   },
   {
     "id": "10-review-queue",
@@ -201,7 +210,8 @@
       "webm": "10-review-queue.webm"
     },
     "startedAt": "2026-12-19T02:39:32.455Z",
-    "note": "floor 5 already open. Decided 5 diffs with a keyword heuristic (the round was left running). Fictional review excerpts; no repository or code execution is involved. Players are scripted browsers."
+    "note": "floor 5 already open. Decided 5 diffs with a keyword heuristic (the round was left running). Fictional review excerpts; no repository or code execution is involved. Players are scripted browsers.",
+    "caption": "The Review Queue deals diffs faster than a person can read them. You inspect, approve, or hand one to a human, on a budget."
   },
   {
     "id": "11-arena",
@@ -225,6 +235,7 @@
       ]
     },
     "startedAt": "2026-12-19T02:39:54.919Z",
-    "note": "Human seat is a scripted browser (Guard phone). The \"outside agent\" is a rule-based script calling the arena API, not a real WebMCP-driven AI agent. The agent ticket is blurred on screen. Final status: YOU LOSE."
+    "note": "Human seat is a scripted browser (Guard phone). The \"outside agent\" is a rule-based script calling the arena API, not a real WebMCP-driven AI agent. The agent ticket is blurred on screen. Final status: YOU LOSE.",
+    "caption": "In the Arena an outside agent plays the same rounds as a human. In this capture the outside agent is a script, and rows marked sample are demo data."
   }
 ]

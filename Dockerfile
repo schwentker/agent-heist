@@ -9,8 +9,9 @@ RUN npm ci --include=dev --no-audit --no-fund
 
 COPY src/ src/
 COPY public/ public/
+COPY walkthrough/ walkthrough/
 COPY data/cards.json data/packs.json data/jingle.json data/missions.json data/agent-deck.json data/frontier-deck.json data/arena-sample.json data/
-RUN chmod -R a+rX /app/src /app/public /app/data
+RUN chmod -R a+rX /app/src /app/public /app/data /app/walkthrough
 COPY --chmod=755 scripts/fly-entrypoint.sh /usr/local/bin/fly-entrypoint
 
 # tsx starts esbuild, whose linker can hit concurrent map writes on amd64.

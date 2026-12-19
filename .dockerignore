@@ -13,6 +13,15 @@
 !data/agent-deck.json
 !data/frontier-deck.json
 !data/arena-sample.json
+!walkthrough/
+!walkthrough/beats.json
+!walkthrough/media/
+!walkthrough/media/*.mp4
+!walkthrough/media/*.jpg
+!walkthrough/audio/
+!walkthrough/audio/*.mp3
+walkthrough/raw/
+walkthrough/*.md
 !scripts/
 !scripts/fly-entrypoint.sh
 **/.*
