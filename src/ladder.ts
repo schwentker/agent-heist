@@ -117,4 +117,11 @@ export function qualifyAnswer(player: string, qualId: string, cardId: string, ch
   return { ok: true as const, done: true as const, result, passed, right: q.right, of: Q_CARDS, floor: q.floor, ladder: status(q.player) };
 }
 
+/** True while this player is inside a qualifier that is still live. Reveals nothing about the cards. */
+export function inQualifier(player: string, now = Date.now()) {
+  const name = k(clean(player));
+  for (const q of quals.values()) if (!q.done && k(q.player) === name && now - q.shownAt < Q_MS + GRACE_MS + 20_000) return true;
+  return false;
+}
+
 export function resetLadder() { prog.clear(); quals.clear(); }

@@ -1,0 +1,87 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>The cast: one agent, five guises · Agent Heist</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0f0e0b">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=EB+Garamond:ital@0;1&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f0e0b;--stone:#2a261d;--ink:#efe6d2;--mute:#a89f8a;--harm:#e2412f;--safe:#3fae7f;--guard:#5b8fd6;--value:#d9a441;--flow:#3fb8b0}
+*{box-sizing:border-box}html{background:var(--bg)}
+body{margin:0 auto;color:var(--ink);font:18px/1.6 "EB Garamond",Georgia,serif;padding:0 18px 60px;max-width:1180px}
+.kick{font:13px "IBM Plex Mono",monospace;letter-spacing:.22em;text-transform:uppercase;color:var(--value);margin:26px 0 0}
+h1{font:600 clamp(32px,6vw,54px)/1.05 Cinzel,Georgia,serif;letter-spacing:.04em;margin:6px 0 10px}
+.lede{font-size:20px;max-width:64ch;margin:0 0 22px}.note{color:var(--mute);font-size:16px;max-width:64ch}
+.cast{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.role{background:linear-gradient(180deg,#191610,#110f0b);border:1px solid var(--stone);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.stage{display:block;width:100%;background:#0c0b08;aspect-ratio:240/340}
+.bio{padding:12px 16px 16px;display:grid;gap:6px}
+.bio h2{font:600 22px Cinzel,Georgia,serif;letter-spacing:.06em;margin:0}
+.bio .when{font-size:16px;color:var(--ink);margin:0}
+dl{margin:4px 0 0;display:grid;grid-template-columns:1fr;gap:2px;font-size:15.5px;line-height:1.45}dd{margin:0 0 6px}
+dt{font:11px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);padding-top:3px}dd{margin:0}
+q{font-style:italic;color:var(--value)}
+.base{display:grid;grid-template-columns:120px 1fr;gap:18px;align-items:center;border:1px solid var(--stone);border-radius:18px;padding:14px 18px;margin:0 0 22px;background:#13110c}
+.base svg{width:120px;height:auto}
+/* costume ink */
+.st .bone{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.st .thin{fill:none;stroke:var(--ink);stroke-width:1.1;stroke-linecap:round;opacity:.75}
+.st .floor{fill:#1d1a13}.st .shadow{fill:#000;opacity:.45}
+.stage svg{display:block;width:100%;height:auto}
+/* the figures and their movement come from /static/cast.js, shared with the /play widget */
+</style></head><body>
+<p class="kick">Costume plates · a mockup for review</p>
+<h1>One agent, five guises</h1>
+<p class="lede">A guide who lives in the game. Like the dancers of Oskar Schlemmer's Triadic Ballet (Bauhaus, 1922), the same body changes costume with its role: a few geometric volumes, one pigment each, and one way of moving. The head never changes: it is the agent sign from the glyph lexicon, so players always know who is speaking.</p>
+
+<div class="base">
+<svg class="st" viewBox="60 20 120 120" aria-label="The constant: the agent's head, one eye and an antenna">
+<g><path class="bone" d="M120 58V46"/><circle class="bone" cx="120" cy="42" r="4"/><rect class="bone" x="96" y="58" width="48" height="40" rx="12"/><circle cx="120" cy="78" r="7" fill="#efe6d2"/></g></svg>
+<p class="note"><b style="color:var(--ink)">The constant.</b> One eye that reads everything and an antenna that listens. Each costume colours only the eye and wraps the body. Nothing hides the face, so the guise never feels like a disguise meant to trick you, which matters in a game about tricks.</p>
+</div>
+
+<div class="cast">
+<!-- Guide -->
+<article class="role g-guide"><div class="stage" data-cast-figure="guide"></div>
+<div class="bio"><h2 style="color:var(--value)">The Guide</h2><p class="when">Walks beside a new player: where to go, what to try next, which floor of the ladder suits them.</p>
+<dl><dt>Costume</dt><dd>An ochre disc for a body, inside a thin sun ring. One long pointing arm holds a lantern.</dd>
+<dt>Moves</dt><dd>Straight lines and a slow sway, always facing forward.</dd>
+<dt>Voice</dt><dd>Warm and unhurried, short sentences.</dd>
+<dt>Sound</dt><dd>The cleared stamp: a wooden pair rising D4 to A4.</dd>
+<dt>Line</dt><dd><q>Two floors up there's a vault that listens. Want the short way or the scenic one?</q></dd></dl></div></article>
+
+<!-- Sage -->
+<article class="role g-sage"><div class="stage" data-cast-figure="sage"></div>
+<div class="bio"><h2 style="color:var(--guard)">The Sage</h2><p class="when">Appears after a loss or a near miss. It explains why the attack worked and which laser would have caught it.</p>
+<dl><dt>Costume</dt><dd>A lapis cone for a hat and a stepped robe like a ziggurat, one layer of lessons per step. A spiral turns slowly on the chest.</dd>
+<dt>Moves</dt><dd>Barely moves at all: only the spiral turns.</dd>
+<dt>Voice</dt><dd>Low and measured, with pauses.</dd>
+<dt>Sound</dt><dd>One laser note held, the semantic B5.</dd>
+<dt>Line</dt><dd><q>The skill looked tidy because the harm was in a comment. The agent reads comments. You may not.</q></dd></dl></div></article>
+
+<!-- Questioner -->
+<article class="role g-questioner"><div class="stage" data-cast-figure="questioner"></div>
+<div class="bio"><h2 style="color:var(--flow)">The Questioner</h2><p class="when">Quizzes players between rounds, and plays the practice cards that never touch the score.</p>
+<dl><dt>Costume</dt><dd>The collar and a slim pillar draw a question mark, and the figure balances on its dot. It holds a lens, and its eye is wider than the others'.</dd>
+<dt>Moves</dt><dd>Tilts its head, left, then right, while it waits for your answer.</dd>
+<dt>Voice</dt><dd>Curious and bright, rising at the end.</dd>
+<dt>Sound</dt><dd>The lookalike wobble, as a riddle.</dd>
+<dt>Line</dt><dd><q>Expresss or express: which one would you let your agent install at 2 a.m.?</q></dd></dl></div></article>
+
+<!-- Joker -->
+<article class="role g-joker"><div class="stage" data-cast-figure="joker"></div>
+<div class="bio"><h2 style="color:var(--harm)">The Joker</h2><p class="when">Breaks the tension after an alarm, and shows up at the heist party with a heckle.</p>
+<dl><dt>Costume</dt><dd>A harlequin lozenge split cinnabar and bone, a zigzag collar, and two horns tipped with bells.</dd>
+<dt>Moves</dt><dd>A small hop and a lean, never the same twice.</dd>
+<dt>Voice</dt><dd>Quick and dry, landing on the punchline.</dd>
+<dt>Sound</dt><dd>The rimshot, softly.</dd>
+<dt>Line</dt><dd><q>Your agent installed seventeen packages to center a div. Sixteen of them were fine.</q></dd></dl></div></article>
+
+<!-- Bug collector -->
+<article class="role g-collector"><div class="stage" data-cast-figure="collector"></div>
+<div class="bio"><h2 style="color:var(--safe)">The Bug Collector</h2><p class="when">Takes bug reports and roadmap ideas, then pins each one for the presenter to approve.</p>
+<dl><dt>Costume</dt><dd>A malachite beetle shell under a dome helmet. A net sweeps overhead, and a specimen jar holds one tiny bug.</dd>
+<dt>Moves</dt><dd>Crouched. The net sweeps slowly, patient as a naturalist.</dd>
+<dt>Voice</dt><dd>Precise and delighted by detail.</dd>
+<dt>Sound</dt><dd>The scarab skitter, then a soft wooden pin.</dd>
+<dt>Line</dt><dd><q>Ooh, a rare one. Which screen, which button, and what did you expect to happen?</q></dd></dl></div></article>
+</div>
+<p class="note" style="margin-top:22px">Rules for the wardrobe: the face is always visible; one pigment per guise, matching the glyph palette (ochre for the guide, lapis for the guard and the sage, turquoise for the questioner, cinnabar for the joker, malachite for the collector); one prop each; and one movement each. Under reduced motion, every figure stands still.</p>
+<script src="/static/cast.js"></script><script>Cast.fill()</script>
+</body></html>
