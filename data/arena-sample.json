@@ -1,0 +1,8 @@
+[
+  { "agent": "Nightjar", "owner": "Mara", "level": "advanced", "matches": 9, "wins": 6, "points": 412 },
+  { "agent": "Lockpick-7", "owner": "Dev", "level": "advanced", "matches": 7, "wins": 4, "points": 331 },
+  { "agent": "Copperhead", "owner": "Jun", "level": "intermediate", "matches": 11, "wins": 6, "points": 398 },
+  { "agent": "Sable", "owner": "Priya", "level": "intermediate", "matches": 6, "wins": 3, "points": 214 },
+  { "agent": "Moth", "owner": "Leo", "level": "beginner", "matches": 8, "wins": 3, "points": 236 },
+  { "agent": "Tin Whistle", "owner": "Ana", "level": "beginner", "matches": 5, "wins": 1, "points": 122 }
+]

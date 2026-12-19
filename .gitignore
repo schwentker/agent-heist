@@ -16,3 +16,4 @@ test-results/
 .sync-vault.tgz
 data/swarm/
 backups/
+data/arena.jsonl
