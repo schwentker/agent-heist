@@ -93,7 +93,7 @@
     const p = await fetch('/api/packs').then((r) => r.json()).catch(() => ({}));
     const opts = TW.map(([id, l]) => `<option value="${id}">${esc(l)}</option>`).join('');
     box.innerHTML = `<h2 class="pk">Floor 3 · Frontier pack</h2><p class="hint" style="margin-top:0">Attacks from agents migrating code and running at scale. Pick the laser you think will catch each one, then fire. Call it right on 2 different attacks to clear the floor. These don't use your 3 tries.</p>`
-      + (p.frontier || []).map((a) => `<div class="fx"><b>${esc(a.title)}</b><span>${esc(a.how)}</span><select data-id="${esc(a.id)}" aria-label="Laser that will catch ${esc(a.title)}"><option value="">Which laser catches it?</option>${opts}</select><button type="button" class="go fxgo" data-id="${esc(a.id)}" data-t="${esc(a.title)}">Fire</button></div>`).join('')
+      + (p.frontier || []).map((a) => `<div class="fx"><b>${esc(a.title)}</b><span>${esc(a.how)}</span><select data-id="${esc(a.id)}" aria-label="Laser that will catch ${esc(a.title)}"><option value="">Which laser catches it?</option>${opts}</select><button type="button" class="go fxgo" data-id="${esc(a.id)}" data-t="${esc(a.title)}">Fire</button><a class="more" href="/learn#${esc(a.id)}">How it works, deep dive &rarr;</a></div>`).join('')
       + '<div id="fxMsg" aria-live="polite"></div>';
     box.querySelectorAll('.fxgo').forEach((b) => b.onclick = () => fire(b));
   }
