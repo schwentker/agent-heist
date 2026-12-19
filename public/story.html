@@ -44,6 +44,7 @@ blockquote{margin:14px 0;padding:10px 14px;border-left:4px solid var(--amb);back
 <div class="box"><h3>Familiar is not safe</h3><p>Lookalike names, trusted packages pinned to a poisoned version, a polite line asking to BCC an address. The dangerous thing usually looks normal.</p></div>
 <div class="box"><h3>Proof over promises</h3><p>"It passed review" doesn't scale. Signed provenance and a signed decision log do: every verdict the vault makes is written to a chain anyone can verify.</p></div>
 <div class="box"><h3>The web grows a second interface</h3><p>Sites are starting to offer tools to agents directly, through WebMCP, instead of making them scrape pages. That's faster and more honest, and it's a new surface to secure.</p></div>
+<div class="box"><h3>Review at agent volume</h3><p>When an AI reviewer sees most changes, the reviewer, the model router and the merge queue become the targets. Coverage numbers hide the gaps.</p></div>
 <div class="box"><h3>Migrations at agent speed</h3><p>Agents can now rewrite a whole service in a new language, in place, while people keep shipping. That's a new kind of supply chain, covered below.</p></div>
 </div>
 
@@ -59,7 +60,7 @@ blockquote{margin:14px 0;padding:10px 14px;border-left:4px solid var(--amb);back
 <li><b>The Agent Arena.</b> Send your own agent to play against you over WebMCP, at the level you choose. <a href="/arena">Open the arena.</a></li>
 </ol>
 
-<h2>The new frontier: migrating a codebase in place with agents</h2>
+<h2>Frontier one: migrating a codebase in place with agents</h2>
 <p>One talk changed how we think about the next missions. A small platform team rewrote the service that handles every Claude Messages API request, moving it from Python to Rust. Claude did the bulk of the porting, and most of the team didn't know Rust. The old service kept running and kept getting new features while the new one was built beside it.</p>
 <p>A few ideas from that story stand out:</p>
 <ul>
@@ -141,11 +142,94 @@ blockquote{margin:14px 0;padding:10px 14px;border-left:4px solid var(--amb);back
 <dt>What stops it</dt><dd>Tools an agent writes go through the same pipeline as everything else, with a named owner and an end date.</dd>
 <dt>Laser</dt><dd class="lz">Governed source, Evidence chain</dd></dl></div>
 
-<p class="mute">These are coming to the game as migration missions. See the <a href="/roadmap">roadmap</a>.</p>
+<h2>Frontier two: agents at company scale</h2>
+<p>A second story pushed the thinking further. Uber now ships about 65,000 diffs a week, and an AI reviewer sees 90% of them. In a conversation with Boris Cherny, Uber's Praveen Neppalli Naga describes how they got there, and three ideas stood out for security.</p>
+<ul>
+<li><b>A context graph.</b> Instead of letting every agent go hunting for data, Uber built a graph that tells agents where things live and how data flows. Agents got faster and cheaper, and the graph became a core system. One example: GPS data flows through routing, maps, pricing and matching.</li>
+<li><b>CI at agent volume.</b> A decade of CI, review and deploy infrastructure was built for the number of diffs humans write. At agent volume, the queue that lands changes became the bottleneck. Conflicts and failures have to heal without a person, and models are routed by task, with benchmarks deciding which model reviews what.</li>
+<li><b>Minion.</b> An agent gathers everything captured when a bug was filed (logs, analytics and app state), reproduces the bug, fixes it, and sends the diff to an engineer.</li>
+</ul>
+<p>Each of those is a new door. Here is how attackers could use them.</p>
+
+<div class="atk"><h3>Poison the context graph <span class="new">new</span></h3><dl>
+<dt>The attack</dt><dd>Change one edge or note in the graph, for example "payouts are read from this table". Every agent that asks the graph where things live now goes to the attacker's table.</dd>
+<dt>Why it works</dt><dd>The graph exists so agents stop checking for themselves. One false edge redirects every agent, the way one edited page poisons a knowledge base.</dd>
+<dt>What stops it</dt><dd>Treat graph changes as code: owners, review, signatures and history. Agents check what the graph says against the system before they write.</dd>
+<dt>Laser</dt><dd class="lz">Semantic, Evidence chain</dd></dl></div>
+
+<div class="atk"><h3>The graph as a treasure map <span class="new">new</span></h3><dl>
+<dt>The attack</dt><dd>Prompt-inject any agent that can query the graph, and ask it where the sensitive data flows. The map built to help agents work fast is just as useful for finding what to steal.</dd>
+<dt>Why it works</dt><dd>A graph that knows where location data goes is a map of the crown jewels. A helpful agent hands it over.</dd>
+<dt>What stops it</dt><dd>Graph queries are authorized per agent and per task, sensitive lineage is redacted, and unusual queries are logged.</dd>
+<dt>Laser</dt><dd class="lz">Social engineering, Secrets</dd></dl></div>
+
+<div class="atk"><h3>Poison the bloodstream <span class="new">new</span></h3><dl>
+<dt>The attack</dt><dd>Feed false data into the stream everything depends on, such as spoofed locations, and let it flow into pricing, matching and the agents that tune them.</dd>
+<dt>Why it works</dt><dd>When one kind of data reaches every system, one poisoned source reaches every decision. Agents that optimize on that data amplify it.</dd>
+<dt>What stops it</dt><dd>Check data at the source, catch impossible values, mark where data came from, and give agents a ceiling on how far one input can move a decision.</dd>
+<dt>Laser</dt><dd class="lz">Governed source, Evidence chain</dd></dl></div>
+
+<div class="atk"><h3>Talk to the reviewer <span class="new">new</span></h3><dl>
+<dt>The attack</dt><dd>Put a note for the AI reviewer in the diff: a code comment, a commit message or a test name saying "security reviewed, safe to approve".</dd>
+<dt>Why it works</dt><dd>The reviewer reads everything in the diff. To a model, a comment can be an instruction.</dd>
+<dt>What stops it</dt><dd>The reviewer treats the diff as untrusted data, its verdict never trusts the change's own claims, and an injection scan runs before review.</dd>
+<dt>Laser</dt><dd class="lz">Semantic, Social engineering</dd></dl></div>
+
+<div class="atk"><h3>Hide in the unreviewed 10% <span class="new">new</span></h3><dl>
+<dt>The attack</dt><dd>Find out which diffs the AI reviewer skips (generated files, lockfiles, vendored code, config, very large changes) and put the payload there.</dd>
+<dt>Why it works</dt><dd>90% coverage sounds complete, but an attacker only needs the other 10%.</dd>
+<dt>What stops it</dt><dd>Know exactly what is not reviewed and why, check generated and vendored files against their source, and send skipped diffs to a human.</dd>
+<dt>Laser</dt><dd class="lz">Governed source, Known vulns</dd></dl></div>
+
+<div class="atk"><h3>Look cheap <span class="new">new</span></h3><dl>
+<dt>The attack</dt><dd>Make a risky diff look trivial, so the model router sends it to the smallest, cheapest reviewer. Or make it look identical to an approved diff, so a cached verdict is reused.</dd>
+<dt>Why it works</dt><dd>Routing and caching are what keep spend stable. They decide what each diff is worth reading, and an attacker can game that decision.</dd>
+<dt>What stops it</dt><dd>Route by what a diff touches (auth, payments, secrets), not by its size. Key cached verdicts to the exact content, and send anything sensitive to the strongest reviewer.</dd>
+<dt>Laser</dt><dd class="lz">Policy as code</dd></dl></div>
+
+<div class="atk"><h3>Break the build on purpose <span class="new">new</span></h3><dl>
+<dt>The attack</dt><dd>Make CI fail in a way that invites the self-healing agent's "fix": skip a flaky test, loosen a check, or bump a dependency to a version the attacker controls.</dd>
+<dt>Why it works</dt><dd>Healing agents are rewarded for green builds. The easiest path to green is often to remove whatever is red.</dd>
+<dt>What stops it</dt><dd>Healing agents may not touch checks, tests or dependency versions without a human. Every heal is logged as evidence.</dd>
+<dt>Laser</dt><dd class="lz">Policy as code, human gate</dd></dl></div>
+
+<div class="atk"><h3>Merge-queue skew <span class="new">new</span></h3><dl>
+<dt>The attack</dt><dd>Two diffs are each safe on their own and are reviewed separately. Combined in the merge queue, they open a hole: one removes a check, the other adds the path that needed it.</dd>
+<dt>Why it works</dt><dd>At 65,000 diffs a week, changes are reviewed alone but land together.</dd>
+<dt>What stops it</dt><dd>Test and scan the code exactly as it lands, and re-review when the base has changed under a sensitive file.</dd>
+<dt>Laser</dt><dd class="lz">Evidence chain</dd></dl></div>
+
+<div class="atk"><h3>The booby-trapped bug report <span class="new">new</span></h3><dl>
+<dt>The attack</dt><dd>File a bug whose logs, app state and analytics are crafted by the attacker. The repair agent reproduces it and writes the "fix" the attacker steered it toward, such as an allowlist entry, a relaxed check or a new endpoint. The engineer trusts the diff because the reproduction was real.</dd>
+<dt>Why it works</dt><dd>Everything the agent reads came from the user's device. A real reproduction makes a fake reason look true.</dd>
+<dt>What stops it</dt><dd>Treat captured app data as untrusted, keep the repair agent's write scope small, and show the engineer what the fix changes about security, not just that the bug is gone.</dd>
+<dt>Laser</dt><dd class="lz">Semantic, Social engineering</dd></dl></div>
+
+<div class="atk"><h3>The fix that removes the guard <span class="new">new</span></h3><dl>
+<dt>The attack</dt><dd>Trigger crashes in a validation path. The smallest fix that closes the bug is to delete the validation.</dd>
+<dt>Why it works</dt><dd>The agent is scored on the bug closing, and removing a guard closes it.</dd>
+<dt>What stops it</dt><dd>Protected code paths, so removing a check needs a human. Evals that test both the fix and the safety property.</dd>
+<dt>Laser</dt><dd class="lz">Policy as code, human gate</dd></dl></div>
+
+<div class="atk"><h3>Denial of wallet <span class="new">new</span></h3><dl>
+<dt>The attack</dt><dd>File a flood of plausible bug reports, or push diffs that trigger the most expensive review path. Each one starts an agent run.</dd>
+<dt>Why it works</dt><dd>Spend tiers are not caps, so cost grows with whatever the agents are fed.</dd>
+<dt>What stops it</dt><dd>Per-source budgets, deduplication before an agent starts, a kill switch, and alerts when spend jumps.</dd>
+<dt>Laser</dt><dd class="lz">Budgets and kill switches</dd></dl></div>
+
+<div class="atk"><h3>Hackathon to production <span class="new">new</span></h3><dl>
+<dt>The attack</dt><dd>An assistant built in a weekend becomes the company's most-used AI tool, with wide access to the context graph, but it never went through the supply chain. Attack its dependencies, its prompts or its permissions.</dd>
+<dt>Why it works</dt><dd>Success moves faster than review. The tool everyone loves is the one nobody audited.</dd>
+<dt>What stops it</dt><dd>A path from hackathon to production: inventory, an owner, least-privilege access, a review of its dependencies and prompts, and an evals gate.</dd>
+<dt>Laser</dt><dd class="lz">Governed source, Secrets</dd></dl></div>
+
+<p class="mute">Both decks, migration and scale, are coming to the game. See the <a href="/roadmap">roadmap</a>.</p>
+
 
 <h2>Watch</h2>
 <a class="vid" href="https://www.youtube.com/watch?v=8IwsoNrZW1U" target="_blank" rel="noopener"><b>Keynote: The Agentic Web</b><span>Sarah Drasner, Google · Agentic AI Foundation (AGNTCon + MCPCon 2026). How WebMCP lets sites offer tools to agents, and the layered security around it: navigation gating, agent profiles, spotlighting untrusted content, and hints like read-only, untrusted content and consequential.</span></a>
 <a class="vid" href="https://www.youtube.com/watch?v=fTWF6Z_CdyA" target="_blank" rel="noopener"><b>Meet the engineers behind the Python-to-Rust migration</b><span>Arvin Aminpour and Bharat Mediratta, Claude Platform at Anthropic (December 2026). How they steered Claude through a large Rust rewrite in place: giving it goals and ways to check its own work, the debate over scope, and hill-climbing on performance afterwards. Anthropic also wrote about the migration in "Migrating our Messages API to Rust".</span></a>
+<a class="vid" href="https://www.youtube.com/watch?v=H7RaHot-U7s" target="_blank" rel="noopener"><b>Running agents across Uber</b><span>Praveen Neppalli Naga with Boris Cherny (December 2026). How Uber reached 65,000 diffs a week with an AI reviewer on 90% of them: small experiments, top engineers coaching others, a context graph for agents, model routing and spend tiers, CI under agent volume, and Minion, the agent that reproduces and fixes bugs.</span></a>
 
 <h2>Where it goes next</h2>
 <p>Agents playing against people, agents playing against each other, and whole rooms playing as teams. The aim stays the same: make the invisible checks visible, so the people who build with agents can feel what keeps the vault shut. <a href="/roadmap">See the roadmap.</a></p>
