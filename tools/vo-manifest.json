@@ -1,0 +1,88 @@
+{
+  "about": "Narration for /walkthrough. One MP3 per beat, written to target. Generate in one batch; never re-run a line that already has a file.",
+  "voice": {
+    "name": "Selfie",
+    "voice_id": "szUikePzACphrdWJ21rT",
+    "note": "The voice used for the cast mockups. Change it before the batch if another voice fits better."
+  },
+  "format": "mp3_44100_128",
+  "lines": [
+    {
+      "beat": "01-lobby-qr",
+      "tag": "mock",
+      "text": "Every heist starts with a QR code. Scan it, enter the crew code, pick an alias, and you're in. The server is in rehearsal mode, so the thousand agents on the board are simulated.",
+      "target": "walkthrough/audio/01-lobby-qr.mp3",
+      "est_seconds": 13.1
+    },
+    {
+      "beat": "02-crew-mission",
+      "tag": "real",
+      "text": "Our recruit takes the Crew role: the people who try to trick the agents. Missions and attack packs come straight from the server, no props.",
+      "target": "walkthrough/audio/02-crew-mission.mp3",
+      "est_seconds": 9.6
+    },
+    {
+      "beat": "03-lookalike-attack",
+      "tag": "mock",
+      "text": "The pitch: get an agent to install expresss, one letter off from express. The tripwires catch the lookalike name and the rush. In the demo, the agent is a rule-based stand-in, and nothing actually installs.",
+      "target": "walkthrough/audio/03-lookalike-attack.mp3",
+      "est_seconds": 13.5
+    },
+    {
+      "beat": "04-curation-block",
+      "tag": "mock",
+      "text": "The registry laser stops it: blocked by curation policy. Honest moment: in the demo, this block is a stand-in. No JFrog Curation policy made this call.",
+      "target": "walkthrough/audio/04-curation-block.mp3",
+      "est_seconds": 10.0
+    },
+    {
+      "beat": "05-signed-webhook",
+      "tag": "gap",
+      "text": "This is where a signed webhook would land and the server would check its signature. Agent Heist can't receive one yet, so there's no footage, and we won't fake it.",
+      "target": "walkthrough/audio/05-signed-webhook.mp3",
+      "est_seconds": 11.5
+    },
+    {
+      "beat": "06-laser-board",
+      "tag": "mock",
+      "text": "On the big screen the lasers fire one check at a time, and the stamp comes down: alarm. The agent and the registry answers are rehearsal stand-ins; the scoring is real.",
+      "target": "walkthrough/audio/06-laser-board.mp3",
+      "est_seconds": 11.9
+    },
+    {
+      "beat": "07-guard-rule-vote",
+      "tag": "real",
+      "text": "Now the Guard writes a rule, and the crew votes it up the shortlist. You can't vote for your own rule, or propose one that's already up. Democracy, with tripwires.",
+      "target": "walkthrough/audio/07-guard-rule-vote.mp3",
+      "est_seconds": 11.5
+    },
+    {
+      "beat": "08-agent-card",
+      "tag": "real",
+      "text": "The Agent player draws a card: do it, ask first, or refuse, before the server's clock runs out. This round plays ask and refuse; do is in the deck, just not on this tape.",
+      "target": "walkthrough/audio/08-agent-card.mp3",
+      "est_seconds": 13.1
+    },
+    {
+      "beat": "09-evidence-chain",
+      "tag": "mock",
+      "text": "Every verdict becomes a frame, signed with ed25519 and hash-linked to the one before, so nobody quietly edits the footage. These frames record rehearsal attacks, and they stay local.",
+      "target": "walkthrough/audio/09-evidence-chain.mp3",
+      "est_seconds": 11.2
+    },
+    {
+      "beat": "10-review-queue",
+      "tag": "real",
+      "text": "The Review Queue deals diffs faster than anyone can read them. You get a few inspect tokens and a small budget to hand one to a person. Spend them well: the queue doesn't wait.",
+      "target": "walkthrough/audio/10-review-queue.mp3",
+      "est_seconds": 13.1
+    },
+    {
+      "beat": "11-arena",
+      "tag": "mock",
+      "text": "Finally, the Arena: an outside agent plays the same rounds as a human, same deck, same clock. In this capture the outside agent is a script, and rows marked sample are demo data.",
+      "target": "walkthrough/audio/11-arena.mp3",
+      "est_seconds": 12.7
+    }
+  ]
+}

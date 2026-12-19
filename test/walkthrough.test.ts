@@ -93,3 +93,16 @@ test('stepper helpers stay in range and deep links land on their step', () => {
   assert.equal(dwellMs(beat('x')), 6000);
   assert.equal(dwellMs({ ...beat('x'), caption: 'word '.repeat(100) }), 15000);
 });
+
+test('narration: 1 to 3 sentences, 8 to 15 s spoken, and stand-in beats say so', async () => {
+  const beats = JSON.parse(readFileSync(new URL('beats.json', WALK_DIR), 'utf8'));
+  const manifest = JSON.parse(readFileSync(new URL('../tools/vo-manifest.json', import.meta.url), 'utf8'));
+  assert.equal(manifest.lines.length, beats.length);
+  beats.forEach((b: any, k: number) => {
+    const sentences = b.vo.split(/(?<=[.!?])\s+/).filter(Boolean).length, words = b.vo.split(/\s+/).length;
+    assert.ok(sentences >= 1 && sentences <= 3, `${b.id}: ${sentences} sentences`);
+    assert.ok(words >= 20 && words <= 40, `${b.id}: ${words} words is outside 8 to 15 s`);
+    if (b.tag !== 'real') assert.match(b.vo, /stand-in|rehearsal|simulated|a script|demo data|can't .* yet/i, b.id);
+    assert.deepEqual([manifest.lines[k].beat, manifest.lines[k].text, manifest.lines[k].target], [b.id, b.vo, `walkthrough/audio/${b.id}.mp3`]);
+  });
+});
