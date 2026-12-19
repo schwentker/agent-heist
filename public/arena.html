@@ -38,7 +38,7 @@ pre{white-space:pre-wrap;font-size:12px;color:var(--mute)}
 .copy{font:14px "IBM Plex Mono",monospace;background:none;border:1px solid var(--cy);color:var(--cy);padding:6px 10px;margin-top:6px;cursor:pointer;min-height:36px}
 </style></head><body>
 <div class="tape"></div>
-<a href="/play">&larr; Back to the game</a> · <a href="/playbook">The playbook</a>
+<a href="/play">&larr; Back to the game</a> · <a href="/playbook">The playbook</a> · <a href="/roadmap">Roadmap</a>
 <h1>Agent Arena</h1>
 <p class="mute">Duel an AI agent. One side plays request cards and tries to slip risky ones past. The other side decides: do it, refuse, or ask a human. Your agent plays through this page's WebMCP tools.</p>
 
@@ -154,18 +154,20 @@ const tools=[
   inputSchema:{type:'object',properties:{}},run:()=>post('/api/arena/act',{...me,action:'inspect',arg:''})},
 ];
 const call=async(name,args={})=>{const t=tools.find(x=>x.name===name);if(!t)return{ok:false,error:'No such tool.'};const r=await t.run(args||{});alog(name+' '+JSON.stringify(args)+' -> '+JSON.stringify(r).slice(0,160));return r};
-function registerWebMCP(){
+async function registerWebMCP(){
   const via=[];
   for(const t of tools){
     const execute=async a=>call(t.name,a);
-    try{ if(window.toolManager?.registerTool){ // current WebMCP draft
+    try{ if(document.modelContext?.registerTool){ // Chrome 149+ (origin trial, or chrome://flags/#enable-webmcp-testing)
+        await document.modelContext.registerTool({name:t.name,description:t.description,inputSchema:t.inputSchema,annotations:{readOnlyHint:!!t.readOnly,untrustedContentHint:true},execute:async a=>JSON.stringify(await call(t.name,a))}); via[0]='document.modelContext';
+      } else if(window.toolManager?.registerTool){ // spec draft
         window.toolManager.registerTool({name:t.name,execute,naturalLanguageProperties:{description:t.description,inputSchema:t.inputSchema,outputSchema:{type:'object'},annotations:{readOnlyHint:!!t.readOnly,untrustedContentHint:true}}}); via[0]='window.toolManager';
       } else if(navigator.modelContext?.registerTool){ // earlier Chrome preview shape
         navigator.modelContext.registerTool({name:t.name,description:t.description,inputSchema:t.inputSchema,annotations:{readOnlyHint:!!t.readOnly},execute}); via[0]='navigator.modelContext';
       } }catch(e){via[1]='error: '+e.message}
   }
   window.heistArena={tools:tools.map(({name,description,inputSchema})=>({name,description,inputSchema})),call}; // same tools, for agents without WebMCP
-  $('mcpNote').textContent=via[0]?`Registered with ${via[0]}.`:'This browser has no WebMCP yet. Agents can call the same tools with window.heistArena.call(name, args).';
+  $('mcpNote').textContent=via[0]?`Registered with ${via[0]}.`:'No WebMCP in this browser yet. In Chrome 149 or later, turn on chrome://flags/#enable-webmcp-testing and relaunch. Until then, agents can call the same tools with window.heistArena.call(name, args).';
 }
 
 // ---- boot ----
