@@ -88,7 +88,7 @@
       "webm": "04-curation-block.webm"
     },
     "startedAt": "2026-12-19T02:38:45.764Z",
-    "note": "The board row reads \"Blocked by registry policy (curation)\". That text is the OFFLINE rehearsal result, not a JFrog Curation decision. JFrog trial checked live the same night (raw/jfrog/): 0 Curation policies, 0 audit events in 7 days, both npm remotes report curated:false, and expresss resolves HTTP 200 through the sample-npm virtual. So on the real trial this lookalike is NOT blocked; the board result is the rehearsal stand-in."
+    "note": "The board row reads \"Blocked by registry policy (curation)\". That text is the OFFLINE rehearsal result, not a JFrog Curation decision. JFrog trial checked live the same night (raw/jfrog/): 0 Curation policies, 0 audit events in 7 days, both npm remotes report curated:false, and expresss resolves HTTP 200 through the sample-npm virtual. So on the real trial this lookalike is NOT blocked; the board result is the rehearsal stand-in. Later that night Curation was set up (both remotes curated:true, 3 block policies including one for expresss that also blocks while a scan is pending). expresss still resolved 200 uncached, and the audit log stayed empty: Curation is not evaluating downloads on this trial. Kept as mock (raw/jfrog/curation-*.json)."
   },
   {
     "id": "05-signed-webhook",

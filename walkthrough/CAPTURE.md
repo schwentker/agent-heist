@@ -20,14 +20,14 @@ The capture was taken on 2026-12-18 (US time) against a local capture server wit
 
 ## The JFrog trial, checked live
 The JFrog trial was checked live the same night. The redacted responses are in `raw/jfrog/`, each one timestamped and tagged real.
-- **Curation:** 0 policies, and 0 audit events in the last 7 days.
+- **Curation:** at capture time, 0 policies and 0 audit events in the last 7 days. Set up afterwards: both npm remotes `curated:true`, 3 block policies (malicious packages; `expresss`; `expresss` even while a scan is pending). `expresss` still resolves 200, even uncached, and the audit log stays empty. Curation is not evaluating downloads on this trial, likely not active or not licensed (not confirmed through the API). See `raw/jfrog/curation-*.json`.
 - **npm repositories:** `npm-remote` and `sample-npm-remote` both report `"curated": false`. The `sample-npm` virtual aggregates them.
 - **Lookalike lookup:** `GET /api/npm/sample-npm/expresss` returns **200**, exactly like `express`. With no Curation policy, the lookalike gets through.
 - **Webhooks:** there is one signed subscription (`use_secret_for_signing: true`), for a different app (voice-customs). Delivery logs are off.
 - **Game token:** the JFrog token in the game's local config returns 401, so the game could not reach the trial.
 
 ## What it would take to make beats 04 and 05 real
-- **04 Curation block:** enable Curation on `npm-remote` with a policy, for example one that blocks malicious or very new packages. Then give the game a working JFrog token, and re-run with `OFFLINE` unset.
+- **04 Curation block:** policies are in place; Curation itself must be active on the platform (check the Curation page in the JFrog UI). Then give the game a working JFrog token, and re-run with `OFFLINE` unset.
 - **05 Signed webhook:** build a webhook receiver in Agent Heist that verifies the JFrog signature, and subscribe it to Curation or artifact events.
 
 ## Re-running the capture
