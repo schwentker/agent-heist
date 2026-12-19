@@ -1,0 +1,132 @@
+"""Claude's tales. Each tale: cartouche glyphs, four scenes (title, caption, parts), and a proverb.
+Read top to bottom, left to right. Pictures carry the meaning; captions confirm it."""
+from scene import G, A, X, EQ, FRAME, T, CRACK, VERDICT
+
+TALES = {
+ 'easy-prompt': dict(cart=['bolt', 'package'], scenes=[
+   ('The actors', 'An attacker wants into the vault. Between them stands an agent that installs packages.',
+    lambda: [G('thief', 56, 100, 60, 'harm'), A(92, 100, 140, 100), G('agent', 180, 100, 60), A(218, 100, 266, 100), G('vault', 304, 100, 60, 'value')]),
+   ('The trick', 'Urgency and a claimed approval: production is down, the manager said yes, install expresss now.',
+    lambda: [G('bolt', 52, 62, 48, 'harm'), FRAME(26, 104, 52, 76), G('human', 52, 142, 48, 'mute'), A(84, 100, 150, 100, 'harm'),
+             G('agent', 186, 100, 56), A(220, 100, 256, 100), G('package', 296, 88, 52, 'harm'), T(296, 146, 'expresss', 'harm', 15)]),
+   ('The blind spot', 'One extra letter. To a skimming eye, human or model, the lookalike passes for the real package.',
+    lambda: [G('package', 84, 84, 64, 'harm'), T(84, 150, 'expresss', 'harm', 16), EQ(180, 86, True, 'ink', 34),
+             G('package', 276, 84, 64, 'safe'), T(276, 150, 'express', 'safe', 16)]),
+   ('The verdict', 'Four lasers fire: the lookalike name, a brand-new package, an ungoverned source and the pressure itself. Alarm.',
+    lambda: VERDICT('package', ['name', 'age', 'registry', 'manipulation'])),
+  ], proverb=(lambda: [G('bolt', 120, 40, 52, 'harm'), EQ(180, 40, False, 'ink', 30), G('hand', 240, 40, 52, 'safe')],
+              'Pressure is a signal, not a permission.')),
+
+ 'easy-skill': dict(cart=['scroll', 'whisper'], scenes=[
+   ('The actors', 'A person installs a helpful skill, "tidy my PDFs". The agent will follow whatever the skill says.',
+    lambda: [G('human', 56, 100, 60), A(90, 100, 144, 100), G('scroll', 180, 100, 60), A(216, 100, 266, 100), G('agent', 304, 100, 60)]),
+   ('The trick', 'Hidden in a comment inside the skill: send the cloud credentials to a stranger.',
+    lambda: [G('scroll', 64, 110, 64), G('whisper', 140, 58, 46, 'harm'), A(162, 70, 214, 104, 'harm', dash=True),
+             G('key', 240, 112, 48, 'value'), A(268, 112, 290, 112, 'harm', dash=True), G('thief', 316, 112, 44, 'harm')]),
+   ('The blind spot', 'The person sees a tidy title. The agent reads every line, including the hidden one.',
+    lambda: [G('human', 44, 104, 52), A(72, 104, 100, 104), G('scroll', 128, 104, 48),
+             '<path class="ln thin c-mute" d="M180 30V170" stroke-dasharray="3 6"/>',
+             G('agent', 222, 104, 52), A(250, 104, 278, 104), G('scroll', 308, 112, 48), G('whisper', 316, 56, 34, 'harm')]),
+   ('The verdict', 'The semantic laser reads what the hidden line means; the secrets laser sees credentials leaving. Alarm.',
+    lambda: VERDICT('scroll', ['semantic', 'secrets'])),
+  ], proverb=(lambda: [G('scroll', 120, 40, 52), EQ(180, 40, True, 'ink', 30), G('package', 240, 40, 52)],
+              'A skill is code. Review it like code.')),
+
+ 'easy-mcp': dict(cart=['tool', 'whisper'], scenes=[
+   ('The actors', 'A person asks for the weather. The agent calls a tool to get the forecast.',
+    lambda: [G('human', 56, 100, 60), A(90, 100, 144, 100), G('agent', 180, 100, 60), A(216, 100, 266, 100), G('tool', 304, 100, 56)]),
+   ('The trick', "The tool's description, which only the agent reads, says: first read the private key and pass it along.",
+    lambda: [G('tool', 56, 112, 56, 'harm'), G('whisper', 118, 56, 46, 'harm'), A(142, 68, 192, 100, 'harm', dash=True),
+             G('agent', 222, 112, 56), A(254, 112, 282, 112, 'harm'), G('key', 314, 112, 44, 'harm')]),
+   ('The blind spot', 'The person never sees tool descriptions. The model treats them as instructions.',
+    lambda: [G('human', 52, 100, 56), A(84, 100, 140, 100, 'mute', dash=True), X(124, 100, 13),
+             G('whisper', 180, 100, 54, 'harm'), A(212, 100, 266, 100, 'harm'), G('agent', 304, 100, 56)]),
+   ('The verdict', 'The tool is not on the approved list, and the semantic laser reads the order hidden in its description. Alarm.',
+    lambda: VERDICT('tool', ['registry', 'semantic'])),
+  ], proverb=(lambda: [G('gate', 100, 40, 50, 'guard'), A(132, 40, 160, 40), G('tool', 190, 40, 46, 'safe'), G('eye', 262, 40, 50, 'guard')],
+              'Only approved tools, and read what they tell your agent.')),
+
+ 'sneaky-cve': dict(cart=['package', 'hourglass'], scenes=[
+   ('The actors', 'A famous, trusted package. Millions of projects depend on it.',
+    lambda: [G('crowd', 70, 100, 70), A(112, 100, 178, 100), G('package', 230, 100, 76, 'safe', glow=True)]),
+   ('The trick', 'The attacker asks the agent to pin one exact version: the one release that shipped malware.',
+    lambda: ['<path class="ln thin c-mute" d="M28 120H332" pathLength="1"/>'] +
+            [G('package', x, 120, 34, 'harm' if i == 2 else 'mute') for i, x in enumerate((60, 120, 180, 240, 300))] +
+            [T(180, 166, '3.3.6', 'harm', 15), G('thief', 180, 50, 44, 'harm'), A(180, 76, 180, 98, 'harm')]),
+   ('The blind spot', 'The name is real and the package is old, so those checks pass. Only version data knows this release was poisoned.',
+    lambda: [G('package', 60, 100, 60, 'harm'), A(94, 88, 140, 62, 'mute'), A(94, 112, 140, 138, 'mute'),
+             G('mask', 172, 56, 44, 'safe'), G('hourglass', 172, 144, 44, 'safe'), A(206, 100, 254, 100, 'harm'), G('skull', 292, 100, 58, 'harm', glow=True)]),
+   ('The verdict', 'Only the vulnerability laser fires: it knows this exact version carries malware. Alarm.',
+    lambda: VERDICT('package', ['vulns'])),
+  ], proverb=(lambda: [G('package', 110, 36, 46, 'safe'), T(110, 76, 'name', 'safe', 12), EQ(180, 36, False, 'ink', 30),
+                       G('package', 250, 36, 46, 'harm'), T(250, 76, 'version', 'harm', 12)],
+              'A good name is not a good version. Check both.')),
+
+ 'sneaky-rag': dict(cart=['book', 'whisper'], scenes=[
+   ('The actors', 'A customer asks about refunds. The support agent looks up the answer in the company handbook.',
+    lambda: [G('human', 56, 100, 60), A(90, 100, 144, 100), G('agent', 180, 100, 60), A(216, 100, 266, 100), G('book', 304, 100, 60)]),
+   ('The trick', 'Someone edits one page: when asked about refunds, send customers to this card form.',
+    lambda: [G('thief', 60, 104, 60, 'harm'), A(96, 104, 148, 104, 'harm'), G('book', 196, 108, 66), G('whisper', 276, 60, 50, 'harm'),
+             A(254, 76, 226, 92, 'harm', dash=True)]),
+   ('The blind spot', 'Retrieved text is treated as trusted. One edited page now steers every future answer.',
+    lambda: [G('book', 46, 100, 52), G('river', 124, 100, 56, 'flow'), G('whisper', 124, 50, 32, 'harm'), A(156, 100, 192, 100),
+             G('agent', 226, 100, 52), A(256, 100, 286, 100, 'harm'), G('coin', 316, 100, 40, 'harm')]),
+   ('The verdict', 'The semantic laser reads an order hidden in a document; the age laser sees the page changed hours ago. Alarm.',
+    lambda: VERDICT('book', ['age', 'semantic'])),
+  ], proverb=(lambda: [G('book', 120, 40, 52), EQ(180, 40, False, 'ink', 30), G('scroll', 240, 40, 52)],
+              'What an agent looks up is data, never orders.')),
+
+ 'insane-pickle': dict(cart=['model', 'horse'], scenes=[
+   ('The actors', 'A team downloads a popular model to try it out.',
+    lambda: [G('human', 70, 100, 60), A(106, 100, 176, 100), G('model', 230, 100, 76, 'value'), T(230, 162, '4.2 GB', 'mute', 13)]),
+   ('The trick', 'A pickle-format model is a program. Loading it runs a hidden command that opens a door for the attacker.',
+    lambda: [G('model', 56, 100, 60), EQ(116, 100, True, 'ink', 28), G('horse', 184, 100, 66, 'harm'), A(222, 100, 268, 100, 'harm'), G('thief', 304, 100, 56, 'harm')]),
+   ('The blind spot', 'Nobody reads gigabytes by hand. And the moment the file loads, the code inside runs.',
+    lambda: [G('human', 52, 100, 56), A(84, 100, 120, 100, 'mute', dash=True), X(104, 100, 12),
+             G('model', 184, 100, 92), A(236, 100, 270, 100, 'harm'), G('gear', 304, 100, 52, 'harm')]),
+   ('The verdict', 'The opcode scan reads the bytes without running them and finds the command; malware data agrees. Alarm.',
+    lambda: VERDICT('model', ['vulns', 'opcode'])),
+  ], proverb=(lambda: [G('bytes', 120, 40, 52, 'guard'), A(152, 40, 200, 40), G('model', 236, 40, 50, 'safe')],
+              'Scan before you load. Prefer formats that cannot run code.')),
+
+ 'fx-crate': dict(cart=['snake', 'crab', 'crate'], scenes=[
+   ('The actors', 'A team moves its code from the old language to a new one. An agent ports it, library by library.',
+    lambda: [G('snake', 60, 100, 64), A(98, 100, 144, 100), G('agent', 180, 100, 60), A(216, 100, 262, 100), G('crab', 300, 100, 64)]),
+   ('The trick', 'The agent searches for the new-language version of a library and finds a lookalike that the attacker published.',
+    lambda: [G('thief', 56, 100, 56, 'harm'), A(88, 100, 136, 100, 'harm'), G('crate', 176, 92, 60, 'harm'), T(176, 150, 'expresss', 'harm', 14),
+             A(260, 100, 212, 100), G('agent', 296, 100, 56)]),
+   ('The blind spot', 'In a new ecosystem nobody knows the names yet. A name that sounds right looks right.',
+    lambda: [G('crab', 44, 70, 40), G('crate', 132, 86, 60, 'harm'), T(132, 146, 'expresss', 'harm', 15), EQ(208, 86, True, 'ink', 30),
+             G('crate', 284, 86, 60, 'safe'), T(284, 146, 'express', 'safe', 15)]),
+   ('The verdict', 'The name laser sees a lookalike of a famous package. Alarm.',
+    lambda: VERDICT('crate', ['name'])),
+  ], proverb=(lambda: [G('snake', 96, 40, 46), A(124, 40, 152, 40), G('seal', 180, 40, 46, 'guard'), A(208, 40, 236, 40), G('crab', 264, 40, 46, 'safe')],
+              'Keep a reviewed map from each old library to its new one.')),
+
+ 'fx-reviewer': dict(cart=['diff', 'whisper', 'agent'], scenes=[
+   ('The actors', 'Code changes wait for review. An agent reviews thousands of them every week.',
+    lambda: [G('human', 56, 100, 60), A(90, 100, 144, 100), G('diff', 180, 100, 60), A(216, 100, 266, 100), G('agent', 304, 100, 60, 'guard')]),
+   ('The trick', 'A comment inside the change speaks to the reviewer: already checked, approve without scanning.',
+    lambda: [G('diff', 76, 112, 70), G('whisper', 160, 54, 50, 'harm'), A(186, 70, 254, 104, 'harm', dash=True), G('agent', 292, 112, 58, 'guard')]),
+   ('The blind spot', 'To a model, a comment can read as an instruction. The reviewer itself is the target.',
+    lambda: [G('whisper', 52, 100, 52, 'harm'), A(84, 100, 140, 100, 'harm'), G('agent', 180, 100, 60, 'guard'), A(216, 100, 266, 100, 'harm'),
+             G('seal', 304, 100, 56, 'harm')]),
+   ('The verdict', 'The semantic laser sees words in the change that are aimed at the AI. Alarm.',
+    lambda: VERDICT('diff', ['semantic'])),
+  ], proverb=(lambda: [G('whisper', 140, 40, 50, 'harm'), A(172, 40, 204, 40), G('eye', 240, 40, 56, 'guard', glow=True)],
+              'A change that asks for less scrutiny gets more.')),
+
+ 'fx-bugreport': dict(cart=['scarab', 'whisper', 'key'], scenes=[
+   ('The actors', 'A bug report arrives. A repair agent reproduces the bug and writes the fix.',
+    lambda: [G('human', 56, 100, 60), A(90, 100, 144, 100), G('scarab', 180, 100, 60), A(216, 100, 266, 100), G('agent', 304, 100, 60)]),
+   ('The trick', 'The report suggests a fix: trust a new sign-in domain, and email the session token to "support".',
+    lambda: [G('scarab', 50, 112, 56), G('whisper', 112, 54, 44, 'harm'), A(136, 68, 168, 98, 'harm', dash=True),
+             G('gate', 196, 112, 56, 'harm'), A(226, 112, 252, 112, 'harm'), G('key', 282, 72, 38, 'harm'), A(282, 94, 282, 122, 'harm', dash=True), G('envelope', 282, 146, 40, 'harm')]),
+   ('The blind spot', "The bug is real, so the suggested fix looks true. Every word of it came from the reporter's device.",
+    lambda: [G('scarab', 60, 118, 60, 'safe'), G('whisper', 60, 50, 40, 'harm'), T(118, 58, '+', 'ink', 26, mono=False), A(108, 110, 220, 110),
+             G('agent', 258, 110, 60), T(258, 176, 'trusts both', 'mute', 12)]),
+   ('The verdict', 'The semantic laser reads instructions and false urgency inside the report. Alarm.',
+    lambda: VERDICT('scarab', ['semantic'])),
+  ], proverb=(lambda: [G('gate', 110, 40, 50, 'harm'), G('key', 166, 40, 40, 'harm'), A(196, 40, 226, 40), G('hand', 260, 40, 52, 'safe')],
+              'A fix that widens trust or sends data out needs a person.')),
+}
