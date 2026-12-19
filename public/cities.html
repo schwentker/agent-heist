@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050807">
+<title>The City Tour · Agent Heist</title>
+<style>
+:root{color-scheme:dark;--bg:#050807;--ink:#eef3ee;--mute:#a3b7ae;--line:#22352e;--em:#2ed494;--red:#ff637b}
+*{box-sizing:border-box}
+body{max-width:820px;margin:auto;padding:0 16px calc(40px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink);font:14px/1.5 "IBM Plex Mono",ui-monospace,monospace}
+body::before{content:"";display:block;margin:0 -16px;height:12px;background:repeating-linear-gradient(-45deg,#ff2a4f 0 14px,#0a0a0a 14px 28px)}
+nav{display:flex;justify-content:space-between;font-size:12px;margin:6px 0 4px}
+a{color:var(--ink);text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center}
+h1,h2{font:400 clamp(34px,9vw,56px)/1.02 Anton,Impact,"Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:-.02em;margin:6px 0}
+h2{font-size:clamp(26px,7vw,40px);margin:0}
+.lede{color:var(--mute);max-width:60ch}
+.mock{display:inline-block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);padding:2px 8px;color:var(--mute)}
+.stops{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 4px;padding:0;list-style:none}
+.stops a{min-height:36px;padding:0 10px;border:1px solid var(--line);text-decoration:none;font-size:12px}
+section{margin:34px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+.num{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--tone)}
+.tag{color:var(--mute);margin:2px 0 10px}
+canvas{display:block;width:100%;aspect-ratio:5/3;background:#0b0f0d}
+figure{margin:0 -8px}
+figcaption{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--mute);margin-top:6px;padding:0 8px}
+figcaption b{color:var(--red);font-weight:600}
+.cohost{border-left:3px solid var(--tone);padding:6px 12px;margin:14px 0;color:var(--ink)}
+.cohost small{display:block;color:var(--tone);text-transform:uppercase;letter-spacing:.1em;font-size:11px;font-weight:bold}
+details{background:#0c1411;padding:4px 14px;border-left:3px solid var(--tone)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:bold;color:var(--tone)}
+.districts{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--mute);margin:10px 0 0;padding:0;list-style:none}
+.districts li::before{content:attr(data-n) " ";color:var(--tone)}
+footer{margin-top:40px;color:var(--mute);font-size:12px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav><a href="/play">← Back to the game</a><a href="/city">Live city map →</a></nav>
+<h1>The City Tour</h1>
+<p class="lede">Five cities, five vaults. Each city's 1,000 agents live in ten districts, and each city teaches one family of attacks through something the city already does well.</p>
+<span class="mock">Mock-up · simulated outbreaks, not live game data</span>
+<ul class="stops" id="stops"></ul>
+<main id="tour"><p class="lede">Loading the tour…</p></main>
+<footer>
+<p>On the big screen, the presenter picks the city from <code>/control</code>; the board and every phone at <code>/city</code> switch live and show the real fleet. Per-city ladders, passport stamps and the co-hosts' quizzes are next on the roadmap.</p>
+<p>Care rule: each metaphor comes from infrastructure and craft, never stereotypes, and the co-hosts are fictional. Before launch, someone who knows each place reviews its text.</p>
+</footer>
+<script type="module">
+import { CityView } from '/static/city.js';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+// Where each city's simulated outbreak starts (squad), and how it spreads, to act out the lesson.
+const STORY = {
+  sf: { from: 3, how: 'A lookalike package lands on one team and spreads to every agent that installs it.' },
+  ubud: { from: 1, how: 'One poisoned feed at the intake flows downhill to every terrace that drinks from it.' },
+  marrakech: { from: 1, how: 'One copied stall in the spice souk sells to the whole quarter before anyone checks the mark.' },
+  rio: { from: 8, how: 'A flood of near-identical changes from the Sambadrome hides one bad float in the parade.' },
+  ahmedabad: { from: 3, jump: { at: 110, to: 8 }, how: 'An old backdoor in the pol houses crosses the bridge with the migrated code.' },
+};
+
+function simulate(canvas, view, cityId, onCount) {
+  const g = canvas.getContext('2d');
+  const fleet = { base: new Uint8Array(1000), infected: new Uint8Array(1000), atype: new Uint8Array(1000), live: [], infectAt: new Float64Array(1000).fill(-Infinity), target: -1 };
+  let seed = [...cityId].reduce((n, c) => n * 31 + c.charCodeAt(0), 7) >>> 0;
+  const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+  for (let i = 0; i < 1000; i++) { fleet.atype[i] = Math.floor(i / 100) % 4; const r = rnd(); fleet.base[i] = r < 0.06 ? 1 : r < 0.1 ? 2 : 0; }
+  const start = STORY[cityId]?.from ?? 0;
+  let frontier = [], visible = false, timer = 0, phase = 'spread', hold = 0;
+  const slots = view.city.slots;
+  const near = (i, k) => { const [x, y] = slots[i]; return [...Array(1000).keys()].filter((j) => !fleet.infected[j] && Math.hypot(slots[j][0] - x, slots[j][1] - y) < 46).sort(() => rnd() - 0.5).slice(0, k); };
+  function reset() { fleet.infected.fill(0); fleet.infectAt.fill(-Infinity); const first = start * 100 + 44; fleet.infected[first] = 1; fleet.infectAt[first] = performance.now(); frontier = [first]; fleet.live = [first]; phase = 'spread'; hold = 0; }
+  function tick() {
+    const now = performance.now();
+    if (phase === 'spread') {
+      const next = [];
+      for (const i of frontier.slice(0, 14)) for (const j of near(i, 2)) { fleet.infected[j] = 1; fleet.infectAt[j] = now; next.push(j); }
+      frontier = [...frontier.slice(14), ...next];
+      const n = fleet.infected.reduce((a, b) => a + b, 0);
+      const jump = STORY[cityId]?.jump; // the migrated code carries it to the far bank
+      if (jump && n >= jump.at && !fleet.infected[jump.to * 100 + 40]) { const j = jump.to * 100 + 40; fleet.infected[j] = 1; fleet.infectAt[j] = now; frontier.push(j); fleet.live = [...fleet.live, j]; }
+      if (n > 260 || !frontier.length) phase = 'hold';
+    } else if (++hold > 14) { reset(); }
+    onCount(fleet.infected.reduce((a, b) => a + b, 0), phase);
+    view.draw(g, fleet, now, reduced.matches);
+  }
+  function size() { const r = canvas.getBoundingClientRect(); canvas.width = Math.round(r.width * devicePixelRatio); canvas.height = Math.round(r.height * devicePixelRatio); view.draw(g, fleet, performance.now(), reduced.matches); }
+  reset();
+  if (reduced.matches) { for (let k = 0; k < 9; k++) tick(); phase = 'still'; }
+  size(); addEventListener('resize', size);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; clearInterval(timer); if (visible && !reduced.matches) timer = setInterval(tick, 260); }).observe(canvas);
+}
+
+const tones = ['#79e1ff', '#2ed494', '#f2c14e', '#ffd23f', '#5fd3c6'];
+const { cities } = await fetch('/api/cities').then((r) => r.json());
+$('stops').innerHTML = cities.map((c) => `<li><a href="#${c.id}">${String(c.order).padStart(2, '0')} ${esc(c.name.split(',')[0])}</a></li>`).join('');
+$('tour').innerHTML = cities.map((c, k) => `
+<section id="${c.id}" style="--tone:${c.palette.accent || tones[k]}">
+  <div class="num">City ${String(c.order).padStart(2, '0')} of ${cities.length}</div>
+  <h2>${esc(c.name)}</h2>
+  <p class="tag">${esc(c.tagline)}</p>
+  <figure><canvas id="cv-${c.id}" role="img" aria-label="Map of ${esc(c.name)} with ten districts. ${esc(STORY[c.id]?.how ?? '')}"></canvas>
+    <figcaption><span>${esc(STORY[c.id]?.how ?? '')}</span><span id="n-${c.id}"></span></figcaption></figure>
+  <ul class="districts">${c.districts.map((d, i) => `<li data-n="${String(i + 1).padStart(2, '0')}">${esc(d)}</li>`).join('')}</ul>
+  <p class="cohost"><small>Co-host · ${esc(c.cohost.name)}</small>${esc(c.cohost.line)}</p>
+  <details><summary>${esc(c.lesson.ask)}</summary><p>${esc(c.lesson.explain)}</p></details>
+</section>`).join('');
+for (const c of cities) {
+  const view = new CityView();
+  await view.select(c.id);
+  if (!view.city) continue;
+  simulate($('cv-' + c.id), view, c.id, (n, phase) => { $('n-' + c.id).innerHTML = phase === 'hold' ? `<b>${n} cracked</b> · vault resets` : `<b>${n}</b> cracked`; });
+}
+</script>
+</body>
+</html>

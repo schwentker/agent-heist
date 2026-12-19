@@ -18,6 +18,7 @@ import { missionAttack, missionFloor, publicMissions, resetMissions, startMissio
 import { agentBoard, answer as agentAnswer, credit as guardCredit, guardBoard, nextCard, propose, proposal, resetRoles, shortlist, startRound, vote } from './roles.js';
 import { fleet } from './fleet/fleet.js';
 import { getPolicy, resetPolicy, toRego } from './policy.js';
+import { CITIES, city, publicCity } from './cities.js';
 import { oz, ozLine, sfx, speak } from './voice.js';
 import { gb, hfFacts, INGEST_SET, vetRepo } from './checks/hf.js';
 import { record } from './evidence.js';
@@ -61,8 +62,9 @@ async function file(res: ServerResponse, name: string) {
 }
 
 let ozAudio: 'clip' | 'captions' = 'captions';
+let cityMap: string | null = null; // the presenter's current city map, or null for the classic grid
 const state = () => ({
-  ozAudio,
+  ozAudio, map: cityMap,
   leaderboard: leaderboard(), defenceStops, heat: heatBoard(), guard: { shortlist: shortlist(), board: guardBoard() }, agentBoard: agentBoard(), queue: queue.length, busy: isBusy(), fleet: fleet.snapshot(),
   chain: chain.slice(-12).map((l) => ({ seq: l.seq, hash: l.hash, prevHash: l.prevHash, summary: l.summary, stamp: l.stamp, uploaded: l.uploaded, pq: l.pq })),
   policy: { version: getPolicy().version, pq: getPolicy().pqSignatures, text: getPolicy().text, rego: toRego(getPolicy()), mcpAllowlist: getPolicy().mcpAllowlist },
@@ -101,7 +103,7 @@ async function liquidIngest(ids: string[]) {
   return out;
 }
 
-const ROUTES: Record<string, string> = { '/': 'board.html', '/board': 'board.html', '/play': 'play.html', '/arena': 'arena.html', '/roadmap': 'roadmap.html', '/story': 'story.html', '/queue': 'queue.html', '/p': 'play.html', '/control': 'control.html', '/evidence': 'evidence.html', '/map': 'map.html', '/learn': 'learn.html', '/foley': 'foley.html', '/playbook': 'playbook.html', '/factory': 'factory.html' };
+const ROUTES: Record<string, string> = { '/': 'board.html', '/board': 'board.html', '/play': 'play.html', '/arena': 'arena.html', '/roadmap': 'roadmap.html', '/story': 'story.html', '/queue': 'queue.html', '/p': 'play.html', '/control': 'control.html', '/city': 'city.html', '/cities': 'cities.html', '/evidence': 'evidence.html', '/map': 'map.html', '/learn': 'learn.html', '/foley': 'foley.html', '/playbook': 'playbook.html', '/factory': 'factory.html' };
 
 createServer(async (req, res) => {
   const u = new URL(req.url ?? '/', 'http://x');
@@ -121,6 +123,8 @@ createServer(async (req, res) => {
     }
     if (req.method === 'GET' && p === '/api/presenter') return json(res, 200, { presenter: admin(u, req) });
     if (req.method === 'GET' && p === '/api/state') return json(res, 200, state());
+    if (req.method === 'GET' && p === '/api/cities') return json(res, 200, { map: cityMap, cities: CITIES.map((c) => { const { map: _m, slots: _s, ...rest } = publicCity(c.id)!; return { ...rest, districts: c.map.districts.map((d) => d.name) }; }) });
+    if (req.method === 'GET' && p.startsWith('/api/cities/')) { const c = publicCity(decodeURIComponent(p.slice(12))); return c ? json(res, 200, c) : json(res, 404, { error: 'No such city.' }); }
     if (req.method === 'GET' && p === '/api/events') {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
       const send = (e: unknown) => res.write(`data: ${JSON.stringify(e)}\n\n`);
@@ -316,6 +320,11 @@ createServer(async (req, res) => {
         return json(res, 200, { ok: true });
       }
       if (cmd === 'fx') { emit({ type: 'fx', fx: String(b.fx ?? u.searchParams.get('fx') ?? '') }); return json(res, 200, { ok: true }); }
+      if (cmd === 'map') { // pick the city the big screen and phones draw; '' or 'grid' goes back to the classic grid
+        const id = String(b.city ?? u.searchParams.get('city') ?? '');
+        if (id && id !== 'grid' && !city(id)) return json(res, 400, { error: 'No such city.' });
+        cityMap = id && id !== 'grid' ? id : null; emit({ type: 'state', ...state() }); return json(res, 200, { map: cityMap });
+      }
       if (cmd === 'oz') { oz(String(b.kind ?? 'WELCOME')); return json(res, 200, { ok: true }); }
       return json(res, 404, { error: 'unknown command' });
     }
