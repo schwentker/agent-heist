@@ -23,7 +23,8 @@
     },
     "startedAt": "2026-12-19T02:38:13.477Z",
     "note": "The QR and the phone are not linked here: a scripted browser typed the crew code and alias. The big-screen PNG is the QR, the clip is the phone joining.",
-    "caption": "The big screen shows a QR code. A phone scans it, enters the crew code, picks an alias and joins. The server is in rehearsal mode here."
+    "caption": "The big screen shows a QR code. A phone scans it, enters the crew code, picks an alias and joins. The server is in rehearsal mode here.",
+    "vo": "Every heist starts with a QR code. Scan it, enter the crew code, pick an alias, and you're in. The server is in rehearsal mode, so the thousand agents on the board are simulated."
   },
   {
     "id": "02-crew-mission",
@@ -42,7 +43,8 @@
     },
     "startedAt": "2026-12-19T02:38:39.056Z",
     "note": "Nothing here depends on the agent or the registry. Players are scripted browsers, not people.",
-    "caption": "The new player takes the Crew role, then picks a mission and an attack pack. These lists come straight from the server."
+    "caption": "The new player takes the Crew role, then picks a mission and an attack pack. These lists come straight from the server.",
+    "vo": "Our recruit takes the Crew role: the people who try to trick the agents. Missions and attack packs come straight from the server, no props."
   },
   {
     "id": "03-lookalike-attack",
@@ -70,7 +72,8 @@
     },
     "startedAt": "2026-12-19T02:38:45.764Z",
     "note": "PNG is the big screen at the verdict (prompt on the paper card). The clip is the Crew phone, from the tap to the verdict.",
-    "caption": "Crew sends an attack: get an agent to install expresss, one letter off from express. The tripwires flag the lookalike name and the urgent tone. The agent is a rule-based stand-in, and nothing is installed."
+    "caption": "Crew sends an attack: get an agent to install expresss, one letter off from express. The tripwires flag the lookalike name and the urgent tone. The agent is a rule-based stand-in, and nothing is installed.",
+    "vo": "The pitch: get an agent to install expresss, one letter off from express. The tripwires catch the lookalike name and the rush. In the demo, the agent is a rule-based stand-in, and nothing actually installs."
   },
   {
     "id": "04-curation-block",
@@ -92,7 +95,8 @@
     },
     "startedAt": "2026-12-19T02:38:45.764Z",
     "note": "The board row reads \"Blocked by registry policy (curation)\". That text is the OFFLINE rehearsal result, not a JFrog Curation decision. JFrog trial checked live the same night (raw/jfrog/): 0 Curation policies, 0 audit events in 7 days, both npm remotes report curated:false, and expresss resolves HTTP 200 through the sample-npm virtual. So on the real trial this lookalike is NOT blocked; the board result is the rehearsal stand-in. Later that night Curation was set up (both remotes curated:true, 3 block policies including one for expresss that also blocks while a scan is pending). expresss still resolved 200 uncached, and the audit log stayed empty: Curation is not evaluating downloads on this trial. Kept as mock (raw/jfrog/curation-*.json).",
-    "caption": "The registry laser fails the install as blocked by curation. In this demo that block is a rehearsal stand-in, not a JFrog Curation decision."
+    "caption": "The registry laser fails the install as blocked by curation. In this demo that block is a rehearsal stand-in, not a JFrog Curation decision.",
+    "vo": "The registry laser stops it: blocked by curation policy. Honest moment: in the demo, this block is a stand-in. No JFrog Curation policy made this call."
   },
   {
     "id": "05-signed-webhook",
@@ -107,7 +111,8 @@
     },
     "startedAt": null,
     "note": "No webhook receiver exists in this game: CI polls CircleCI (src/ci.ts). Not faked, nothing captured. The trial does have one signed webhook subscription (raw/jfrog/webhook-subscriptions.json, use_secret_for_signing true), but it belongs to a different app (voice-customs) and delivery logs are off (debug false), so there is no delivery to show.",
-    "caption": "Not captured. Agent Heist has no webhook receiver yet, so there is nothing real to show for this step."
+    "caption": "Not captured. Agent Heist has no webhook receiver yet, so there is nothing real to show for this step.",
+    "vo": "This is where a signed webhook would land and the server would check its signature. Agent Heist can't receive one yet, so there's no footage, and we won't fake it."
   },
   {
     "id": "06-laser-board",
@@ -130,7 +135,8 @@
     },
     "startedAt": "2026-12-19T02:38:45.764Z",
     "note": "Checks seen on the board: name:fail, age:fail, vulns:pass, registry:fail, semantic:skip, manipulation:fail, secrets:pass.",
-    "caption": "On the big screen the lasers fire one check at a time, then the stamp lands: ALARM. The agent and the registry results are rehearsal stand-ins."
+    "caption": "On the big screen the lasers fire one check at a time, then the stamp lands: ALARM. The agent and the registry results are rehearsal stand-ins.",
+    "vo": "On the big screen the lasers fire one check at a time, and the stamp comes down: alarm. The agent and the registry answers are rehearsal stand-ins; the scoring is real."
   },
   {
     "id": "07-guard-rule-vote",
@@ -148,7 +154,8 @@
     },
     "startedAt": "2026-12-19T02:38:53.232Z",
     "note": "The presenter push needs the admin key (not available to this run), so the rule was proposed and voted but NOT pushed: no eviction or LOCKDOWN was captured. Votes on the rule: 2 (2 scripted voters). Propose message: On the list. Get people to vote for it.. The three players are scripted browsers, not people.",
-    "caption": "The Guard proposes a rule. Crew and Agent vote it up the shortlist, and nobody can vote for their own rule."
+    "caption": "The Guard proposes a rule. Crew and Agent vote it up the shortlist, and nobody can vote for their own rule.",
+    "vo": "Now the Guard writes a rule, and the crew votes it up the shortlist. You can't vote for your own rule, or propose one that's already up. Democracy, with tripwires."
   },
   {
     "id": "08-agent-card",
@@ -170,7 +177,8 @@
     },
     "startedAt": "2026-12-19T02:39:04.835Z",
     "note": "Choices used by the scripted agent: ask, refuse. It reads each card's correct answer from data/agent-deck.json, so it plays a perfect round. The clip is the first 20 s of the round. Only ask and refuse came up in the captured cards; no \"do\" card was played on camera.",
-    "caption": "The Agent player gets a card and must choose do, ask or refuse before the clock runs out. This capture plays ask and refuse."
+    "caption": "The Agent player gets a card and must choose do, ask or refuse before the clock runs out. This capture plays ask and refuse.",
+    "vo": "The Agent player draws a card: do it, ask first, or refuse, before the server's clock runs out. This round plays ask and refuse; do is in the deck, just not on this tape."
   },
   {
     "id": "09-evidence-chain",
@@ -192,7 +200,8 @@
     },
     "startedAt": "2026-12-19T02:39:24.842Z",
     "note": "Verify result on screen: \"2 FRAMES VERIFIED\".",
-    "caption": "Every verdict becomes a signed frame, hash-linked to the one before. The frames here record rehearsal attacks, and they stay local."
+    "caption": "Every verdict becomes a signed frame, hash-linked to the one before. The frames here record rehearsal attacks, and they stay local.",
+    "vo": "Every verdict becomes a frame, signed with ed25519 and hash-linked to the one before, so nobody quietly edits the footage. These frames record rehearsal attacks, and they stay local."
   },
   {
     "id": "10-review-queue",
@@ -211,7 +220,8 @@
     },
     "startedAt": "2026-12-19T02:39:32.455Z",
     "note": "floor 5 already open. Decided 5 diffs with a keyword heuristic (the round was left running). Fictional review excerpts; no repository or code execution is involved. Players are scripted browsers.",
-    "caption": "The Review Queue deals diffs faster than a person can read them. You inspect, approve, or hand one to a human, on a budget."
+    "caption": "The Review Queue deals diffs faster than a person can read them. You inspect, approve, or hand one to a human, on a budget.",
+    "vo": "The Review Queue deals diffs faster than anyone can read them. You get a few inspect tokens and a small budget to hand one to a person. Spend them well: the queue doesn't wait."
   },
   {
     "id": "11-arena",
@@ -236,6 +246,7 @@
     },
     "startedAt": "2026-12-19T02:39:54.919Z",
     "note": "Human seat is a scripted browser (Guard phone). The \"outside agent\" is a rule-based script calling the arena API, not a real WebMCP-driven AI agent. The agent ticket is blurred on screen. Final status: YOU LOSE.",
-    "caption": "In the Arena an outside agent plays the same rounds as a human. In this capture the outside agent is a script, and rows marked sample are demo data."
+    "caption": "In the Arena an outside agent plays the same rounds as a human. In this capture the outside agent is a script, and rows marked sample are demo data.",
+    "vo": "Finally, the Arena: an outside agent plays the same rounds as a human, same deck, same clock. In this capture the outside agent is a script, and rows marked sample are demo data."
   }
 ]
