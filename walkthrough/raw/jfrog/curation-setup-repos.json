@@ -1,0 +1,22 @@
+{
+  "captured_at": "2026-12-19T03:07:13Z",
+  "source": "JFrog trial platform (live)",
+  "request": "POST /artifactory/api/repositories/{npm-remote,sample-npm-remote} {\"curated\":true}, then GET",
+  "via": "JFrog CLI (jf api)",
+  "tag": "real",
+  "redactions": "trial hostname, emails",
+  "response": [
+    {
+      "key": "npm-remote",
+      "rclass": "remote",
+      "packageType": "npm",
+      "curated": true
+    },
+    {
+      "key": "sample-npm-remote",
+      "rclass": "remote",
+      "packageType": "npm",
+      "curated": true
+    }
+  ]
+}

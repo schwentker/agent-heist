@@ -1,0 +1,23 @@
+{
+  "captured_at": "2026-12-19T02:29:59Z",
+  "source": "JFrog trial platform (live)",
+  "request": "GET /xray/api/v1/curation/audit/packages?limit=100 (default window: last 7 days)",
+  "via": "JFrog CLI (jf xr curl)",
+  "tag": "real",
+  "redactions": "trial hostname, emails, webhook endpoint, any secret-named field and long opaque values",
+  "response": {
+    "data": null,
+    "meta": {
+      "result_count": 0,
+      "next_offset": null,
+      "order_by": "id",
+      "direction": "desc",
+      "num_of_rows": 100,
+      "offset": 0,
+      "include_total": false,
+      "include_explanation_and_recommendation": false,
+      "created_at_start": "2026-12-12T02:30:38Z",
+      "created_at_end": "2026-12-19T02:30:38Z"
+    }
+  }
+}

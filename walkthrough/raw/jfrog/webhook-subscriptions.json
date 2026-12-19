@@ -1,0 +1,41 @@
+{
+  "captured_at": "2026-12-19T02:29:59Z",
+  "source": "JFrog trial platform (live)",
+  "request": "GET /event/api/v1/subscriptions",
+  "via": "JFrog MCP (event_subscriptions_list)",
+  "tag": "real",
+  "redactions": "trial hostname, emails, webhook endpoint, any secret-named field and long opaque values",
+  "response": [
+    {
+      "key": "voice-customs",
+      "enabled": true,
+      "event_filter": {
+        "domain": "artifact",
+        "event_types": [
+          "deployed"
+        ],
+        "criteria": {
+          "anyFederated": false,
+          "anyLocal": false,
+          "anyRemote": false,
+          "excludePatterns": [],
+          "includePatterns": [],
+          "repoKeys": [
+            "voice-decisions"
+          ]
+        }
+      },
+      "handlers": [
+        {
+          "handler_type": "webhook",
+          "url": "<webhook-endpoint>",
+          "secret": "",
+          "secret_configured": true,
+          "use_secret_for_signing": true
+        }
+      ],
+      "debug": false,
+      "scope": "local"
+    }
+  ]
+}

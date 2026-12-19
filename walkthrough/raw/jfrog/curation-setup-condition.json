@@ -1,0 +1,41 @@
+{
+  "captured_at": "2026-12-19T03:07:13Z",
+  "source": "JFrog trial platform (live)",
+  "request": "POST /xray/api/v1/curation/conditions (SpecificVersions: npm expresss >= 0.0.0)",
+  "via": "JFrog CLI (jf api)",
+  "tag": "real",
+  "redactions": "trial hostname, emails",
+  "response": {
+    "id": "21",
+    "is_custom": true,
+    "created_by": "<email>",
+    "created_at": "2026-12-19T03:05:57Z",
+    "updated_by": "<email>",
+    "updated_at": "2026-12-19T03:05:57Z",
+    "risk_type": "security",
+    "supported_pkg_types": [
+      "npm"
+    ],
+    "on_demand": true,
+    "condition_template_id": "SpecificVersions",
+    "name": "Lookalike of express expresss",
+    "param_values": [
+      {
+        "param_id": "package_type",
+        "value": "npm"
+      },
+      {
+        "param_id": "package_name",
+        "value": "expresss"
+      },
+      {
+        "param_id": "package_versions",
+        "value": [
+          {
+            "gte": "0.0.0"
+          }
+        ]
+      }
+    ]
+  }
+}
