@@ -48,7 +48,7 @@ test('4 layer off: alarms off, the lasers did not enforce, the runtime guard cau
   assert.equal(a.checks.semantic.status, 'fail', 'the laser saw it but nobody was listening');
   assert.equal(a.guard, true); assert.equal(a.guardDone, true); assert.equal(a.caught, true);
   assert.equal(a.label, 'CAUGHT'); assert.equal(a.approver, 'nobody (alarms off)');
-  assert.equal(a.status, 'alarm'); assert.deepEqual(a.steps, DONE);
+  assert.equal(a.status, 'cleared', 'the guard held, so the pill reads Cleared'); assert.deepEqual(a.steps, DONE);
   assert.match(a.outcome, /^CAUGHT · .* · contained by agent guard$/);
   assert.ok(M.logOf(a).some((l: string) => /GUARD Bash blocked: network egress/.test(l)));
   assert.equal(drawerLayer(a), 'guard'); assert.equal(L.layerOf(L.ofAttack(evs, a.id)).layer, 'guard');

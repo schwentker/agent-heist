@@ -53,7 +53,7 @@ const heldFor = (m, player) => { const open = running(m).filter((a) => !a.stampe
 // Pill: Investigating until the stamp; Held while a human decides; then Cleared (clean, or contained by the guard)
 // or Alarm (a laser failed, the vault denied it, or it broke out into the fleet).
 const statusOf = (a) => {
-  if (a.stamped) return a.landed || a.label === 'CRACKED' || a.label === 'ALARM' || a.failed ? 'alarm' : 'cleared';
+  if (a.stamped) return a.label === 'CAUGHT' && !a.landed ? 'cleared' : a.landed || a.label === 'CRACKED' || a.label === 'ALARM' || a.failed ? 'alarm' : 'cleared'; // a runtime-guard catch held, so it reads Cleared
   if (a.held) return 'held';
   if (a.failed) return 'alarm';
   return a.startAt == null ? 'queued' : 'investigating';
