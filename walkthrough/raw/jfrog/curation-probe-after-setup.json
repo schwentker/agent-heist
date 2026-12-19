@@ -1,0 +1,26 @@
+{
+  "captured_at": "2026-12-19T03:07:13Z",
+  "source": "JFrog trial platform (live)",
+  "tag": "real",
+  "via": "JFrog CLI (jf api)",
+  "note": "Probed 27 s after the policies were created. Curation did not block the first download (likely propagation delay); the tarball is now cached in both remotes, and this trial does not have block-from-cache enabled, so it keeps resolving. Curation audit: 0 events.",
+  "results": [
+    {
+      "request": "GET /artifactory/api/npm/sample-npm/expresss",
+      "http_status": 200
+    },
+    {
+      "request": "GET /artifactory/api/npm/sample-npm/expresss/-/expresss-0.0.0.tgz",
+      "http_status": 200
+    },
+    {
+      "request": "GET /artifactory/api/npm/npm-remote/expresss/-/expresss-0.0.0.tgz",
+      "http_status": 200
+    },
+    {
+      "request": "GET /artifactory/api/storage/npm-remote-cache/expresss/-/expresss-0.0.0.tgz",
+      "http_status": 200,
+      "created": "2026-12-19T03:06:36Z"
+    }
+  ]
+}

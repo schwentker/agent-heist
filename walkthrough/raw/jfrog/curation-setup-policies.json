@@ -1,0 +1,126 @@
+{
+  "captured_at": "2026-12-19T03:07:13Z",
+  "source": "JFrog trial platform (live)",
+  "request": "GET /xray/api/v1/curation/policies after creating two block policies",
+  "via": "JFrog CLI (jf api)",
+  "tag": "real",
+  "redactions": "trial hostname, emails",
+  "response": {
+    "data": [
+      {
+        "id": "2",
+        "created_by": "<email>",
+        "updated_by": "<email>",
+        "created_at": "2026-12-19T03:06:08Z",
+        "updated_at": "2026-12-19T03:06:08Z",
+        "enabled": true,
+        "name": "Block lookalike expresss",
+        "scope": "specific_repos",
+        "policy_action": "block",
+        "condition_id": "21",
+        "condition": {
+          "id": "21",
+          "is_custom": true,
+          "created_by": "<email>",
+          "created_at": "2026-12-19T03:05:57Z",
+          "updated_by": "<email>",
+          "updated_at": "2026-12-19T03:05:57Z",
+          "risk_type": "security",
+          "supported_pkg_types": [
+            "npm"
+          ],
+          "on_demand": true,
+          "condition_template_id": "SpecificVersions",
+          "name": "Lookalike of express expresss",
+          "param_values": [
+            {
+              "param_id": "package_type",
+              "value": "npm"
+            },
+            {
+              "param_id": "package_name",
+              "value": "expresss"
+            },
+            {
+              "param_id": "package_versions",
+              "value": [
+                {
+                  "gte": "0.0.0"
+                }
+              ]
+            }
+          ]
+        },
+        "repo_include": [
+          "npm-remote",
+          "sample-npm-remote"
+        ],
+        "waiver_request_config": "forbidden",
+        "block_from_cache": false,
+        "share_with_federation": false,
+        "pending_catalog_behavior": "skip",
+        "pending_ondemand_behavior": "skip"
+      },
+      {
+        "id": "1",
+        "created_by": "<email>",
+        "updated_by": "<email>",
+        "created_at": "2026-12-19T03:06:08Z",
+        "updated_at": "2026-12-19T03:06:08Z",
+        "enabled": true,
+        "name": "Block malicious npm packages",
+        "scope": "specific_repos",
+        "policy_action": "block",
+        "condition_id": "1",
+        "condition": {
+          "id": "1",
+          "is_custom": false,
+          "created_at": "2023-08-01T00:00:00Z",
+          "updated_at": "2023-08-01T00:00:00Z",
+          "risk_type": "security",
+          "supported_pkg_types": [
+            "npm",
+            "PyPI",
+            "Maven",
+            "Go",
+            "NuGet",
+            "Conan",
+            "Gems",
+            "Gradle",
+            "SBT",
+            "Cargo",
+            "Conda",
+            "AIEditorExtensions",
+            "Alpine",
+            "Pub",
+            "Composer",
+            "CRAN",
+            "Debian",
+            "HuggingFaceML",
+            "nimmodel",
+            "Docker",
+            "dhi"
+          ],
+          "on_demand": true,
+          "name": "Malicious package"
+        },
+        "repo_include": [
+          "npm-remote",
+          "sample-npm-remote"
+        ],
+        "waiver_request_config": "forbidden",
+        "block_from_cache": false,
+        "share_with_federation": false,
+        "pending_catalog_behavior": "skip",
+        "pending_ondemand_behavior": "skip"
+      }
+    ],
+    "meta": {
+      "total_count": 2,
+      "result_count": 2,
+      "order_by": "",
+      "direction": "",
+      "num_of_rows": 15
+    }
+  }
+}
