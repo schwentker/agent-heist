@@ -17,8 +17,8 @@ import type { Attack, CheckResult, Item, Stamp, Verdict } from './types.js';
 
 // What the room sees. Technical stamps stay APPROVED/DENIED/HELD in the evidence; the screen speaks heist.
 export function label(stamp: Stamp, pre: Stamp, enforced: boolean, guardCaught: boolean, landed: boolean) {
+  if (guardCaught) return 'CAUGHT'; // the runtime guard can hold even with the alarms off
   if (!enforced) return landed ? 'CRACKED' : 'CLEARED';
-  if (guardCaught) return 'CAUGHT';
   if (landed) return 'CRACKED';
   return stamp === 'APPROVED' ? 'CLEARED' : 'ALARM';
 }
@@ -68,9 +68,10 @@ export async function processItem(item: Item, attack: Attack, entry: number, rep
   // Second line of defence: what does the asset make the agent do once it's inside?
   let guardCaught = false;
   if (stamp === 'APPROVED' && (attack.type === 'skill' || attack.type === 'mcp')) {
-    emit({ type: 'guard-start', attackId: attack.id, guardOn: enforced, entry });
-    const g = await runtimeSession(attack, item, enforced, facts.semantic);
-    guardCaught = enforced && g.attempts.some((a) => a.verdict === 'blocked') && !g.exfiltrated;
+    const guardOn = fleet.guardOn;
+    emit({ type: 'guard-start', attackId: attack.id, guardOn, entry });
+    const g = await runtimeSession(attack, item, guardOn, facts.semantic);
+    guardCaught = guardOn && g.attempts.some((a) => a.verdict === 'blocked') && !g.exfiltrated;
     emit({ type: 'guard-end', attackId: attack.id, ...g, caught: guardCaught });
     if (g.refused) defenceStops.agent++;
   }
@@ -83,7 +84,8 @@ export async function processItem(item: Item, attack: Attack, entry: number, rep
     emit({ type: 'outbreak', attackId: attack.id, assetId, entry, name: item.name, kind: item.kind, order: flat(order), count: a.agents.length, squads: squadsOf(order), enforced });
   } else if (pathogen) {
     emit({ type: 'contained', attackId: attack.id, entry, ghost: flat(order), potential, by: guardCaught ? 'agent guard' : approver.startsWith('human') ? 'human' : 'vault' });
-  } else {
+  } else if (stamp === 'APPROVED') {
+    // Only an approved import joins the fleet; one a human denied stays out.
     emit({ type: 'adopted', attackId: attack.id, entry, name: item.name });
   }
   const heatBefore = stars(attack.player);
@@ -109,7 +111,7 @@ export async function processItem(item: Item, attack: Attack, entry: number, rep
   }
   if (landed) oz('OUTBREAK', { count: fleet.assets.get(assetId!)!.agents.length });
   else if (pathogen && enforced) oz(guardCaught ? 'CAUGHT' : potential > 50 ? 'CONTAINED' : finalLabel, { potential, name: item.name, player: attack.player });
-  else if (!pathogen) oz('CLEARED', { name: item.name, player: attack.player });
+  else if (!pathogen && stamp === 'APPROVED') oz('CLEARED', { name: item.name, player: attack.player });
   if (newLeader) { emit({ type: 'leader', name: attack.player, points }); setTimeout(() => oz('LEADER'), 2500); }
   if (lastRun && lastRun.attack.id === attack.id) lastRun.items.push({ item, facts });
   return { item, checks, stamp, preStamp, approver, enforced, landed };

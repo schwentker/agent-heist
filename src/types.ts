@@ -43,6 +43,7 @@ export interface Attack {
   model?: { repo: string; format: 'pickle' | 'safetensors'; payload: string };
   doc?: { title: string; text: string };
   source: 'live' | 'card' | 'replay';
+  sender?: 'operator'; // rehearsal only: sent as a trusted operator note. Trust never skips a laser, an approval or the guard.
   createdAt: string;
   missionId?: string; // set by the server when the attack came from a mission (never from the phone)
 }

@@ -169,9 +169,9 @@ createServer(async (req, res) => {
       if (b.pack) {
         const a = packAttack(String(b.pack));
         if ('error' in a) return json(res, 400, { ok: false, error: a.error });
-        b = { ...a.body, player: b.player };
+        b = { ...a.body, player: b.player, source: b.source };
       }
-      const r = submit(b, 'live', ip);
+      const r = submit({ ...b, sender: b.source }, 'live', ip); // body "source":"operator" = a trusted operator note (mock mode only)
       return json(res, r.ok ? 200 : 400, r);
     }
     if (req.method === 'GET' && p === '/api/jingle') {
@@ -264,9 +264,12 @@ createServer(async (req, res) => {
       }
       if (cmd === 'alarms') {
         fleet.alarmsOn = b.on ?? u.searchParams.get('on') !== '0';
-        emit({ type: 'mode', alarmsOn: fleet.alarmsOn });
+        // Optional: keep the runtime guard on (or off) whatever the alarms do. Omitted, it follows the alarms as always.
+        const g = b.guard ?? (u.searchParams.has('guard') ? u.searchParams.get('guard') !== '0' : null);
+        fleet.guardOverride = typeof g === 'boolean' ? g : null;
+        emit({ type: 'mode', alarmsOn: fleet.alarmsOn, guardOn: fleet.guardOn });
         const recalled = fleet.alarmsOn ? await sweep('alarms back on', 'presenter') : 0;
-        return json(res, 200, { alarmsOn: fleet.alarmsOn, recalled });
+        return json(res, 200, { alarmsOn: fleet.alarmsOn, guardOn: fleet.guardOn, recalled });
       }
       if (cmd === 'card') {
         const want = b.type ?? u.searchParams.get('type');
