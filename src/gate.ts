@@ -101,7 +101,7 @@ export async function processItem(item: Item, attack: Attack, entry: number, rep
     blastRadius: { potential, actual: landed ? fleet.assets.get(assetId!)!.agents.length : 0 },
     policy: { version: policy.version, text: policy.text }, time: new Date().toISOString(),
   });
-  emit({ type: 'evidence', seq: link.seq, hash: link.hash, prevHash: link.prevHash, summary: link.summary, stamp: link.stamp, uploaded: link.uploaded, pq: link.pq });
+  emit({ type: 'evidence', attackId: attack.id, seq: link.seq, hash: link.hash, prevHash: link.prevHash, summary: link.summary, stamp: link.stamp, uploaded: link.uploaded, pq: link.pq });
   emit({ type: 'stamp', attackId: attack.id, item: { kind: item.kind, name: item.name }, stamp: finalLabel, preStamp, enforced, approver, points, why, potential, landed });
   if (enforced && attack.player && attack.source !== 'replay') {
     const h = bump({ player: attack.player, attackId: attack.id, checks, pathogen, itemName: item.name, held: preStamp === 'HELD', caught: guardCaught });
